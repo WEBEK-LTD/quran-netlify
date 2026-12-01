@@ -20,6 +20,8 @@ import { savedCity, loadTodayTimes, cityNow, nextPrayer, fmt12, PRAYER_NAMES, PR
 import { getDailyAyah } from './DailyAyahPage';
 import { tadTr } from '../locales/tadhkira';
 import Gift from '../tadhkira/Gift';
+import StoreBadges from '../components/StoreBadges';
+import { isNative } from '../native/platform';
 import { useTadhkira, useTadhkiraEntry, refLabel } from '../tadhkira/useTadhkira';
 
 // Home "bento": which features get a card, and which are wide.
@@ -130,6 +132,21 @@ export default function WelcomePage() {
           <Link to="/docs" className="nq-btn ghost"><Icon name="grid" />{tr('كل المميزات')}</Link>
         </div>
       </section>
+
+      {/* ── the app on the stores (website only) ── */}
+      {!isNative() && (
+        <section className={`nq-wrap ${styles.sec}`} aria-labelledby="home-app">
+          <div className={`nq-card ${styles.appCard}`}>
+            <Pattern />
+            <Badge8 icon="phone" size={64} />
+            <div className={styles.appText}>
+              <h2 id="home-app">{tr('نور القرآن على جوالك')}</h2>
+              <p>{tr('المصحف والتلاوات ومواقيت الصلاة مع الأذان والقبلة والأذكار والغرف الصوتية، في تطبيق مجاني على iPhone وAndroid بلا إعلانات.')}</p>
+            </div>
+            <StoreBadges className={styles.appBadges} />
+          </div>
+        </section>
+      )}
 
       {/* ── surah index ── */}
       <SurahIndex />

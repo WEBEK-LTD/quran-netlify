@@ -1,0 +1,17 @@
+.row { display:flex; flex-wrap:wrap; gap:10px; }
+.badge {
+  display:inline-flex; align-items:center; gap:10px; min-width:158px; height:52px; padding:0 16px 0 14px;
+  border-radius:14px; background:#0b0f0d; color:#fff; border:1px solid rgba(255,255,255,.16);
+  text-decoration:none; transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.badge:hover { border-color:var(--gold); box-shadow:0 6px 18px rgba(0,0,0,.25); transform:translateY(-1px); }
+.badge:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+.badge svg { width:24px; height:24px; flex:none; fill:currentColor; }
+.badge span { display:grid; line-height:1.15; text-align:start; }
+.badge small { font-size:.7rem; opacity:.82; }
+.badge b { font-size:1.08rem; font-weight:600; letter-spacing:.01em; }
+.sm .badge { min-width:138px; height:44px; border-radius:12px; gap:8px; padding:0 12px; }
+.sm .badge svg { width:20px; height:20px; }
+.sm .badge b { font-size:.95rem; }
+.sm .badge small { font-size:.64rem; }
+@media (prefers-reduced-motion: reduce) { .badge { transition:none; } .badge:hover { transform:none; } }

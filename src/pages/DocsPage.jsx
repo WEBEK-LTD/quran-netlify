@@ -8,6 +8,8 @@ import { useAuth } from '../hooks/useAuth';
 import { useLang } from '../i18n';
 import { rich } from './legal/LegalDoc';
 import styles from './DocsPage.module.css';
+import StoreBadges from '../components/StoreBadges';
+import { isNative } from '../native/platform';
 import { useTr } from '../l10n';
 
 // A line for each group, under its heading.
@@ -71,16 +73,16 @@ export default function DocsPage() {
             </section>
           ))}
 
-          {/* install as an app */}
-          <section className={`nq-card ${styles.install}`} aria-labelledby="g-install">
+          {/* the app on the stores (website only) */}
+          {!isNative() && <section className={`nq-card ${styles.install}`} aria-labelledby="g-install">
             <Pattern />
             <Badge8 icon="phone" size={64} />
             <div className={styles.installText}>
               <h2 id="g-install">{tr('ثبّت نور القرآن على جوالك')}</h2>
-              <p>{tr('يعمل كتطبيق مستقل بدون متجر تطبيقات: من Safari على iPhone اختر «إضافة إلى الشاشة الرئيسية»، ومن Chrome على Android اختر «تثبيت التطبيق».')}</p>
+              <p>{tr('المصحف والتلاوات ومواقيت الصلاة مع الأذان والقبلة والأذكار والغرف الصوتية، في تطبيق مجاني على iPhone وAndroid بلا إعلانات.')}</p>
             </div>
-            <Link to="/help#pwa" className="nq-btn ghost"><Icon name="doc" />{tr('الشرح خطوة بخطوة')}</Link>
-          </section>
+            <StoreBadges />
+          </section>}
         </div>
       </div>
     </div>

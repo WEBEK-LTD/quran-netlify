@@ -256,6 +256,7 @@ function head({ t, title, desc, canonical, alternates, mdHref, ogType, ld }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-itunes-app" content="app-id=6838880172">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -305,6 +306,7 @@ function footer(t, mdHref) {
 <p>${esc(t.footer.text)}${mdHref ? ` · <a href="${esc(mdHref)}" type="text/markdown">${esc(t.md)}</a>` : ''}</p>
 <p>${esc(t.footer.free)}</p>
 <nav aria-label="${esc(t.brand)}">${links}<a href="/llms.txt">llms.txt</a></nav>
+<nav aria-label="App"><a href="https://apps.apple.com/app/id6838880172" rel="noopener">App Store</a><a href="https://play.google.com/store/apps/details?id=net.nuralquran.app" rel="noopener">Google Play</a></nav>
 </div></footer>`;
 }
 

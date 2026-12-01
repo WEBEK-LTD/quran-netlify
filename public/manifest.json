@@ -109,5 +109,17 @@
       ]
     }
   ],
-  "id": "/"
+  "id": "/",
+  "related_applications": [
+    {
+      "platform": "play",
+      "url": "https://play.google.com/store/apps/details?id=net.nuralquran.app",
+      "id": "net.nuralquran.app"
+    },
+    {
+      "platform": "itunes",
+      "url": "https://apps.apple.com/app/id6838880172"
+    }
+  ],
+  "prefer_related_applications": false
 }

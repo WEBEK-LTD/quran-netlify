@@ -13,6 +13,7 @@ import { coreTr } from '../../locales/core';
 import { SURAHS_META } from '../../data';
 import { normalizeArabic } from '../../arabic';
 import LangSwitcher from '../LangSwitcher';
+import StoreBadges from '../StoreBadges';
 import { isNative } from '../../native/platform';
 
 // ── tiny shared UI state (which overlay is open) ────────────────────────────
@@ -381,6 +382,10 @@ export function SiteFooter() {
           <Brand />
           <p style={{ color: 'var(--muted)', fontSize: '.92rem', maxWidth: '40ch' }}>{tr('مجاني لوجه الله، بلا إعلانات. نسأل الله القبول.')}</p>
           <div><LangSwitcher /></div>
+          {!isNative() && <div style={{ display: 'grid', gap: 8, marginTop: 6 }}>
+            <h4 style={{ margin: 0 }}>{tr('حمّل التطبيق')}</h4>
+            <StoreBadges size="sm" />
+          </div>}
         </div>
         <div><h4>{tr('القرآن')}</h4><ul>
           <li><Link to="/reader">{tr('المصحف')}</Link></li><li><Link to="/search">{tr('البحث')}</Link></li>

@@ -6,6 +6,13 @@ import { getLang } from '../i18n';
 import { trNow } from '../l10n';
 const ROWS = [
   // ── header · mega menu · drawer · palette · tab bar · footer ──
+  ['حمّله من', 'Download on the', 'İndirin:', 'Télécharger dans l’', 'ڈاؤن لوڈ کریں', 'Unduh di'],
+  ['احصل عليه من', 'Get it on', 'Hemen edinin:', 'Disponible sur', 'حاصل کریں', 'Dapatkan di'],
+  ['حمّل نور القرآن من App Store', 'Download Nur Al-Quran on the App Store', 'Nur Al-Kuran’ı App Store’dan indirin', 'Télécharger Nur Al-Coran dans l’App Store', 'نور القرآن App Store سے ڈاؤن لوڈ کریں', 'Unduh Nur Al-Quran di App Store'],
+  ['حمّل نور القرآن من Google Play', 'Get Nur Al-Quran on Google Play', 'Nur Al-Kuran’ı Google Play’den edinin', 'Obtenir Nur Al-Coran sur Google Play', 'نور القرآن Google Play سے حاصل کریں', 'Dapatkan Nur Al-Quran di Google Play'],
+  ['حمّل التطبيق', 'Get the app', 'Uygulamayı indirin', 'Télécharger l’app', 'ایپ ڈاؤن لوڈ کریں', 'Unduh aplikasi'],
+  ['نور القرآن على جوالك', 'Nur Al-Quran on your phone', 'Nur Al-Kuran telefonunuzda', 'Nur Al-Coran sur votre téléphone', 'نور القرآن آپ کے موبائل پر', 'Nur Al-Quran di ponsel Anda'],
+  ['المصحف والتلاوات ومواقيت الصلاة مع الأذان والقبلة والأذكار والغرف الصوتية، في تطبيق مجاني على iPhone وAndroid بلا إعلانات.', 'The Mushaf, recitations, prayer times with the adhan, Qibla, adhkar and voice rooms — in a free app for iPhone and Android, with no ads.', 'Mushaf, tilavetler, ezanlı namaz vakitleri, kıble, zikirler ve sesli odalar — iPhone ve Android için reklamsız, ücretsiz bir uygulamada.', 'Le Mushaf, les récitations, les heures de prière avec l’adhan, la Qibla, les adhkar et les salons vocaux — dans une app gratuite pour iPhone et Android, sans publicité.', 'مصحف، تلاوتیں، اذان کے ساتھ نماز کے اوقات، قبلہ، اذکار اور صوتی رومز — iPhone اور Android کے لیے مفت ایپ میں، بغیر اشتہارات کے۔', 'Mushaf, bacaan, jadwal salat dengan azan, kiblat, zikir, dan ruang suara — dalam aplikasi gratis untuk iPhone dan Android, tanpa iklan.'],
   ['سور القرآن مكتوبة', 'Quran surahs as text', 'Yazılı Kur’an sureleri', 'Les sourates en texte', 'تحریری سورتیں', 'Teks surah Al-Quran'],
   ['نور القرآن', 'Nur Al-Quran', 'Nur Al-Kuran', 'Nur Al-Coran', 'نور القرآن', 'Nur Al-Quran'],
   ['نور القرآن — الرئيسية', 'Nur Al-Quran — Home', 'Nur Al-Kuran — Ana sayfa', 'Nur Al-Coran — Accueil', 'نور القرآن — ہوم', 'Nur Al-Quran — Beranda'],
