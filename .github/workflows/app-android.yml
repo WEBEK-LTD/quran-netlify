@@ -43,7 +43,7 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Unit tests (adhan schedule)
+      - name: Unit tests (adhan schedule, offline Quran, Hijri)
         run: npm run test:native
 
       - name: google-services.json (push)
@@ -60,6 +60,13 @@ jobs:
           python3 -c "import json;d=json.load(open('android/app/google-services.json'));assert any(c['client_info']['android_client_info']['package_name']=='net.nuralquran.app' for c in d['client']);print('google-services.json ok:',d['project_info']['project_id'])" \
             || { echo "::error::GOOGLE_SERVICES_JSON_BASE64 is not a valid google-services.json for net.nuralquran.app"; exit 1; }
           echo "VITE_NQ_PUSH=1" >> "$GITHUB_ENV"
+
+      # the whole Quran text + التفسير الميسّر bundled into the app (scripts/offline-data.mjs)
+      - name: Offline Quran data (cache)
+        uses: actions/cache@v4
+        with:
+          path: .offline-data
+          key: offline-data-v1-${{ hashFiles('scripts/offline-data.mjs') }}
 
       - name: Web build + cap sync android
         run: npm run build:android

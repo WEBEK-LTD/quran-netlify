@@ -9,7 +9,7 @@ import { PageHero, Icon, Badge8, Pattern, Corners, toAr } from '../components/or
 import QiblaRose, { calcQibla, calcDistance, fmtKm } from './qibla/QiblaRose';
 import { useTr, trNow, num, intlLocale, isRtl, surahName } from '../l10n';
 import { getLang } from '../i18n';
-import { HIJRI_MONTHS } from '../locales/worship';
+import { formatHijri } from '../hijri';
 import { isNative } from '../native/platform';
 
 // Native app only: adhan notifications, muezzins, reminders (src/native/NativeAdhanSettings.jsx)
@@ -237,13 +237,6 @@ function fmtDateLine({ y, mo, d, dow }, lang = getLang()) {
 }
 
 // Hijri date from aladhan's gToH: Arabic month name as given, translated names otherwise
-function fmtHijri(h, lang = getLang()) {
-  if (!h) return '';
-  if (lang === 'ar') return `${toAr(h.day)} ${h.month.ar} ${toAr(h.year)} هـ`;
-  const loc = HIJRI_MONTHS[lang];
-  const month = loc?.months[(+h.month.number || 0) - 1] || h.month.en || h.month.ar;
-  return `${num(parseInt(h.day, 10) || h.day, lang)} ${month} ${num(h.year, lang)}${loc?.era ? ' ' + loc.era : ''}`;
-}
 
 // Ayah reference for the hero: Arabic as written; other languages add "An-Nisa 4:103"
 function heroRef(ar, s, a, lang = getLang()) {
@@ -367,7 +360,6 @@ export default function PrayerTimesPage() {
   const [loading, setLoading] = useState(false);
   const [weekLoad,setWeekLoad]= useState(false);
   const [error,   setError]   = useState('');
-  const [hijriData, setHijriData] = useState(null);
   const [now,     setNow]     = useState(new Date());
   const [showDay, setShowDay] = useState('today'); // today | tomorrow (نوافذ الصلوات)
   const runRef   = useRef(0);          // معرّف آخر عملية تحميل — لتجاهل نتائج العمليات القديمة
@@ -385,15 +377,6 @@ export default function PrayerTimesPage() {
   const todayKey = dateKey(cn);
   const minuteKey = `${todayKey} ${cn.h}:${cn.mi}`;
 
-  // التاريخ الهجري لتاريخ المدينة — يُعاد عند تغيّر اليوم
-  useEffect(() => {
-    let cancelled = false;
-    fetch(`https://api.aladhan.com/v1/gToH?date=${cn.d}-${cn.mo}-${cn.y}`)
-      .then(r => r.json())
-      .then(d => { const h = d.data?.hijri; if (h && !cancelled) setHijriData(h); })
-      .catch(() => {});
-    return () => { cancelled = true; };
-  }, [todayKey]); // eslint-disable-line
 
   const loadTimes = useCallback(async (lat, lon, methodId) => {
     const run = ++runRef.current;
@@ -568,7 +551,8 @@ export default function PrayerTimesPage() {
   const mName = m => (m ? (tr.lang === 'ar' ? m.name : tr(m.tkey || m.name)) : '');
   const methodName = mName(METHODS.find(m => m.id === method));
   const cityName = city === 'موقعك' ? tr('موقعك') : city; // the GPS fallback is stored in Arabic
-  const hijri = fmtHijri(hijriData, tr.lang);
+  // the city's date in the Hijri calendar (src/hijri.js: Umm al-Qura, the member's ±days, offline)
+  const hijri = formatHijri(new Date(cn.y, cn.mo - 1, cn.d), tr.lang);
   const notifSupported = notifPerm !== 'unsupported';
   const anyAlarm = PRAYERS_INFO.some(p => alarms[p.key]);
   const nowSecs = cn.h * 3600 + cn.mi * 60 + cn.s;

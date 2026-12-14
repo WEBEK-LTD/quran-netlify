@@ -10,8 +10,9 @@ import { visibleGroups, featureText } from '../features';
 import { usePublicSettings } from '../hooks/usePublicSettings';
 import { useAuth } from '../hooks/useAuth';
 import { useStore } from '../store';
-import { useLang } from '../i18n';
+import { useLang, getLang } from '../i18n';
 import { useTr, num, surahName, revelationLabel, intlLocale, isRtl } from '../l10n';
+import { formatHijri } from '../hijri';
 import { coreTr } from '../locales/core';
 import { SURAHS_META } from '../data';
 import { normalizeArabic } from '../arabic';
@@ -173,9 +174,7 @@ export default function WelcomePage() {
 }
 
 // ── live prayer bar ─────────────────────────────────────────────────────────
-function hijriToday() {
-  try { return num(new Intl.DateTimeFormat(`${intlLocale()}-u-ca-islamic-umalqura`, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())); } catch { return ''; }
-}
+const hijriToday = () => formatHijri(new Date(), getLang());
 
 function PrayerBar() {
   const tr = coreTr(useTr());

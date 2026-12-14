@@ -1,3 +1,4 @@
+import { localAudioUrl } from './audio/nativeDownloads';
 // ─── Surah text (Uthmani) ─────────────────────────────────────────────────────
 // Kept in memory for the session and in localStorage for the last few surahs, so
 // reopening the mushaf (or going back to a surah) shows the text at once instead
@@ -94,6 +95,14 @@ async function loadSurahAyahs(surahNum) {
 }
 
 export function getAudioUrl(readerId, surahNum, ayahNum) {
+  // app: a recitation kept on the phone plays from there (src/audio/nativeDownloads.js)
+  const local = localAudioUrl(readerId, surahNum, ayahNum);
+  if (local) return local;
+  return remoteAudioUrl(readerId, surahNum, ayahNum);
+}
+
+/** Always everyayah.com (downloads, the website's cache). */
+export function remoteAudioUrl(readerId, surahNum, ayahNum) {
   const s = String(surahNum).padStart(3, '0');
   const a = String(ayahNum).padStart(3, '0');
   return `https://everyayah.com/data/${readerId}/${s}${a}.mp3`;
@@ -105,11 +114,14 @@ export function getBasmalaUrl(readerId) {
 }
 
 // Every file needed to listen to a whole surah: the basmala (surahs ≠ 1, 9) + each ayah.
+export function getSurahAudioFiles(surahNum, ayahCount) {
+  const files = [];
+  if (surahNum !== 1 && surahNum !== 9) files.push([1, 1]);
+  for (let a = 1; a <= ayahCount; a++) files.push([surahNum, a]);
+  return files;
+}
 export function getSurahAudioUrls(readerId, surahNum, ayahCount) {
-  const urls = [];
-  if (surahNum !== 1 && surahNum !== 9) urls.push(getBasmalaUrl(readerId));
-  for (let a = 1; a <= ayahCount; a++) urls.push(getAudioUrl(readerId, surahNum, a));
-  return urls;
+  return getSurahAudioFiles(surahNum, ayahCount).map(([s, a]) => remoteAudioUrl(readerId, s, a));
 }
 
 // ─── Tafsir API ───────────────────────────────────────────────────────────────

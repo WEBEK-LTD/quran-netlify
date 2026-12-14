@@ -7,6 +7,7 @@ import { SURAHS_META } from '../data';
 import { setGlobal } from '../store';
 import { PageHero, Icon, Badge8, Corners, Pattern, Divider, AyahMark, toAr } from '../components/ornaments/Ornaments';
 import { useTr, surahName as surahNameOf, revelationLabel, intlLocale } from '../l10n';
+import { formatHijri } from '../hijri';
 import { scoped } from '../locales/library';
 import styles from './DailyAyahPage.module.css';
 
@@ -59,12 +60,7 @@ const SAVED_KEY = 'nq_saved_ayahs';
 const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 
-function hijriToday(lang) {
-  try {
-    const s = new Intl.DateTimeFormat(`${intlLocale(lang)}-u-ca-islamic-umalqura`, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
-    return lang === 'ar' ? s : toAr(s);   // visitor's digits (Urdu digits for ur)
-  } catch { return ''; }
-}
+const hijriToday = (lang) => formatHijri(new Date(), lang);
 // Gregorian date: the original Arabic wording for ar, Intl for the rest.
 function gregorianToday(lang) {
   const now = new Date();

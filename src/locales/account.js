@@ -2,6 +2,11 @@
 // Keyed by the exact Arabic source string (see src/l10n.js).
 export default {
   en: {
+    "التاريخ الهجري": "Hijri date",
+    "إن كانت رؤية الهلال في بلدك تختلف عن تقويم أم القرى، قدّم التاريخ أو أخّره يوماً أو يومين.": "If the moon sighting in your country differs from the Umm al-Qura calendar, move the date one or two days earlier or later.",
+    "تعديل التاريخ الهجري": "Adjust the Hijri date",
+    "بدون تعديل": "No adjustment",
+    "تاريخ اليوم: {date}": "Today: {date}",
     "حدث خطأ غير متوقع، حاول مرة أخرى": "Something went wrong. Please try again.",
     "البريد الإلكتروني أو كلمة المرور غير صحيحة": "Incorrect email or password.",
     "هذا البريد مسجّل بالفعل — سجّل الدخول أو استعد كلمة المرور": "This email is already registered — sign in or reset your password.",
@@ -429,6 +434,11 @@ export default {
     "انتهت مهلة الاتصال، حاول مرة أخرى": "The connection timed out. Please try again.",
   },
   tr: {
+    "التاريخ الهجري": "Hicri tarih",
+    "إن كانت رؤية الهلال في بلدك تختلف عن تقويم أم القرى، قدّم التاريخ أو أخّره يوماً أو يومين.": "Ülkenizdeki hilal gözlemi Ümmü’l-Kurâ takviminden farklıysa tarihi bir veya iki gün ileri ya da geri alın.",
+    "تعديل التاريخ الهجري": "Hicri tarihi ayarla",
+    "بدون تعديل": "Ayar yok",
+    "تاريخ اليوم: {date}": "Bugün: {date}",
     "حدث خطأ غير متوقع، حاول مرة أخرى": "Beklenmeyen bir hata oluştu, lütfen tekrar deneyin.",
     "البريد الإلكتروني أو كلمة المرور غير صحيحة": "E-posta veya şifre hatalı.",
     "هذا البريد مسجّل بالفعل — سجّل الدخول أو استعد كلمة المرور": "Bu e-posta zaten kayıtlı — giriş yapın veya şifrenizi sıfırlayın.",
@@ -856,6 +866,11 @@ export default {
     "انتهت مهلة الاتصال، حاول مرة أخرى": "Bağlantı zaman aşımına uğradı, lütfen tekrar deneyin.",
   },
   fr: {
+    "التاريخ الهجري": "Date hégirienne",
+    "إن كانت رؤية الهلال في بلدك تختلف عن تقويم أم القرى، قدّم التاريخ أو أخّره يوماً أو يومين.": "Si l’observation du croissant dans votre pays diffère du calendrier Umm al-Qura, avancez ou reculez la date d’un ou deux jours.",
+    "تعديل التاريخ الهجري": "Ajuster la date hégirienne",
+    "بدون تعديل": "Sans ajustement",
+    "تاريخ اليوم: {date}": "Aujourd’hui : {date}",
     "حدث خطأ غير متوقع، حاول مرة أخرى": "Une erreur inattendue s'est produite. Veuillez réessayer.",
     "البريد الإلكتروني أو كلمة المرور غير صحيحة": "Adresse e-mail ou mot de passe incorrect.",
     "هذا البريد مسجّل بالفعل — سجّل الدخول أو استعد كلمة المرور": "Cette adresse e-mail est déjà utilisée — connectez-vous ou réinitialisez votre mot de passe.",
@@ -1283,6 +1298,11 @@ export default {
     "انتهت مهلة الاتصال، حاول مرة أخرى": "Le délai de connexion a expiré. Veuillez réessayer.",
   },
   ur: {
+    "التاريخ الهجري": "ہجری تاریخ",
+    "إن كانت رؤية الهلال في بلدك تختلف عن تقويم أم القرى، قدّم التاريخ أو أخّره يوماً أو يومين.": "اگر آپ کے ملک میں چاند کی رؤیت اُمّ القریٰ کیلنڈر سے مختلف ہو تو تاریخ ایک یا دو دن آگے یا پیچھے کریں۔",
+    "تعديل التاريخ الهجري": "ہجری تاریخ میں ترمیم",
+    "بدون تعديل": "کوئی ترمیم نہیں",
+    "تاريخ اليوم: {date}": "آج: {date}",
     "حدث خطأ غير متوقع، حاول مرة أخرى": "ایک غیر متوقع خرابی پیش آئی، دوبارہ کوشش کریں۔",
     "البريد الإلكتروني أو كلمة المرور غير صحيحة": "ای میل یا پاس ورڈ درست نہیں۔",
     "هذا البريد مسجّل بالفعل — سجّل الدخول أو استعد كلمة المرور": "یہ ای میل پہلے سے رجسٹرڈ ہے — لاگ ان کریں یا پاس ورڈ بحال کریں۔",
@@ -1710,6 +1730,11 @@ export default {
     "انتهت مهلة الاتصال، حاول مرة أخرى": "کنکشن کا وقت ختم ہو گیا، دوبارہ کوشش کریں۔",
   },
   id: {
+    "التاريخ الهجري": "Tanggal Hijriah",
+    "إن كانت رؤية الهلال في بلدك تختلف عن تقويم أم القرى، قدّم التاريخ أو أخّره يوماً أو يومين.": "Jika rukyat hilal di negara Anda berbeda dari kalender Umm al-Qura, majukan atau mundurkan tanggal satu atau dua hari.",
+    "تعديل التاريخ الهجري": "Sesuaikan tanggal Hijriah",
+    "بدون تعديل": "Tanpa penyesuaian",
+    "تاريخ اليوم: {date}": "Hari ini: {date}",
     "حدث خطأ غير متوقع، حاول مرة أخرى": "Terjadi kesalahan tak terduga, silakan coba lagi.",
     "البريد الإلكتروني أو كلمة المرور غير صحيحة": "Email atau kata sandi salah.",
     "هذا البريد مسجّل بالفعل — سجّل الدخول أو استعد كلمة المرور": "Email ini sudah terdaftar — silakan masuk atau atur ulang kata sandi.",

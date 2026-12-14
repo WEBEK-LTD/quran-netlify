@@ -58,7 +58,7 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Unit tests (adhan schedule)
+      - name: Unit tests (adhan schedule, offline Quran, Hijri)
         run: npm run test:native
 
       - name: Push enabled?
@@ -66,6 +66,13 @@ jobs:
           IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
         if: env.IOS_TEAM_ID != ''
         run: echo "VITE_NQ_PUSH=1" >> "$GITHUB_ENV"
+
+      # the whole Quran text + التفسير الميسّر bundled into the app (scripts/offline-data.mjs)
+      - name: Offline Quran data (cache)
+        uses: actions/cache@v4
+        with:
+          path: .offline-data
+          key: offline-data-v1-${{ hashFiles('scripts/offline-data.mjs') }}
 
       - name: Web build + cap sync ios
         run: npm run build:ios

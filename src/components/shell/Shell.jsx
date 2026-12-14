@@ -15,6 +15,7 @@ import { normalizeArabic } from '../../arabic';
 import LangSwitcher from '../LangSwitcher';
 import StoreBadges from '../StoreBadges';
 import { isNative } from '../../native/platform';
+import { hijriYear } from '../../hijri';
 
 // ── tiny shared UI state (which overlay is open) ────────────────────────────
 let ui = { overlay: null }; // null | 'mega' | 'drawer' | 'palette' | 'account'
@@ -367,9 +368,6 @@ export function TabBar() {
 }
 
 // ── footer ──────────────────────────────────────────────────────────────────
-function hijriYear() {
-  try { return num(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { year: 'numeric' }).format(new Date()).replace(/[^0-9]/g, '')); } catch { return ''; }
-}
 export function SiteFooter() {
   const tr = coreTr(useTr());
   const lang = useLang();
@@ -402,7 +400,7 @@ export function SiteFooter() {
           <li><Link to="/child-safety">{tr('سلامة الأطفال')}</Link></li>
         </ul></div>
       </div>
-      <div className="copy">{tr('© {year} هـ · نور القرآن', { year: hijriYear() })}</div>
+      <div className="copy">{tr('© {year} هـ · نور القرآن', { year: hijriYear(new Date(), lang) })}</div>
     </footer>
   );
 }

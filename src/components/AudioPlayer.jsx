@@ -15,6 +15,7 @@ import { SURAHS_META, READERS } from '../data';
 import { Icon, toAr } from './ornaments/Ornaments';
 import { displayNumber } from './reader/ayahItems';
 import { readerName, readerShortName } from './reader/readerNames';
+import QuranDownload from './QuranDownload';
 import { useTr, num, surahName, intlLocale } from '../l10n';
 import { coreTr } from '../locales/core';
 import { engine, initAudio, toggleAudio } from '../audio/controller';
@@ -539,6 +540,8 @@ function OfflineSection({ reader, surah }) {
         </button>
       )}
       {msg && <p className={styles.menuHint} role="status">{msg}</p>}
+      {/* app: the whole Quran by this reciter */}
+      <QuranDownload reader={reader} readerName={readerName(READERS.find(r => r.id === reader) || READERS[0], tr.lang)} />
       {summary && summary.files > 0 && !job && (
         <div className={styles.dlRow}>
           <span className={styles.menuHint}>{tr('التلاوات المنزّلة: {n} ملف · {mb} م.ب', { n: toAr(summary.files), mb: fmtMB(summary.bytes) })}</span>

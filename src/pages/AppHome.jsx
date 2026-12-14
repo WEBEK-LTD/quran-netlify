@@ -14,6 +14,7 @@ import { usePublicSettings, featureOn } from '../hooks/usePublicSettings';
 import { useAuth, displayNameOf } from '../hooks/useAuth';
 import { useStore } from '../store';
 import { useTr, num, surahName, intlLocale, isRtl } from '../l10n';
+import { formatHijri, hijriAdjustment } from '../hijri';
 import { coreTr } from '../locales/core';
 import { SURAHS_META } from '../data';
 import { savedCity, loadTodayTimes, cityNow, nextPrayer, fmt12, PRAYER_NAMES, PRAYER_ORDER } from '../prayerToday';
@@ -44,14 +45,11 @@ const TILES = [
 const DATE_CACHE = 'nq_home_dates';
 function formatDates(lang) {
   let hijri = '', greg = '';
-  try {
-    hijri = new Intl.DateTimeFormat(`${intlLocale(lang)}-u-ca-islamic-umalqura`, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
-    if (lang !== 'ar') hijri = num(hijri, lang);
-  } catch {}
+  try { hijri = formatHijri(new Date(), lang); } catch {}
   try { greg = new Intl.DateTimeFormat(intlLocale(lang), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()); } catch {}
   return { hijri, greg };
 }
-const dayKey = (lang) => { const d = new Date(); return `${lang}:${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const dayKey = (lang) => { const d = new Date(); return `${lang}:${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}:${hijriAdjustment()}:h2`; };
 function useTodayDates(lang) {
   const key = dayKey(lang);
   const [v, setV] = useState(() => {

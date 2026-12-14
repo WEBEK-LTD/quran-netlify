@@ -13,6 +13,10 @@ import AvatarEditor from '../components/account/AvatarEditor';
 import styles from './SettingsPage.module.css';
 import { useT } from '../i18n';
 import { useTr, isRtl } from '../l10n';
+import { formatHijri, hijriAdjustment, setHijriAdjustment } from '../hijri';
+import QuranDownload, { fmtSize } from '../components/QuranDownload';
+import { wholeQuranSupported, offlineSummary, removeOfflineAudio, onOfflineChange, onQuranJob } from '../audio/offline';
+import { readerName } from '../components/reader/readerNames';
 
 const SECTIONS = [
   { id: 'appearance', icon: 'sun',  title: 'المظهر' },
@@ -75,6 +79,7 @@ export default function SettingsPage() {
   const tr = useTr();
   const { user, signOut } = useAuth();
   const navigate  = useNavigate();
+  const [hijriAdj, setHijriAdj] = useState(hijriAdjustment);
   const [state]   = useStore();
   const look = useAppearance();
   const [saved,         setSaved]        = useState(false);
@@ -253,7 +258,21 @@ export default function SettingsPage() {
             <Row icon="pause" title={tr('تقليل الحركة')} desc={tr('يوقف المؤثرات المتحركة والانتقالات في الصفحات.')}>
               <Switch checked={look.reduce} label={tr('تقليل الحركة')} onChange={v => look_({ reduce: v })} />
             </Row>
+
+            <Row icon="moon" title={tr('التاريخ الهجري')} desc={tr('إن كانت رؤية الهلال في بلدك تختلف عن تقويم أم القرى، قدّم التاريخ أو أخّره يوماً أو يومين.')} stack>
+              <div className="nq-seg" role="group" aria-label={tr('تعديل التاريخ الهجري')}>
+                {[-2, -1, 0, 1, 2].map(v => (
+                  <button key={v} type="button" aria-pressed={hijriAdj === v} onClick={() => setHijriAdj(setHijriAdjustment(v))}>
+                    {v === 0 ? tr('بدون تعديل') : <span className="nq-num" dir="ltr">{v > 0 ? '+' : '−'}{toAr(Math.abs(v))}</span>}
+                  </button>
+                ))}
+              </div>
+              <span className={styles.modeHint}>{tr('تاريخ اليوم: {date}', { date: formatHijri(new Date(), tr.lang, { adjust: hijriAdj }) })}</span>
+            </Row>
           </Section>
+
+          {/* ── recitations kept on the phone (app only) ── */}
+          {wholeQuranSupported() && <OfflineAudioSection reader={state.reader} />}
 
           {/* ── reading ── */}
           <Section id="reading" icon="book" title={tr('القراءة والتلاوة')} sub={tr('كيف يظهر لك المصحف، والترجمة، والقارئ الذي تستمع إليه.')}>
@@ -442,5 +461,36 @@ export default function SettingsPage() {
         {saved && <><Icon name="check" />{tr('تم الحفظ')}</>}
       </div>
     </div>
+  );
+}
+
+// ── App: recitations downloaded for listening offline ───────────────────────
+function OfflineAudioSection({ reader }) {
+  const tr = useTr();
+  const [sum, setSum] = useState(null);   // { files, bytes }
+  const [msg, setMsg] = useState('');
+  useEffect(() => {
+    let alive = true;
+    const refresh = () => offlineSummary().then(v => { if (alive) setSum(v); }).catch(() => {});
+    refresh();
+    const off1 = onOfflineChange(refresh);
+    const off2 = onQuranJob(refresh);
+    return () => { alive = false; off1(); off2(); };
+  }, []);
+  const r = READERS.find(x => x.id === reader) || READERS[0];
+  function removeAll() {
+    if (!window.confirm(tr('حذف كل التلاوات المنزّلة من جهازك؟ يمكنك تنزيلها مرة أخرى في أي وقت.'))) return;
+    removeOfflineAudio().then(() => setMsg(tr('حُذفت كل التلاوات المنزّلة'))).catch(() => {});
+  }
+  return (
+    <Section id="offline" icon="download" title={tr('الاستماع دون اتصال')} sub={tr('نزّل التلاوات على جهازك لتستمع إليها بلا إنترنت. نص المصحف والتفسير الميسّر موجودان في التطبيق دائماً.')}>
+      <Row icon="head" title={tr('المصحف كاملاً بصوت {reader}', { reader: readerName(r, tr.lang) })} desc={tr('غيّر القارئ من «القراءة والتلاوة» لتنزيل تلاوة قارئ آخر.')} stack>
+        <QuranDownload reader={r.id} readerName={readerName(r, tr.lang)} />
+      </Row>
+      <Row icon="chart" title={tr('المساحة المستخدمة')} desc={sum && sum.files ? tr('{n} ملف · {size}', { n: toAr(sum.files), size: fmtSize(sum.bytes, tr) }) : tr('لا توجد تلاوات منزّلة بعد.')}>
+        {sum && sum.files > 0 && <button type="button" className="nq-btn ghost sm" onClick={removeAll}><Icon name="x" />{tr('حذف الكل')}</button>}
+      </Row>
+      {msg && <p className={styles.rowDesc} role="status">{msg}</p>}
+    </Section>
   );
 }

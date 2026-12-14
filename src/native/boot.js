@@ -2,11 +2,17 @@
 // evaluated — AudioPlayer.jsx attaches to navigator.mediaSession at import time).
 // A no-op outside the app.
 import { installMediaShim } from './mediaShim';
+import { installOfflineQuran } from './offlineQuran';
+import { initNativeDownloads } from '../audio/nativeDownloads';
 import { isNative, isAndroid } from './platform';
 
 installMediaShim();
 
 if (isNative()) {
+  // the Quran text and tafsir are inside the app: answer those requests without the network
+  installOfflineQuran();
+  // recitations kept on the phone play from there (src/audio/nativeDownloads.js)
+  initNativeDownloads();
   // App-only styles (src/styles/native.css) apply from the very first paint.
   document.documentElement.classList.add('nq-native', `nq-native-${isAndroid() ? 'android' : 'ios'}`);
   // iOS only fires :active on touch when some touch listener exists → instant pressed states

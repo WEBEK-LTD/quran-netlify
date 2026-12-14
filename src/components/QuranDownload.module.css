@@ -1,0 +1,10 @@
+.box { display: grid; gap: 6px; }
+.dl { display: grid; gap: 6px; }
+.bar { height: 6px; border-radius: 6px; background: var(--raise); overflow: hidden; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold2), var(--gold)); transition: width .2s linear; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .8rem; }
+.ok { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); font-size: .82rem; line-height: 1.5; }
+.ok :global(.nq-ico) { width: 16px; height: 16px; flex: none; }
+.hint { margin: 0; font-size: .76rem; color: var(--muted); line-height: 1.55; }
+.btn.btn { justify-self: stretch; justify-content: flex-start; text-align: start; white-space: normal; padding-block: 8px; line-height: 1.45; }
+.btn :global(.nq-ico) { width: 16px; height: 16px; color: var(--gold); }

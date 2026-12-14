@@ -9,7 +9,7 @@
     "build:seo": "node scripts/seo-build.mjs",
     "seo:data": "node scripts/seo-fetch-data.mjs",
     "preview": "vite preview",
-    "build:web-app": "vite build && node scripts/app-web-assets.mjs",
+    "build:web-app": "vite build && node scripts/app-web-assets.mjs && node scripts/offline-data.mjs",
     "build:app": "npm run build:web-app && cap sync",
     "build:android": "npm run build:web-app && cap sync android",
     "build:ios": "npm run build:web-app && cap sync ios",
@@ -19,7 +19,7 @@
     "app:assets": "node scripts/app-icons.mjs && capacitor-assets generate --assetPath store-assets/app --android --ios --iconBackgroundColor '#06100C' --iconBackgroundColorDark '#06100C' --splashBackgroundColor '#060D0A' --splashBackgroundColorDark '#060D0A'",
     "app:adhan": "bash scripts/fetch-adhan.sh",
     "store:shots": "node scripts/store-shots.mjs",
-    "test:native": "TZ=America/New_York node --test scripts/test-adhan-schedule.mjs scripts/test-push-routes.mjs scripts/test-qibla.mjs",
+    "test:native": "TZ=America/New_York node --test scripts/test-adhan-schedule.mjs scripts/test-push-routes.mjs scripts/test-qibla.mjs scripts/test-offline-quran.mjs scripts/test-hijri.mjs scripts/test-native-downloads.mjs",
     "check:native": "node scripts/check-native.mjs"
   },
   "dependencies": {
@@ -27,6 +27,8 @@
     "@capacitor/app": "^8.1.2",
     "@capacitor/browser": "^8.0.5",
     "@capacitor/core": "^8.6.2",
+    "@capacitor/file-transfer": "^2.0.7",
+    "@capacitor/filesystem": "^8.1.6",
     "@capacitor/ios": "^8.6.2",
     "@capacitor/keyboard": "^8.0.6",
     "@capacitor/local-notifications": "^8.3.1",
