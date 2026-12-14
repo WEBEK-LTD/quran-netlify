@@ -1,0 +1,44 @@
+# Send an uploaded iOS build to App Review (App Store Connect API): creates/updates the
+# App Store version, attaches the build, fills «What's New», submits. scripts/asc-submit.py.
+# Uses the same ASC_* secrets as app-ios.yml. Run by hand: Actions → App · iOS submit.
+name: App · iOS submit
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: App version (e.g. 1.0.1)
+        required: true
+      build:
+        description: Build number (the App · iOS run number)
+        required: true
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: API key
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          KEY="$RUNNER_TEMP/asc.p8"
+          if printf '%s' "$ASC_KEY_P8_BASE64" | grep -q "BEGIN PRIVATE KEY"; then
+            printf '%s\n' "$ASC_KEY_P8_BASE64" | tr -d '\r' > "$KEY"
+          else
+            printf '%s' "$ASC_KEY_P8_BASE64" | tr -d ' \r\n\t' | base64 -d > "$KEY"
+          fi
+          grep -q "BEGIN PRIVATE KEY" "$KEY" || { echo "::error::ASC_KEY_P8_BASE64 is not a valid key"; exit 1; }
+          echo "ASC_KEY_FILE=$KEY" >> "$GITHUB_ENV"
+      - run: pip install --quiet "PyJWT[crypto]==2.10.1"
+      - name: Submit for review
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APP_VERSION: ${{ inputs.version }}
+          BUILD_NUMBER: ${{ inputs.build }}
+        run: python3 scripts/asc-submit.py
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/asc.p8"
