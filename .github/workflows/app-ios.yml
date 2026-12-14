@@ -72,7 +72,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .offline-data
-          key: offline-data-v1-${{ hashFiles('scripts/offline-data.mjs') }}
+          key: offline-data-v2-${{ hashFiles('scripts/offline-data.mjs') }}
 
       - name: Web build + cap sync ios
         run: npm run build:ios

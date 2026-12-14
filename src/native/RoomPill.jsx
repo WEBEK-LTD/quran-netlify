@@ -14,7 +14,7 @@ export default function RoomPill() {
     window.addEventListener('nq-room-session', on);
     return () => window.removeEventListener('nq-room-session', on);
   }, []);
-  if (!st || !st.active || !st.roomId || pathname === `/rooms/${st.roomId}`) return null;
+  if (!st || !st.active || !st.roomId || pathname === `/rooms/${st.roomId}` || pathname === '/rooms' || pathname === '/rooms/') return null;  // the Hub shows its own bar
   // community screens have no site header; elsewhere sit just under it
   const noHeader = /^\/(rooms|messages|people|groups|notifications)(\/|$)/.test(pathname);
   return (

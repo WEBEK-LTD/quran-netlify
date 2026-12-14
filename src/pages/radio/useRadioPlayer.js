@@ -103,7 +103,7 @@ export function useRadioPlayer({ meta, neighbour }) {
     try { if (engine.getSnapshot().playing) engine.pause(); } catch {}
     const m = live.current.meta(st);
     claimMediaSession(m, {
-      play: () => { if (stRef.current) begin(stRef.current); },
+      play: () => { if (stRef.current && !engine.suspended) begin(stRef.current); },
       stop: () => stopRef.current(),
       next: () => { const n = live.current.neighbour(stRef.current, 1); if (n) begin(n); },
       prev: () => { const n = live.current.neighbour(stRef.current, -1); if (n) begin(n); },
@@ -217,7 +217,7 @@ export function useRadioPlayer({ meta, neighbour }) {
   useEffect(() => {
     if (station && (phase === 'playing' || phase === 'connecting')) {
       claimMediaSession(meta(station), {
-        play: () => { if (stRef.current) begin(stRef.current); },
+        play: () => { if (stRef.current && !engine.suspended) begin(stRef.current); },
         stop: () => stopRef.current(),
         next: () => { const x = live.current.neighbour(stRef.current, 1); if (x) begin(x); },
         prev: () => { const x = live.current.neighbour(stRef.current, -1); if (x) begin(x); },

@@ -18,10 +18,12 @@ const cacheDir = resolve(root, '.offline-data');
 const outDir = resolve(root, 'dist/offline');
 const API = 'https://api.alquran.cloud/v1';
 const TOTAL = 6236;
-// editions the app asks for → the file that answers them. ar.uthmani and quran-uthmani are the same
-// edition on alquran.cloud (checked below); /ayah/S:A with no edition: checked below too.
-const EDITIONS = ['quran-uthmani', 'quran-simple', 'ar.muyassar'];
-const ALIASES = { 'ar.uthmani': 'quran-uthmani', '': 'quran-uthmani' };
+// editions the app asks for, each bundled as its own file: ar.uthmani (the reader, tafsir panel),
+// quran-uthmani (adhan notification ayah), quran-simple (search), ar.muyassar (tafsir).
+// alquran.cloud serves ar.uthmani and quran-uthmani with small differences (the Bismillah line
+// of each surah…), so they are not aliases. /ayah/S:A with no edition: checked below.
+const EDITIONS = ['ar.uthmani', 'quran-uthmani', 'quran-simple', 'ar.muyassar'];
+const ALIASES = { '': 'ar.uthmani' };
 const strict = !!process.env.CI;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -86,17 +88,6 @@ async function main() {
     writeFileSync(file, JSON.stringify({ edition: ed, surahs }));
     if (!valid(file, meta)) throw new Error(`${ed}: incomplete download`);
     console.log(`offline-data: ${ed} downloaded in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
-  }
-
-  // the aliases must really be the same text (spot check: three surahs)
-  for (const [alias, ed] of Object.entries(ALIASES)) {
-    if (!alias) continue;
-    const base = JSON.parse(readFileSync(resolve(cacheDir, `${ed}.json`), 'utf8')).surahs;
-    for (const s of [1, 2, 114]) {
-      const d = await getJson(`${API}/surah/${s}/${alias}`);
-      const same = d.ayahs.length === base[s - 1].length && d.ayahs.every((a, i) => String(a.text) === base[s - 1][i]);
-      if (!same) throw new Error(`${alias} differs from ${ed} (surah ${s}) — bundle it separately`);
-    }
   }
 
   // /ayah/S:A without an edition: whichever bundled text it returns

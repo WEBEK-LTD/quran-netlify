@@ -85,7 +85,9 @@ export function initAudio() {
   window.addEventListener('nq:audio-toggle', toggleAudio);
 
   attachMediaSession(engine, {
-    play: () => { if (!engine.resume()) setGlobal({ showAudio: true, playTrigger: Date.now() }); },
+    // a system «play» (lock screen, headset, the audio route changing when the room mic opens)
+    // is ignored without a toast while a voice room is on
+    play: () => { if (engine.suspended) return; if (!engine.resume()) setGlobal({ showAudio: true, playTrigger: Date.now() }); },
     pause: () => engine.pause(),
     prev: () => engine.prev(),
     next: () => engine.next(),

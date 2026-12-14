@@ -1,5 +1,7 @@
 // Must stay the first import: native media-controls shim (no-op on the website)
 import './native/boot.js'
+// voice rooms: no other audio may play during a room (website + app)
+import './audio/roomGuard.js'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'

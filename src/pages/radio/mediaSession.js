@@ -42,7 +42,7 @@ export function releaseMediaSession() {
   const m = ms();
   if (!m) return;
   try { m.metadata = null; m.playbackState = 'none'; } catch {}
-  set(m, 'play', () => { if (!engine.resume()) toggleAudio(); });
+  set(m, 'play', () => { if (engine.suspended) return; if (!engine.resume()) toggleAudio(); });
   set(m, 'pause', () => engine.pause());
   set(m, 'stop', () => engine.pause());
   set(m, 'previoustrack', () => engine.prev());

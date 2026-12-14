@@ -327,9 +327,14 @@ export default function RoomScreen({ params, profile }) {
       <div className={`nq-sr`} aria-live="assertive">{announce}</div>
       <header className={s.field} style={{ gap: 10 }}>
         <div className={s.roomHead}>
-          <button type="button" className={`${s.btn} ${s.btnGhost} ${s.btnSm}`} onClick={() => (room.my_role === 'owner' ? setAsk('ownerLeave') : doLeave(true))}>
-            <RIcon name="leave" flip />{t('مغادرة بهدوء')}
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            {/* back to the rooms list WITHOUT leaving: the room keeps playing, and the
+                «أنت في غرفة صوتية» bar (Hub + app pill) brings you back */}
+            <BackButton to="/rooms" label={t('كل الغرف — تبقى في الغرفة')} />
+            <button type="button" className={`${s.btn} ${s.btnGhost} ${s.btnSm}`} onClick={() => (room.my_role === 'owner' ? setAsk('ownerLeave') : doLeave(true))}>
+              <RIcon name="leave" flip />{t('مغادرة بهدوء')}
+            </button>
+          </div>
           <span className={`${s.pill} ${s.pillLive}`}><span className={s.liveDot} aria-hidden="true" />{t('مباشر · بلا تسجيل')}</span>
         </div>
         <h1 className={s.h1} dir="auto">{room.title}{room.locked && <RIcon name="lock" size={18} label={t('مقفلة')} style={{ marginInlineStart: 8, color: 'var(--gold)' }} />}</h1>

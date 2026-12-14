@@ -1,7 +1,8 @@
 // «الغرف» — live and scheduled rooms, my groups, discover groups (design 07).
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { capi, qs } from './api';
+import * as roomLive from './live';
 import { useT, n } from './format';
 import { errText, suspensionText } from './errors';
 import { usePoll, useLoad, useUnread } from './hooks';
@@ -19,6 +20,8 @@ export default function Hub({ profile }) {
   const [liveErr, setLiveErr] = useState(null);
   const minor = !!profile.is_minor;
   const badges = useUnread(minor);
+  const sess = useSyncExternalStore(roomLive.subscribe, roomLive.getSession);
+  const inRoom = sess && sess.roomId && (sess.status === 'connected' || sess.status === 'reconnecting' || sess.status === 'connecting') ? sess : null;
   const roomsBan = profile.suspension && profile.suspension.scope === 'rooms' ? profile.suspension : null;
 
   const [qd, setQd] = useState('');
@@ -84,6 +87,14 @@ export default function Hub({ profile }) {
           <span className="nq-sr">{t('ابحث في الغرف')}</span>
           <input className={s.input} type="search" autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder={t('ابحث باسم الغرفة…')} maxLength={60} />
         </label>
+      )}
+
+      {inRoom && (
+        <Link to={`/rooms/${inRoom.roomId}`} className={s.banner} role="status" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--danger)', flex: 'none' }} />
+          <span style={{ flex: 1, minWidth: 0 }} dir="auto">{t('أنت في غرفة صوتية')}{inRoom.title ? ` · ${inRoom.title}` : ''}</span>
+          <b style={{ color: 'var(--gold)', flex: 'none' }}>{t('عودة')}</b>
+        </Link>
       )}
 
       {roomsBan && <div className={s.banner} role="status"><RIcon name="lock" />{suspensionText(t, 'rooms_banned', roomsBan)}</div>}
