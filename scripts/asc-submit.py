@@ -20,35 +20,35 @@ BUNDLE = os.environ.get('BUNDLE_ID', 'net.nuralquran.app')
 VERSION, BUILD = os.environ['APP_VERSION'], os.environ['BUILD_NUMBER']
 
 WHATS_NEW = {
-    'ar': "• تصفّح الغرف الأخرى وأنت داخل غرفة صوتية دون أن تغادرها.\n"
-          "• لا تعمل التلاوة أو الإذاعة أثناء الغرفة الصوتية، حتى عند فتح الميكروفون.\n"
-          "• المصحف والتفسير يعملان دون إنترنت، ويمكنك تنزيل التلاوات للاستماع دون اتصال.\n"
-          "• التاريخ الهجري بتقويم أم القرى، مع إمكانية ضبطه من الإعدادات.\n"
+    'ar': "• ويدجت للشاشة الرئيسية وشاشة القفل: مواقيت الصلاة مع العد التنازلي، آية اليوم، الختمة، المسبحة، الأذكار، التقويم الهجري، تذكير بالسنن، وصلواتي اليوم.\n"
+          "• عدّاد الأذان على شاشة القفل والجزيرة التفاعلية.\n"
+          "• متابعة الصلوات الخمس والسنن الرواتب داخل صفحة المواقيت.\n"
+          "• أزرار القبلة والإذاعة والمصحف في مركز التحكم.\n"
           "• تحسينات وإصلاحات.",
-    'en': "• Browse other rooms while you stay in a voice room.\n"
-          "• Recitation and radio no longer play during a voice room, even when you open the microphone.\n"
-          "• The Mushaf and tafsir work without internet, and you can download recitations to listen offline.\n"
-          "• Hijri date from the Umm al-Qura calendar, adjustable in Settings.\n"
+    'en': "• Home Screen and Lock Screen widgets: prayer times with a countdown, verse of the day, khatma, tasbih, adhkar, Hijri calendar, sunnah reminders and my prayers today.\n"
+          "• Adhan countdown on the Lock Screen and in the Dynamic Island.\n"
+          "• Track the five prayers and the regular sunnah prayers on the prayer times page.\n"
+          "• Qibla, Radio and Mushaf buttons for Control Center.\n"
           "• Improvements and fixes.",
-    'tr': "• Sesli bir odadayken diğer odalara göz atın.\n"
-          "• Sesli oda sırasında, mikrofon açıldığında bile tilavet ve radyo çalmaz.\n"
-          "• Mushaf ve tefsir internetsiz çalışır; tilavetleri çevrimdışı dinlemek için indirebilirsiniz.\n"
-          "• Ümmü'l-Kurâ takvimiyle Hicri tarih, Ayarlar'dan düzeltilebilir.\n"
+    'tr': "• Ana ekran ve kilit ekranı widget'ları: geri sayımlı namaz vakitleri, günün ayeti, hatim, tesbih, zikirler, Hicri takvim, sünnet hatırlatıcı ve bugünkü namazlarım.\n"
+          "• Kilit ekranında ve Dynamic Island'da ezan geri sayımı.\n"
+          "• Namaz vakitleri sayfasında beş vakit ve revatib sünnetleri takibi.\n"
+          "• Denetim Merkezi için Kıble, Radyo ve Mushaf düğmeleri.\n"
           "• İyileştirmeler ve düzeltmeler.",
-    'fr': "• Parcourez les autres salons sans quitter votre salon vocal.\n"
-          "• La récitation et la radio ne jouent plus pendant un salon vocal, même micro ouvert.\n"
-          "• Le Mushaf et le tafsir fonctionnent sans internet ; téléchargez les récitations pour les écouter hors ligne.\n"
-          "• Date hégirienne selon le calendrier Umm al-Qura, réglable dans les Réglages.\n"
+    'fr': "• Widgets pour l'écran d'accueil et l'écran verrouillé : heures de prière avec compte à rebours, verset du jour, khatma, tasbih, adhkar, calendrier hégirien, rappels de la Sunna et mes prières du jour.\n"
+          "• Compte à rebours de l'adhan sur l'écran verrouillé et dans la Dynamic Island.\n"
+          "• Suivi des cinq prières et des sunnas rawatib sur la page des horaires.\n"
+          "• Boutons Qibla, Radio et Mushaf pour le centre de contrôle.\n"
           "• Améliorations et corrections.",
-    'ur': "• آڈیو روم میں رہتے ہوئے دوسرے رومز دیکھیں۔\n"
-          "• آڈیو روم کے دوران تلاوت اور ریڈیو نہیں چلتے، مائیک کھولنے پر بھی نہیں۔\n"
-          "• مصحف اور تفسیر انٹرنیٹ کے بغیر چلتے ہیں، اور تلاوتیں آف لائن سننے کے لیے ڈاؤن لوڈ کی جا سکتی ہیں۔\n"
-          "• ام القریٰ کیلنڈر کے مطابق ہجری تاریخ، سیٹنگز سے درست کی جا سکتی ہے۔\n"
+    'ur': "• ہوم اسکرین اور لاک اسکرین ویجیٹس: الٹی گنتی کے ساتھ نماز کے اوقات، آج کی آیت، ختم، تسبیح، اذکار، ہجری کیلنڈر، سنتوں کی یاد دہانی اور آج کی میری نمازیں۔\n"
+          "• لاک اسکرین اور ڈائنامک آئی لینڈ پر اذان کی الٹی گنتی۔\n"
+          "• اوقات کے صفحے پر پانچ نمازوں اور سنن مؤکدہ کا ریکارڈ۔\n"
+          "• کنٹرول سینٹر کے لیے قبلہ، ریڈیو اور مصحف کے بٹن۔\n"
           "• بہتریاں اور اصلاحات۔",
-    'id': "• Jelajahi ruang lain sambil tetap berada di ruang suara.\n"
-          "• Tilawah dan radio tidak lagi diputar selama ruang suara, bahkan saat mikrofon dibuka.\n"
-          "• Mushaf dan tafsir berfungsi tanpa internet, dan tilawah bisa diunduh untuk didengar offline.\n"
-          "• Tanggal Hijriah kalender Umm al-Qura, bisa disesuaikan di Pengaturan.\n"
+    'id': "• Widget Layar Utama dan Layar Terkunci: waktu salat dengan hitung mundur, ayat hari ini, khatam, tasbih, zikir, kalender Hijriah, pengingat sunnah, dan salatku hari ini.\n"
+          "• Hitung mundur azan di Layar Terkunci dan Dynamic Island.\n"
+          "• Catat lima salat dan salat rawatib di halaman waktu salat.\n"
+          "• Tombol Kiblat, Radio, dan Mushaf untuk Pusat Kontrol.\n"
           "• Peningkatan dan perbaikan.",
 }
 
