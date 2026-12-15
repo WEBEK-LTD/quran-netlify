@@ -20,30 +20,12 @@ UPLOAD = f'https://androidpublisher.googleapis.com/upload/androidpublisher/v3/ap
 
 # Play's "What's new" (500 characters at most per language)
 NOTES = {
-    'ar': "• ويدجت للشاشة الرئيسية: مواقيت الصلاة مع العد التنازلي، آية اليوم، الختمة، المسبحة، الأذكار، التقويم الهجري، تذكير بالسنن، وصلواتي اليوم.\n"
-          "• اختر مدينة ويدجت المواقيت وذكر ويدجت المسبحة، وشغّل الإذاعة من الويدجت مباشرة.\n"
-          "• الأذان يعمل تلقائيًا، وتذكير بالورد اليومي، وإعدادات جديدة للصلاة.\n"
-          "• صور مشاركة الآيات بتصميم جديد وخط المصحف.",
-    'en-US': "• Home screen widgets: prayer times with a countdown, verse of the day, khatma, tasbih, adhkar, Hijri calendar, sunnah reminders and today's prayers.\n"
-             "• Choose a city for the prayer widget and a dhikr for the tasbih widget; play the radio right from its widget.\n"
-             "• The adhan is on from the start, a daily ward reminder and new prayer settings.\n"
-             "• Verse share images with a new design and the Mushaf font.",
-    'tr-TR': "• Ana ekran widget'ları: geri sayımlı namaz vakitleri, günün ayeti, hatim, tesbih, zikirler, Hicri takvim, sünnet hatırlatmaları ve bugünkü namazlarım.\n"
-             "• Namaz widget'ı için şehir, tesbih widget'ı için zikir seçin; radyoyu widget'tan çalın.\n"
-             "• Ezan baştan açık, günlük vird hatırlatıcısı ve yeni namaz ayarları.\n"
-             "• Yeni tasarımlı ayet paylaşım görselleri.",
-    'fr-FR': "• Widgets d'écran d'accueil : horaires de prière avec compte à rebours, verset du jour, khatma, tasbih, adhkar, calendrier hégirien, rappels de sunna et mes prières du jour.\n"
-             "• Choisissez la ville du widget des prières et le dhikr du tasbih ; lancez la radio depuis son widget.\n"
-             "• L'adhan activé dès le départ, un rappel du wird quotidien et de nouveaux réglages.\n"
-             "• Nouvelles images de partage des versets.",
-    'ur': "• ہوم اسکرین وجیٹس: الٹی گنتی کے ساتھ نماز کے اوقات، آج کی آیت، ختم، تسبیح، اذکار، ہجری کیلنڈر، سنتوں کی یاد دہانی اور آج کی نمازیں۔\n"
-          "• نماز وجیٹ کے لیے شہر اور تسبیح وجیٹ کے لیے ذکر منتخب کریں؛ ریڈیو وجیٹ سے چلائیں۔\n"
-          "• اذان شروع سے فعال، روزانہ ورد کی یاد دہانی اور نئی نماز کی ترتیبات۔\n"
-          "• آیات شیئر کرنے کی نئی تصاویر۔",
-    'id': "• Widget layar utama: jadwal salat dengan hitung mundur, ayat hari ini, khatam, tasbih, zikir, kalender Hijriah, pengingat sunah dan salat saya hari ini.\n"
-          "• Pilih kota untuk widget salat dan zikir untuk widget tasbih; putar radio langsung dari widget.\n"
-          "• Azan aktif sejak awal, pengingat wirid harian dan pengaturan salat baru.\n"
-          "• Gambar berbagi ayat dengan desain baru.",
+    'ar': '• جديد: قصص الأنبياء مسموعة ومقروءة، ومسابقات إسلامية للأطفال والكبار على شكل ألعاب، والأحاديث النبوية بدرجة كل حديث.\n• الأذان بصوت الشيخ عمر هشام العربي، ويعمل تلقائيًا من أول فتح.\n• ويدجت للشاشة الرئيسية: المواقيت مع العد التنازلي، آية اليوم، الختمة، المسبحة، الأذكار، التقويم الهجري، والإذاعة.\n• صور مشاركة الآيات بتصميم جديد، وتحسينات وإصلاحات.',
+    'en-US': "• New: Stories of the Prophets to read and listen to, Islamic quizzes for kids and adults as games, and Hadith collections with each hadith's grade.\n• The adhan in the voice of Sheikh Omar Hisham Al-Arabi, on from the first launch.\n• Home screen widgets: prayer times with a countdown, verse of the day, khatma, tasbih, adhkar, Hijri calendar and radio.\n• New verse share images, improvements and fixes.",
+    'tr-TR': "• Yeni: Peygamber kıssaları (sesli ve yazılı), çocuklar ve yetişkinler için oyun şeklinde İslami bilgi yarışmaları ve derecesiyle hadis koleksiyonları.\n• Şeyh Ömer Hişam el-Arabi'nin sesiyle ezan, ilk açılıştan itibaren açık.\n• Ana ekran widget'ları: geri sayımlı namaz vakitleri, günün ayeti, hatim, tesbih, zikirler, Hicri takvim ve radyo.\n• Yeni ayet paylaşım görselleri, iyileştirmeler.",
+    'fr-FR': "• Nouveau : les histoires des prophètes à lire et à écouter, des quiz islamiques pour enfants et adultes sous forme de jeux, et les recueils de hadiths avec le degré de chaque hadith.\n• L'adhan par la voix de cheikh Omar Hisham Al-Arabi, actif dès le premier lancement.\n• Widgets : horaires avec compte à rebours, verset du jour, khatma, tasbih, adhkar, calendrier hégirien et radio.\n• Améliorations et corrections.",
+    'ur': '• نیا: انبیاء کے قصے پڑھیں اور سنیں، بچوں اور بڑوں کے لیے کھیل کی صورت میں اسلامی سوالات، اور ہر حدیث کے درجے کے ساتھ احادیث۔\n• شیخ عمر ہشام العربی کی آواز میں اذان، پہلی بار کھولتے ہی فعال۔\n• ہوم اسکرین وجیٹس: الٹی گنتی کے ساتھ اوقاتِ نماز، آج کی آیت، ختم، تسبیح، اذکار، ہجری کیلنڈر اور ریڈیو۔\n• آیات شیئر کرنے کی نئی تصاویر، بہتریاں اور اصلاحات۔',
+    'id': '• Baru: kisah para nabi untuk dibaca dan didengar, kuis Islami untuk anak dan dewasa dalam bentuk permainan, dan kumpulan hadis dengan derajat setiap hadis.\n• Azan dengan suara Syekh Omar Hisham Al-Arabi, aktif sejak pertama dibuka.\n• Widget layar utama: jadwal salat dengan hitung mundur, ayat hari ini, khatam, tasbih, zikir, kalender Hijriah dan radio.\n• Gambar berbagi ayat baru, peningkatan dan perbaikan.',
 }
 
 
@@ -121,14 +103,18 @@ def main():
             bundle = call('POST', f'{UPLOAD}/edits/{edit}/bundles?uploadType=media', data=f.read(), ctype='application/octet-stream')
         code = str(bundle['versionCode'])
         print(f'uploaded versionCode {code}')
-        status = 'completed' if track == 'internal' else 'draft'
+        # internal → testers at once; PLAY_STATUS=completed on production → sent to Google's review and
+        # published when approved (unless managed publishing is on); otherwise a draft for the Play Console
+        status = os.environ.get('PLAY_STATUS') or ('completed' if track == 'internal' else 'draft')
+        if status not in ('completed', 'draft'):
+            fail(f'unknown status {status}')
         call('PUT', f'{API}/edits/{edit}/tracks/{track}', {'track': track, 'releases': [{
             'versionCodes': [code], 'status': status,
             'releaseNotes': [{'language': k, 'text': v[:500]} for k, v in NOTES.items()],
         }]})
         call('POST', f'{API}/edits/{edit}:commit')
         edit = None
-        print(f'versionCode {code} → {track} ({status}).' + ('' if status == 'completed' else ' Publish it in the Play Console.'))
+        print(f'versionCode {code} → {track} ({status}).' + ('' if status == 'completed' else ' Publish it in the Play Console.') + (' Sent to Google for review.' if track == 'production' and status == 'completed' else ''))
     finally:
         if edit:
             try:

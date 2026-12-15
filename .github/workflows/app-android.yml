@@ -14,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       play:
-        description: 'Google Play: none = build only; check = test the access (changes nothing); internal = testers at once; alpha / beta / production = a draft to publish in the Play Console'
+        description: 'Google Play: none = build only; check = test the access (changes nothing); internal = testers at once; alpha / beta / production = a draft to publish in the Play Console; production_review = production, sent to Google review at once'
         type: choice
-        options: [none, check, internal, alpha, beta, production]
+        options: [none, check, internal, alpha, beta, production, production_review]
         default: none
   push:
     tags: ['app-v*']
@@ -107,7 +107,8 @@ jobs:
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           PLAY_MODE: ${{ inputs.play == 'check' && 'check' || 'upload' }}
-          PLAY_TRACK: ${{ inputs.play == 'check' && 'internal' || inputs.play }}
+          PLAY_TRACK: ${{ inputs.play == 'check' && 'internal' || (inputs.play == 'production_review' && 'production' || inputs.play) }}
+          PLAY_STATUS: ${{ inputs.play == 'production_review' && 'completed' || '' }}
         run: |
           if [ "$PLAY_MODE" = "upload" ] && [ "${{ steps.signing.outputs.signed }}" != "true" ]; then
             echo "::error::no signing secrets: nothing signed to upload"; exit 1
