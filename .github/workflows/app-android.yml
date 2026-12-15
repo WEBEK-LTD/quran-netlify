@@ -7,10 +7,17 @@
 #   KEY_ALIAS                  key alias inside the keystore
 #   KEY_PASSWORD               key password
 #   GOOGLE_SERVICES_JSON_BASE64  (optional) base64 of android/app/google-services.json → enables push
+#   PLAY_SERVICE_ACCOUNT_JSON  (optional) Play service account key → the «play» input below
 name: App · Android
 
 on:
   workflow_dispatch:
+    inputs:
+      play:
+        description: 'Google Play: none = build only; check = test the access (changes nothing); internal = testers at once; alpha / beta / production = a draft to publish in the Play Console'
+        type: choice
+        options: [none, check, internal, alpha, beta, production]
+        default: none
   push:
     tags: ['app-v*']
   pull_request:
@@ -94,6 +101,20 @@ jobs:
         if: steps.signing.outputs.signed != 'true'
         working-directory: android
         run: ./gradlew --no-daemon assembleDebug
+
+      - name: Google Play
+        if: inputs.play != '' && inputs.play != 'none'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_MODE: ${{ inputs.play == 'check' && 'check' || 'upload' }}
+          PLAY_TRACK: ${{ inputs.play == 'check' && 'internal' || inputs.play }}
+        run: |
+          if [ "$PLAY_MODE" = "upload" ] && [ "${{ steps.signing.outputs.signed }}" != "true" ]; then
+            echo "::error::no signing secrets: nothing signed to upload"; exit 1
+          fi
+          export AAB_PATH=$(ls android/app/build/outputs/bundle/release/*.aab 2>/dev/null | head -1)
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install --quiet "PyJWT[crypto]==2.10.1"
+          "$RUNNER_TEMP/venv/bin/python" scripts/play-upload.py
 
       - name: Remove the keystore
         if: always()
