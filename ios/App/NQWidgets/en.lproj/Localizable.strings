@@ -32,3 +32,10 @@
 "صلّيت السنة" = "Sunnah prayed";
 "الصلاة" = "Prayer";
 "السنة" = "Sunnah";
+/* Edit Widget (city, dhikr) */
+"المدينة" = "City";
+"الذكر" = "Dhikr";
+"اختر المدينة" = "Choose the city";
+"اختر الذكر" = "Choose the dhikr";
+"مدينتي في التطبيق" = "My city in the app";
+"ذكر المسبحة الحالي" = "The tasbih’s current dhikr";
