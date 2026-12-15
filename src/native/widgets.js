@@ -275,6 +275,9 @@ export async function buildSnapshot(now = Date.now()) {
     // widget settings (long-press → Edit widget)
     myCity: t('مدينتي في التطبيق'), currentDhikr: t('ذكر المسبحة الحالي'), city: t('المدينة'), dhikr: t('الذكر'),
     playing: t('يعمل الآن'), connecting: t('جارٍ الاتصال…'),
+    // a time the widgets work out themselves is written like fmtPrayerTime: 12-hour + am/pm for
+    // ar / en, else 24-hour; the snapshot's digits
+    am: t('ص'), pm: t('م'), h12: lang === 'ar' || lang === 'en' ? '1' : '',
   };
   for (let m = 1; m <= 12; m++) L[`hm_${m}`] = hijriMonthName(m, lang);
   // flat string map (the native side decodes [String: String])

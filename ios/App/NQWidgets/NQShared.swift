@@ -1,8 +1,10 @@
 // Shared by the app (NQWidgetsPlugin) and the widget extension (NQWidgets).
 // The app writes one snapshot (src/native/widgets.js → buildSnapshot) with everything ready to
 // draw for the next 31 days, every label already in the visitor's language; the widgets only pick
-// what fits "now". The interactive widgets (tasbih +1, prayer / sunnah ticks) write a small state
-// that the app merges back (per day, the newer change wins).
+// what fits "now". After those days (the app not opened for a month) and for a widget set to
+// another city, the days are worked out here (NQAstro: the same formulas as src/praytimes.js,
+// the Hijri date from the system's Umm al-Qura calendar). The interactive widgets (tasbih +1,
+// prayer / sunnah ticks) write a small state that the app merges back (the newer change wins).
 import Foundation
 #if canImport(ActivityKit)
 import ActivityKit
@@ -67,17 +69,40 @@ struct NQDay: Codable, Hashable {
 struct NQKhatma: Codable { let pct: Int; let pctLabel: String; let resume: String; let url: String }
 struct NQKahf: Codable { let day: String; let n: Int; let m: Int }
 struct NQHifz: Codable { let title: String; let range: String; let doneDay: String }
-struct NQTasbihInfo: Codable { let id: String; let text: String; let target: Int; let count: Int }
-struct NQRadio: Codable { let id: String; let name: String; let playing: Bool }
+struct NQTasbihItem: Codable, Hashable { let id: String; let text: String; let target: Int; let count: Int }
+struct NQTasbihInfo: Codable {
+    let id: String; let text: String; let target: Int; let count: Int
+    /// every dhikr (v2); a tasbih widget can be set to any of them
+    let list: [NQTasbihItem]?
+    func item(_ id: String?) -> NQTasbihItem {
+        if let id = id, !id.isEmpty, let hit = list?.first(where: { $0.id == id }) { return hit }
+        return NQTasbihItem(id: self.id, text: text, target: target, count: count)
+    }
+}
+struct NQRadio: Codable {
+    let id: String; let name: String; let playing: Bool
+    let url: String?
+    let hls: Bool?
+}
 struct NQLive: Codable { let enabled: Bool }
+
+/// calculation angles (src/praytimes.js METHODS)
+struct NQMethod: Codable, Hashable { let fajr: Double; let isha: Double; let ishaMins: Double; let maghrib: Double }
+/// the app's prayer city (the days after the snapshot's)
+struct NQLoc: Codable, Hashable { let lat: Double; let lon: Double; let tz: String; let m: NQMethod; let adjust: Int }
+/// a city a prayer widget can be set to
+struct NQCity: Codable, Hashable { let id: String; let name: String; let lat: Double; let lon: Double; let tz: String; let m: NQMethod }
 
 struct NQSnapshot: Codable {
     let v: Int
     let lang: String
     let rtl: Bool
     let digits: String
-    let city: String
-    let days: [NQDay]
+    var city: String
+    var days: [NQDay]
+    let loc: NQLoc?
+    let ayahs: [NQAyah]?
+    let cities: [NQCity]?
     let khatma: NQKhatma?
     let kahf: NQKahf?
     let hifz: NQHifz?
@@ -166,10 +191,18 @@ struct NQTasbihState: Codable {
     var at: Double
 }
 
+struct NQTasbihCount: Codable {
+    var count: Int
+    var at: Double
+}
+
 struct NQState: Codable {
-    var v: Int = 1
+    var v: Int = 2
     var tracker = NQTracker()
+    /// the app's current dhikr (state v1)
     var tasbih: NQTasbihState?
+    /// every dhikr's count; per dhikr the newer change wins
+    var tasbihs: [String: NQTasbihCount] = [:]
 
     init() {}
     init(from decoder: Decoder) throws {
@@ -177,15 +210,24 @@ struct NQState: Codable {
         v = (try? c.decodeIfPresent(Int.self, forKey: .v)) ?? 1
         tracker = (try? c.decodeIfPresent(NQTracker.self, forKey: .tracker)) ?? NQTracker()
         tasbih = try? c.decodeIfPresent(NQTasbihState.self, forKey: .tasbih)
+        tasbihs = (try? c.decodeIfPresent([String: NQTasbihCount].self, forKey: .tasbihs)) ?? [:]
+        // a v1 state only knows its one dhikr
+        if let tb = tasbih, tasbihs[tb.id] == nil { tasbihs[tb.id] = NQTasbihCount(count: tb.count, at: tb.at) }
     }
 }
 
 // MARK: - Store (App Group)
 
 enum NQStore {
-    static func snapshot() -> NQSnapshot? {
+    /// the app's snapshot as written (`days` = the 31 days it computed)
+    static func rawSnapshot() -> NQSnapshot? {
         guard let s = NQ.defaults.string(forKey: NQ.snapshotKey), let data = s.data(using: .utf8) else { return nil }
         return try? JSONDecoder().decode(NQSnapshot.self, from: data)
+    }
+
+    /// the snapshot with its days carried on past the app's 31 (NQAstro) — what the widgets draw
+    static func snapshot(now: Date = Date()) -> NQSnapshot? {
+        rawSnapshot()?.extended(now)
     }
 
     static func state() -> NQState {
@@ -212,6 +254,13 @@ enum NQStore {
             out.tracker.days[k] = d
         }
         if let tb = b.tasbih, tb.at > (out.tasbih?.at ?? -1) { out.tasbih = tb }
+        for (id, c) in b.tasbihs {
+            if let mine = out.tasbihs[id], mine.at >= c.at { continue }
+            out.tasbihs[id] = c
+        }
+        if let tb = out.tasbih, let c = out.tasbihs[tb.id], c.at > tb.at {
+            out.tasbih = NQTasbihState(id: tb.id, count: c.count, at: c.at)
+        }
         return out
     }
 
@@ -248,18 +297,24 @@ enum NQStore {
         save(st)
     }
 
-    static func tasbihIncrement(now: Date = Date()) {
-        guard let info = snapshot()?.tasbih else { return }
+    /// +1 on a dhikr (`id` empty: the app's current one)
+    static func tasbihIncrement(id: String = "", now: Date = Date()) {
+        guard let info = rawSnapshot()?.tasbih else { return }
+        let item = info.item(id)
         var st = state()
-        let base = (st.tasbih?.id == info.id) ? (st.tasbih?.count ?? info.count) : info.count
-        st.tasbih = NQTasbihState(id: info.id, count: base + 1, at: now.timeIntervalSince1970 * 1000)
+        let at = now.timeIntervalSince1970 * 1000
+        let n = tasbihCount(info, st, item.id) + 1
+        st.tasbihs[item.id] = NQTasbihCount(count: n, at: at)
+        if item.id == info.id { st.tasbih = NQTasbihState(id: item.id, count: n, at: at) }
         save(st)
     }
 
-    static func tasbihCount(_ snap: NQSnapshot?, _ st: NQState) -> Int {
-        guard let info = snap?.tasbih else { return 0 }
-        if let tb = st.tasbih, tb.id == info.id { return tb.count }
-        return info.count
+    static func tasbihCount(_ info: NQTasbihInfo?, _ st: NQState, _ id: String = "") -> Int {
+        guard let info = info else { return 0 }
+        let item = info.item(id)
+        if let c = st.tasbihs[item.id] { return c.count }
+        if let tb = st.tasbih, tb.id == item.id { return tb.count }
+        return item.count
     }
 }
 
