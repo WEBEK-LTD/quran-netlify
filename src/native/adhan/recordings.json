@@ -22,6 +22,26 @@
       }
     },
     {
+      "id": "omar_hisham",
+      "type": "regular",
+      "status": "bundled",
+      "name": {
+        "ar": "عمر هشام العربي — الأذان",
+        "en": "Omar Hisham Al-Arabi — Adhan"
+      },
+      "author": "Omar Hisham Al-Arabi",
+      "license": "Written permission from the muezzin to the owner of نور القرآن",
+      "licenseUrl": "",
+      "source": "Uploaded by the app owner on 2026-12-15 (ADHAN - AZAN - الأذان - Omar Hisham - عمر هشام العربي.mp3); the same recording as https://www.youtube.com/watch?v=-Y3Cw-J84UA on the muezzin’s own channel",
+      "download": "local:store-assets/adhan/src/omar_hisham.orig",
+      "sha1": "fbb60e4a0e69d7b83bc5e5cc66f17aa1cf300860",
+      "evidence": "Owner stated on 2026-12-15 that he holds the muezzin’s written permission and asked for this voice as the default adhan for the regular prayers. Leading 1 s and trailing 5 s of silence trimmed.",
+      "trim": {
+        "start": 0.9,
+        "end": 171
+      }
+    },
+    {
       "id": "omar_hisham1",
       "type": "regular",
       "status": "candidate",
@@ -35,7 +55,7 @@
       "source": "https://www.youtube.com/watch?v=SI4CScs4D2Q (the muezzin’s own channel «Omar Hisham Al Arabi»)",
       "download": "local:store-assets/adhan/incoming/yt_SI4CScs4D2Q.flac",
       "sha1": "",
-      "evidence": "Owner stated on 2026-12-15 that he holds the muezzin’s written permission and asked for his voice as the default adhan, taken from YouTube or the web. Listen and trim any intro/outro before setting status to bundled; the first bundled regular recording is the default.",
+      "evidence": "Other adhan on the muezzin’s channel; not fetched (YouTube blocks downloads here). Send the file to add it.",
       "trim": {
         "start": 0,
         "end": null
@@ -55,27 +75,7 @@
       "source": "https://www.youtube.com/watch?v=JSvS46b3At8 (the muezzin’s own channel «Omar Hisham Al Arabi»)",
       "download": "local:store-assets/adhan/incoming/yt_JSvS46b3At8.flac",
       "sha1": "",
-      "evidence": "Owner stated on 2026-12-15 that he holds the muezzin’s written permission and asked for his voice as the default adhan, taken from YouTube or the web. Listen and trim any intro/outro before setting status to bundled; the first bundled regular recording is the default.",
-      "trim": {
-        "start": 0,
-        "end": null
-      }
-    },
-    {
-      "id": "omar_hisham3",
-      "type": "regular",
-      "status": "candidate",
-      "name": {
-        "ar": "عمر هشام العربي — الأذان (٣)",
-        "en": "Omar Hisham Al-Arabi — Adhan 3"
-      },
-      "author": "Omar Hisham Al-Arabi",
-      "license": "Written permission from the muezzin to the owner of نور القرآن",
-      "licenseUrl": "",
-      "source": "https://www.youtube.com/watch?v=-Y3Cw-J84UA (the muezzin’s own channel «Omar Hisham Al Arabi»)",
-      "download": "local:store-assets/adhan/incoming/yt_-Y3Cw-J84UA.flac",
-      "sha1": "",
-      "evidence": "Owner stated on 2026-12-15 that he holds the muezzin’s written permission and asked for his voice as the default adhan, taken from YouTube or the web. Listen and trim any intro/outro before setting status to bundled; the first bundled regular recording is the default.",
+      "evidence": "Other adhan on the muezzin’s channel; not fetched (YouTube blocks downloads here). Send the file to add it.",
       "trim": {
         "start": 0,
         "end": null
