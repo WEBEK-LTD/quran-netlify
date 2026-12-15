@@ -39,6 +39,7 @@ enum NQRadioShared {
     }
 }
 
+@available(iOS 17.0, *)   // the app itself supports iOS 15
 struct NQRadioToggleIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "الإذاعة"
     static let isDiscoverable = false
