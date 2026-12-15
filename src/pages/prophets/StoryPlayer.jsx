@@ -1,10 +1,10 @@
 // The narrated episodes of one story: narrator choice, episode list, play / pause, seek, ±15 s,
-// speed, resume, and (in the app) keeping an episode on the phone. One shared <audio>: storyPlayer.js.
+// speed, resume, and (in the app) keeping an episode on the phone. One shared <audio>: storyAudio.js.
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Icon } from '../../components/ornaments/Ornaments';
 import { num } from '../../l10n';
 import { NARRATORS, episodes, sourceName } from '../../data/prophets/media';
-import { storyPlayer, SKIP, RATE_STEPS, savedPosition } from './storyPlayer';
+import { storyPlayer, SKIP, RATE_STEPS, savedPosition } from './storyAudio';
 import {
   canDownloadStories, initStoryDownloads, isStoryDownloaded, isStoryDownloading,
   downloadStory, removeStory, onStoryDownloadsChange,

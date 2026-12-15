@@ -326,7 +326,7 @@ closed (lock screen, unplug headphones, a phone call), then open the radio page.
 - Page code: `src/pages/ProphetsPage.jsx`, `src/pages/ProphetStoryPage.jsx`, `src/pages/prophets/*`; bundled texts and
   links: `src/data/prophets/` (merged with the admins' edits from `GET /v1/content/{stories,story_media}` by
   `src/content/remoteContent.js`; works offline with the bundled copy). Feature flag `prophets` (default on).
-- The story player (`src/pages/prophets/storyPlayer.js`) is its own `<audio>`: it claims `navigator.mediaSession`
+- The story player (`src/pages/prophets/storyAudio.js`) is its own `<audio>`: it claims `navigator.mediaSession`
   (so the iOS lock screen and the Android `NQMediaService` notification show the episode, with ±15 s seek), pauses the
   Mushaf recitation and the radio when it starts and is paused by them, and refuses to play while a voice room is open.
   The audio is streamed from the narrators' hosts (archive.org, islamweb.net); nothing is copied into the app.

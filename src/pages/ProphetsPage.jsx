@@ -7,7 +7,7 @@ import { PageHero, Icon, Badge8, toAr } from '../components/ornaments/Ornaments'
 import { useTr, num } from '../l10n';
 import { useProphets, pick, honorific, storyPath, stopWhenLeaving } from './prophets/shared';
 import { hasAudio, videosOf, episodes, NARRATORS } from '../data/prophets/media';
-import { storyPlayer } from './prophets/storyPlayer';
+import { storyPlayer } from './prophets/storyAudio';
 import styles from './ProphetsPage.module.css';
 
 const norm = (s) => String(s || '').toLowerCase()

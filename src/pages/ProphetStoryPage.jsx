@@ -8,7 +8,7 @@ import { PageHero, Icon, Badge8, Divider, toAr } from '../components/ornaments/O
 import { useTr, num, surahName } from '../l10n';
 import { engine } from '../audio/controller';
 import { NARRATORS, videosOf } from '../data/prophets/media';
-import { storyPlayer } from './prophets/storyPlayer';
+import { storyPlayer } from './prophets/storyAudio';
 import StoryPlayer from './prophets/StoryPlayer';
 import { useProphets, pick, pickList, bodyLang, honorific, storyPath, stopWhenLeaving, SITE } from './prophets/shared';
 import styles from './ProphetStoryPage.module.css';
