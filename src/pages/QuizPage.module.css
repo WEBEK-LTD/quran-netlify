@@ -294,6 +294,10 @@ button.ev:hover { border-color:var(--gold); }
   .qcard { padding:20px 16px 18px; }
   .storyCols { grid-template-columns:1fr; }
   .daily { padding:18px; }
+  .modes { grid-template-columns:1fr; gap:10px; }
+  .mode { grid-template-columns:auto minmax(0,1fr); gap:2px 14px; padding:14px 16px; align-items:center; }
+  .mode :global(.nq-badge8) { grid-row:span 3; width:46px; height:46px; }
+  .badges { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .daily :global(.nq-btn) { width:100%; }
   .revItem { padding:14px 12px; gap:10px; }
 }
