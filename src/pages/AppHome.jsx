@@ -37,6 +37,7 @@ const TILES = [
   { path: '/hifz', icon: 'grid', label: 'الحفظ', flag: 'hifz' },
   { path: '/khatma-group', icon: 'users', label: 'الختمة الجماعية', flag: 'khatma_group' },
   { path: '/search', icon: 'search', label: 'البحث', flag: 'search' },
+  { path: '/quiz', icon: 'quiz', label: 'مسابقات', flag: 'quiz' },
 ];
 
 // Today's dates. The first Islamic-calendar formatter of a launch loads ICU data

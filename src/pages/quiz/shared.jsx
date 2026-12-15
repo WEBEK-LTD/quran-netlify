@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { num, surahName } from '../../l10n';
 import { LANGS, BOOKS, REFS, PROPHETS, COMPANIONS } from '../../data/quiz/common';
 import { reducedMotion } from '../../quiz/fx';
+import { Icon } from '../../components/ornaments/Ornaments';
 import styles from '../QuizPage.module.css';
 
 export const li = lang => Math.max(0, LANGS.indexOf(lang));
@@ -68,13 +69,17 @@ export function SourceLine({ src, tr }) {
   return <span className={styles.src}><span className={styles.srcK}>{tr('المصدر')}:</span> {label}</span>;
 }
 
+// The site's 8-point star (as in the sprite), drawn here so it can be filled in gold.
+const STAR8 = 'M8.5 8.5h23v23h-23z M20 3.7 36.3 20 20 36.3 3.7 20z';
+const Star8 = ({ className }) => <path d={STAR8} transform="translate(-48 -48) scale(2.4)" className={className} />;
+
 /** 1–3 stars, revealed one after another. */
 export function Stars({ n, size = 34, reveal = true }) {
   return (
     <span className={`${styles.stars} ${reveal ? styles.starsReveal : ''}`} role="img" aria-label={`${n}/3`}>
       {[0, 1, 2].map(i => (
         <svg key={i} viewBox="-50 -50 100 100" width={size} height={size} className={i < n ? styles.starOn : styles.starOff} style={{ '--i': i }} aria-hidden="true">
-          <use href="#nq-star8f" x="-48" y="-48" width="96" height="96" />
+          <Star8 />
         </svg>
       ))}
     </span>
@@ -160,9 +165,14 @@ export function Lantern({ className = '' }) {
 export function Medal({ icon, on, size = 64 }) {
   return (
     <svg className={`${styles.medal} ${on ? styles.medalOn : ''}`} viewBox="-50 -50 100 100" width={size} height={size} aria-hidden="true">
-      <use href="#nq-star8f" x="-48" y="-48" width="96" height="96" className={styles.medalBack} />
+      <Star8 className={styles.medalBack} />
       <circle r="25" className={styles.medalDisc} />
       <use href={`#nq-i-${icon}`} x="-15" y="-15" width="30" height="30" className={styles.medalIco} />
     </svg>
   );
+}
+
+/** A chevron pointing the way the text reads (right in LTR, left in RTL). */
+export function Fwd({ tr }) {
+  return <Icon name="back" style={tr.dir === 'rtl' ? { transform: 'scaleX(-1)' } : undefined} />;
 }

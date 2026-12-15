@@ -44,6 +44,7 @@
                 <data android:pathPrefix="/qibla" />
                 <data android:pathPrefix="/adhkar" />
                 <data android:pathPrefix="/tasbih" />
+                <data android:pathPrefix="/quiz" />
                 <data android:pathPrefix="/radio" />
                 <data android:pathPrefix="/daily-ayah" />
                 <data android:pathPrefix="/hifz" />

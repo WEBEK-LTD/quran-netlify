@@ -7,7 +7,7 @@ import { Icon } from '../../components/ornaments/Ornaments';
 import { num } from '../../l10n';
 import { MODES, comboMultiplier, optionOrder, pointsFor, survivalQueue } from '../../quiz/engine';
 import { confetti, haptic, sound } from '../../quiz/fx';
-import { CAT_LABEL, CountUp, Hearts, Rich, Ring, SourceLine, optionText, pickText, promptText } from './shared';
+import { CAT_LABEL, CountUp, Fwd, Hearts, Rich, Ring, SourceLine, optionText, pickText, promptText } from './shared';
 import styles from '../QuizPage.module.css';
 
 const KEYS = ['١', '٢', '٣', '٤'];
@@ -184,7 +184,7 @@ export default function Play({ tr, aud, mode, questions, soundOn, title, onDone,
             <SourceLine src={q.src} tr={tr} />
             <div className={styles.nextRow}>
               <button ref={nextRef} type="button" className="nq-btn gold" onClick={next}>
-                {finished ? tr('عرض النتيجة') : tr('التالي')} <Icon name={tr.dir === 'rtl' ? 'prev' : 'next'} />
+                {finished ? tr('عرض النتيجة') : tr('التالي')} <Fwd tr={tr} />
               </button>
             </div>
           </div>

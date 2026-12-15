@@ -55,8 +55,8 @@ export default function Summary({ tr, result, title, onAgain, onHub }) {
           </div>
         )}
         <div className={styles.sumActs}>
-          <button type="button" className="nq-btn gold" onClick={onAgain}><Icon name="repeat" /> {tr('العب مرة أخرى')}</button>
-          <button type="button" className="nq-btn" onClick={share}><Icon name="share" /> {copied ? tr('تم النسخ') : tr('مشاركة النتيجة')}</button>
+          {onAgain && <button type="button" className="nq-btn gold" onClick={onAgain}><Icon name="repeat" /> {tr('العب مرة أخرى')}</button>}
+          <button type="button" className={`nq-btn ${onAgain ? 'ghost' : 'gold'}`} onClick={share}><Icon name="share" /> {copied ? tr('تم النسخ') : tr('مشاركة النتيجة')}</button>
           <button type="button" className="nq-btn ghost" onClick={onHub}><Icon name="grid" /> {tr('كل المسابقات')}</button>
         </div>
       </div>

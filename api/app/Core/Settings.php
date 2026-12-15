@@ -6,7 +6,7 @@ namespace NQ\Core;
 /** App-wide settings stored as JSON values in `app_settings`, merged over defaults. */
 final class Settings
 {
-    public const FEATURES = ['hifz', 'khatma', 'khatma_group', 'leaderboard', 'ijaza', 'ai_assistant', 'notes', 'search', 'rooms'];
+    public const FEATURES = ['hifz', 'khatma', 'khatma_group', 'leaderboard', 'ijaza', 'ai_assistant', 'notes', 'search', 'rooms', 'quiz'];
 
     /** Voice-room limits set by the admins (PUT /admin/community/settings): key => [default, min, max]. */
     public const ROOM_LIMITS = [

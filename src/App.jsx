@@ -50,6 +50,7 @@ const QiblaPage = lazy(() => import('./pages/QiblaPage'));
 const AdhkarPage = lazy(() => import('./pages/AdhkarPage'));
 const ListenPage = lazy(() => import('./pages/ListenPage'));
 const TafsirPage = lazy(() => import('./pages/TafsirPage'));
+const QuizPage = lazy(() => import('./pages/QuizPage'));
 import styles from './App.module.css';
 import { pingPresence } from './backend';
 import { useAuth } from './hooks/useAuth';
@@ -161,6 +162,7 @@ function AnnouncementBanner({ text }) {
 const ROUTE_FEATURES = {
   '/hifz': 'hifz', '/khatma': 'khatma', '/khatma-group': 'khatma_group',
   '/leaderboard': 'leaderboard', '/ijaza': 'ijaza', '/notes': 'notes', '/search': 'search',
+  '/quiz': 'quiz',
 };
 
 export default function App() {
@@ -264,6 +266,7 @@ export default function App() {
         <Route path="/adhkar"       element={<FullLayout><AdhkarPage /></FullLayout>} />
         <Route path="/radio"        element={<FullLayout><RadioPage /></FullLayout>} />
         <Route path="/tasbih"       element={<FullLayout><TasbihPage /></FullLayout>} />
+        <Route path="/quiz"         element={gate('/quiz', <FullLayout><QuizPage /></FullLayout>)} />
         <Route path="/daily-ayah"   element={<FullLayout><DailyAyahPage /></FullLayout>} />
         <Route path="/tadhkira"     element={<FullLayout><TadhkiraPage /></FullLayout>} />
         <Route path="/report"       element={<FullLayout><ReportPage /></FullLayout>} />

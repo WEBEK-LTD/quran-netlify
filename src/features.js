@@ -30,6 +30,7 @@ export const FEATURE_GROUPS = [
     { key: 'khatma', path: '/khatma', icon: 'check', title: 'ختماتي', desc: 'سجلّ ختماتك ووردك اليومي', flag: 'khatma' },
     { key: 'group', path: '/khatma-group', icon: 'users', title: 'الختمة الجماعية', desc: 'ختمة يجتمع عليها الأهل، وتُهدى لروح من تحب', flag: 'khatma_group' },
     { key: 'report', path: '/report', icon: 'chart', title: 'التقرير الشهري', desc: 'نشاط قراءتك شهراً بشهر' },
+    { key: 'quiz', path: '/quiz', icon: 'quiz', title: 'مسابقات', desc: 'أسئلة وألعاب إسلامية للصغار والكبار', flag: 'quiz' },
     { key: 'leaderboard', path: '/leaderboard', icon: 'trophy', title: 'المتصدرون', desc: 'أكثر القرّاء والحفّاظ مواظبة', flag: 'leaderboard' },
   ]},
   { id: 'library', title: 'مكتبتي', items: [
