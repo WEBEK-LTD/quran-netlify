@@ -12,6 +12,7 @@ import { useTr, trNow, num, intlLocale, isRtl, surahName } from '../l10n';
 import { getLang } from '../i18n';
 import { formatHijri } from '../hijri';
 import { isNative } from '../native/platform';
+import { rememberCity } from '../native/widgetCities';
 
 // Native app only: adhan notifications, muezzins, reminders (src/native/NativeAdhanSettings.jsx)
 const NativeAdhanSettings = lazy(() => import('../native/NativeAdhanSettings'));
@@ -401,6 +402,8 @@ export default function PrayerTimesPage() {
         }
       }
       setTz(zone);
+      // the app's prayer widget can be set to one of the recent cities (src/native/widgetCities.js)
+      if (NATIVE) { try { rememberCity({ name: localStorage.getItem('nq_pray_city') || '', lat, lon, tz: zone, method: methodId }); } catch {} }
       setTimes(day.timings);
       setLoadedKey(dateKey(base));
       rows = [{ date: addDays(base, 0), timings: day.timings }];

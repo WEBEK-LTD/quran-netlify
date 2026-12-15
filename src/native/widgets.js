@@ -8,24 +8,36 @@
 // Interactive widgets (tasbih +1, prayer / sunnah ticks) change a small "state" kept natively;
 // it is merged both ways here (per day, the newer change wins) when the app opens or resumes.
 //
+// After the 31 days (or for a widget set to another city) the widgets work the times out
+// themselves from `loc` / `cities` (the same formulas as src/praytimes.js), the Hijri date from the
+// system's Umm al-Qura calendar (+ the visitor's adjustment) and the verse from `ayahs`
+// (index = day of the year % ayahs.length, as getDailyIndex), so they never run dry.
+//
 // Plugin NQWidgets (ios/App/App/NQWidgetsPlugin.swift, android …/NQWidgetsPlugin.java):
 //   setData({ snapshot: string, state: string }) → { state: string }   (merged state)
-import { registerPlugin } from '@capacitor/core';
+//   radioState() → { playing, id }        the radio a widget started without the app (native player)
+//   radioStop()                           stop it (the app is about to play something itself)
+//   event 'radio' { playing, id }         the native player started / stopped (src/native/nativeRadio.js)
+// iOS also registers the Live Activity push-to-start token with the server from setData (natively).
 import { App } from '@capacitor/app';
+import { NQWidgets, initNativeRadio, nativeRadioState } from './nativeRadio';
+import { engine } from '../audio/controller';
 import { getLang } from '../i18n';
 import { translate, num, surahName } from '../l10n';
 import { SURAHS_META } from '../data';
 import { readCity } from './adhan/settings';
-import { timesFor } from './adhan/times';
+import { timesFor, localMethodKey } from './adhan/times';
+import { METHODS } from '../praytimes';
+import { WIDGET_CITIES, readRecentCities } from './widgetCities';
 import { zonedDate, addDays, zonedTimeToMs, dateKey } from './adhan/schedule';
 import { fmtPrayerTime } from './adhan/format';
 import { hijriParts, hijriMonthName, hijriAdjustment } from '../hijri';
-import { getDailyAyah } from '../dailyAyahs';
+import { getDailyAyah, FEATURED_AYAHS } from '../dailyAyahs';
 import { PRESETS } from '../tasbihPresets';
 import { readTracker, mergeTracker, onTracker, setDaySource, SUNNAH } from '../tracker';
 
-const NQWidgets = registerPlugin('NQWidgets');
 const DAYS = 31;
+const SNAPSHOT_V = 2;
 const TOTAL_AYAHS = 6236;
 const KEYS = [['fajr', 'Fajr'], ['sunrise', 'Sunrise'], ['dhuhr', 'Dhuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']];
 const PRAYER_AR = { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
@@ -75,6 +87,26 @@ function hijriNote(h, weekday, daysToOccasion, lang) {
   if (h.m !== 9 && weekday === 3) return t('غدًا صيام الخميس');
   const next = daysToOccasion.filter(o => o.n > 0).sort((a, b) => a.n - b.n)[0];
   return next ? t(next.key, { d: daysPhrase(next.n, lang) }) : '';
+}
+
+/** the calculation parameters the widgets need for an aladhan method id (src/praytimes.js METHODS) */
+export function methodParams(methodId) {
+  const m = METHODS[localMethodKey(methodId)] || METHODS.MWL;
+  return { fajr: m.fajrAngle || 18, isha: m.ishaAngle || 0, ishaMins: m.ishaMins || 0, maghrib: m.maghribAngle || 0 };
+}
+
+function widgetCities(lang) {
+  const out = [];
+  const seen = c => out.some(o => Math.abs(o.lat - c.lat) < 0.02 && Math.abs(o.lon - c.lon) < 0.02);
+  readRecentCities().forEach((c, i) => {
+    const x = { id: `r${i}_${(+c.lat).toFixed(2)}_${(+c.lon).toFixed(2)}`, name: c.name, lat: +c.lat, lon: +c.lon, tz: c.tz || '', m: methodParams(c.method || '3') };
+    if (x.tz && !seen(x)) out.push(x);
+  });
+  for (const [id, ar, en, lat, lon, tz, method] of WIDGET_CITIES) {
+    const x = { id, name: lang === 'ar' ? ar : en, lat, lon, tz, m: methodParams(method) };
+    if (!seen(x)) out.push(x);
+  }
+  return out;
 }
 
 // ── the verse of the day (quran-simple: plain letters with tashkeel, drawn well by the system fonts) ──
@@ -158,6 +190,14 @@ export async function buildSnapshot(now = Date.now()) {
     }
   }
 
+  // every verse of the list (the widgets pick one by the day of the year after the 31 days)
+  const ayahs = [];
+  for (const a of FEATURED_AYAHS) {
+    const k = `${a.surah}:${a.ayah}`;
+    if (!ayahCache.has(k)) ayahCache.set(k, await ayahText(a.surah, a.ayah));
+    ayahs.push({ text: ayahCache.get(k) || '', ref: `${surahName(a.surah, lang)} · ${n(a.ayah)}`, url: 'nuralquran://daily-ayah' });
+  }
+
   // last read → the khatma widget
   const lr = readJSON('nq_lastRead');
   let khatma = null;
@@ -185,12 +225,19 @@ export async function buildSnapshot(now = Date.now()) {
     doneDay: hz.lastWardDate || '',
   } : null;
 
-  // tasbih
+  // tasbih: every dhikr (a tasbih widget can be set to any of them), the app's current one first
   const counts = readJSON('nq_tasbih', {}) || {};
   const targets = readJSON('nq_tasbih_targets', {}) || {};
-  let activeId = 'subhan';
-  try { const v = localStorage.getItem('nq_tasbih_active'); if (PRESETS.some(p => p.id === v && p.id !== 'custom')) activeId = v; } catch {}
-  const preset = PRESETS.find(p => p.id === activeId) || PRESETS[0];
+  const activeId = tasbihActive();
+  let customText = '';
+  try { customText = (localStorage.getItem('nq_tasbih_custom') || '').trim(); } catch {}
+  const tasbihList = PRESETS.map(p => ({
+    id: p.id,
+    text: p.id === 'custom' ? (customText || t(p.label)) : (p.ar || p.label),
+    target: +targets[p.id] || p.target,
+    count: +counts[p.id] || 0,
+  }));
+  const active = tasbihList.find(x => x.id === activeId) || tasbihList[0];
 
   // radio
   const last = readJSON('nq_radio_last');
@@ -198,6 +245,8 @@ export async function buildSnapshot(now = Date.now()) {
     id: last && last.id != null ? String(last.id) : '',
     name: last ? (lang === 'ar' || lang === 'ur' ? last.name_ar || last.name_en : last.name_en || last.name_ar) || '' : '',
     playing: !!radioPlaying,
+    url: last && typeof last.url === 'string' && /^https:\/\//.test(last.url) ? last.url : '',
+    hls: !!(last && last.hls),
   };
 
   const sunnahNames = Object.fromEntries(SUNNAH.map(s => [s.key, t(s.name)]));
@@ -220,21 +269,32 @@ export async function buildSnapshot(now = Date.now()) {
     myPrayers: t('صلواتي اليوم'), tapHint: t('اضغط على الصلاة بعد ما تصلّيها'), streak: t('السلسلة: {d}'), ofFive: t('{n} من ٥'),
     days1: t('يوم|days1'), days2: t('يومين|days2'), daysFew: t('{n} أيام'), daysMany: t('{n} يومًا'),
     r_1: t('ركعة أو أكثر'), r_2: t('ركعتان'), r_4: t('أربع ركعات'),
+    // Hijri notes for the days the widgets work out themselves
+    n_arafa: t('اليوم يوم عرفة'), n_fitr: t('عيد فطر مبارك'), n_adha: t('عيد أضحى مبارك'), n_ashura: t('اليوم عاشوراء'),
+    n_white: t('من الأيام البيض — سنة الصيام'), n_whiteSoon: t('غدًا أول الأيام البيض'), n_mon: t('غدًا صيام الإثنين'), n_thu: t('غدًا صيام الخميس'),
+    // widget settings (long-press → Edit widget)
+    myCity: t('مدينتي في التطبيق'), currentDhikr: t('ذكر المسبحة الحالي'), city: t('المدينة'), dhikr: t('الذكر'),
+    playing: t('يعمل الآن'), connecting: t('جارٍ الاتصال…'),
   };
+  for (let m = 1; m <= 12; m++) L[`hm_${m}`] = hijriMonthName(m, lang);
   // flat string map (the native side decodes [String: String])
   for (const [k, v] of Object.entries(PRAYER_AR)) L[`p_${k}`] = t(v);
   for (const [k, v] of Object.entries(sunnahNames)) L[`s_${k}`] = v;
   for (const [k, v] of Object.entries(SLOT_AR)) L[`slot_${k}`] = t(v);
 
   return {
-    v: 1, lang, rtl: lang === 'ar' || lang === 'ur',
+    v: SNAPSHOT_V, lang, rtl: lang === 'ar' || lang === 'ur',
     digits: lang === 'ar' ? 'arab' : lang === 'ur' ? 'arabext' : 'latn',
     city: city ? (city.name || '') : '',
     days,
+    // for the days after `days` (and before the app is opened again)
+    loc: city ? { lat: city.lat, lon: city.lon, tz: city.tz || '', m: methodParams(city.method), adjust } : null,
+    ayahs,
+    cities: widgetCities(lang),
     khatma,
     kahf: kahf && kahf.day ? { day: kahf.day, n: +kahf.n || 0, m: 110 } : null,
     hifz,
-    tasbih: { id: preset.id, text: preset.ar || preset.label, target: +targets[preset.id] || preset.target, count: +counts[preset.id] || 0 },
+    tasbih: { ...active, list: tasbihList },
     radio,
     live: { enabled: liveActivityEnabled() },
     L,
@@ -250,29 +310,57 @@ function clock(ms, tz, lang) {
 }
 
 // ── state shared with the interactive widgets ───────────────────────────────
+// tasbihs: { [dhikr id]: { count, at } } — per dhikr the newer change wins (a widget set to
+// «أستغفر الله» counts that one, whatever the app's current dhikr is).
+// tasbih: the app's current dhikr (kept for widgets written before the per-dhikr counts).
+function tasbihActive() {
+  try { const v = localStorage.getItem('nq_tasbih_active'); if (PRESETS.some(p => p.id === v)) return v; } catch {}
+  return 'subhan';
+}
+
+function tasbihAts() {
+  const ats = readJSON('nq_tasbih_ats', {}) || {};
+  const all = +(localStorage.getItem('nq_tasbih_at') || 0) || 0;
+  return id => (ats[id] != null ? +ats[id] || 0 : all);
+}
+
 function localState() {
   const counts = readJSON('nq_tasbih', {}) || {};
-  let id = 'subhan';
-  try { const v = localStorage.getItem('nq_tasbih_active'); if (v && v !== 'custom' && PRESETS.some(p => p.id === v)) id = v; } catch {}
+  const atOf = tasbihAts();
+  const id = tasbihActive();
+  const tasbihs = {};
+  for (const p of PRESETS) tasbihs[p.id] = { count: +counts[p.id] || 0, at: atOf(p.id) };
   return {
-    v: 1,
+    v: 2,
     tracker: readTracker(),
-    tasbih: { id, count: +counts[id] || 0, at: +(localStorage.getItem('nq_tasbih_at') || 0) || 0 },
+    tasbih: { id, count: tasbihs[id].count, at: tasbihs[id].at },
+    tasbihs,
   };
 }
 
 function adoptState(s) {
   if (!s || typeof s !== 'object') return;
   if (s.tracker) mergeTracker(s.tracker);
-  const tb = s.tasbih;
-  const mineAt = +(localStorage.getItem('nq_tasbih_at') || 0) || 0;
-  if (tb && tb.id && (+tb.at || 0) > mineAt) {
-    const counts = readJSON('nq_tasbih', {}) || {};
-    counts[tb.id] = Math.max(0, +tb.count || 0);
+  const theirs = s.tasbihs && typeof s.tasbihs === 'object' ? { ...s.tasbihs } : {};
+  // an older widget only knows its one dhikr
+  if (s.tasbih && s.tasbih.id && !theirs[s.tasbih.id]) theirs[s.tasbih.id] = { count: s.tasbih.count, at: s.tasbih.at };
+  const atOf = tasbihAts();
+  const counts = readJSON('nq_tasbih', {}) || {};
+  const ats = readJSON('nq_tasbih_ats', {}) || {};
+  let changed = false;
+  for (const [id, v] of Object.entries(theirs)) {
+    if (!PRESETS.some(p => p.id === id) || !v) continue;
+    const at = +v.at || 0;
+    if (at > atOf(id)) {
+      counts[id] = Math.max(0, Math.floor(+v.count || 0));
+      ats[id] = at;
+      changed = true;
+    }
+  }
+  if (changed) {
     try {
       localStorage.setItem('nq_tasbih', JSON.stringify(counts));
-      localStorage.setItem('nq_tasbih_active', tb.id);
-      localStorage.setItem('nq_tasbih_at', String(+tb.at));
+      localStorage.setItem('nq_tasbih_ats', JSON.stringify(ats));
     } catch {}
     try { window.dispatchEvent(new CustomEvent('nq-tasbih-sync')); } catch {}
   }
@@ -318,7 +406,9 @@ export function initWidgets() {
     return dateKey(ms < zonedTimeToMs(day, times.Fajr, city.tz) ? addDays(day, -1) : day);
   });
   schedulePush(1500);
-  App.addListener('appStateChange', ({ isActive }) => schedulePush(isActive ? 300 : 0));
+  initNativeRadio({ engine });
+  App.addListener('appStateChange', ({ isActive }) => { schedulePush(isActive ? 300 : 0); if (isActive) nativeRadioState(); });
+  window.addEventListener('nq-widgets-refresh', () => schedulePush());
   onTracker(() => schedulePush(400));
   window.addEventListener('nq-hijri-change', () => schedulePush(300));
   window.addEventListener('nq-lang-change', () => schedulePush(300));
