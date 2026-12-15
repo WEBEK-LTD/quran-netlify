@@ -101,6 +101,19 @@ Recitation { reciter, reciter_id, moshaf, moshaf_id, style: "murattal"|"mujawwad
   `--refresh` rewrites the caches `/v1/radio` serves, `--only=id1,id2`, `--catalog` skips mp3quran). Exit 1 when a
   featured station is down or the mp3quran list is unreachable.
 
+### Editable content (`api/app/Core/Content.php`)
+
+The apps ship their own copy of some lists (the prophets' stories `stories`, their audio / video / picture links
+`story_media`, and the quiz questions `quiz_kids`, `quiz_adults`). The server stores only what the admins changed.
+
+| Method | Path | Returns |
+|---|---|---|
+| GET | `/content/{kind}` | `{kind, rev, items:[{id, data?, reviewed, deleted?}]}` — edited and added items, and deletion markers. `Cache-Control: public, max-age=300` + `ETag` (`If-None-Match` → 304). Unknown kind → 404. |
+
+The client (`src/content/remoteContent.js`) merges the rows over its bundled list: a deleted row hides the item, a row with
+a bundled id is merged over it, a new id is appended. The last answer is kept in localStorage; any failure (offline, old
+API) falls back to it, or to the bundled list alone. `reviewed` is for the admin dashboard only; the pages never show it.
+
 ## Auth
 
 | Method | Path | Body | Returns |
@@ -258,6 +271,10 @@ The site polls messages every 5 s while a ticket is open.
 | PATCH | `/admin/tickets/{id}` | `{status}` | `Ticket` |
 | GET | `/admin/unread` | | `{count}` |
 | GET | `/admin/log` | `?page` | paginated `[{id, admin_email, action, target, created_at}]` |
+| GET | `/admin/content/{kind}` | | `{kind, items:[{id, data, deleted, reviewed, reviewed_by, reviewed_at, updated_by, updated_at}]}` (`*_by` = `{id, name, email}` or null) |
+| PUT | `/admin/content/{kind}/{id}` | `{data, reviewed?}` — `id` `[A-Za-z0-9][A-Za-z0-9_-]{0,63}`; `data` ≤ 64 KB JSON, checked per kind (stories need `name.ar`; https-only links; 11-character YouTube ids) | the row (`content.save` / `content.review` in the log) |
+| DELETE | `/admin/content/{kind}/{id}` | | the row, now a deletion marker (`content.delete`) |
+| POST | `/admin/content/{kind}/{id}/restore` | | `{id, restored}` — drops the row: the bundled version comes back (`content.restore`) |
 
 Integration keys: `google_client_id`, `google_client_secret`*, `ai_provider` (`openai`\|`anthropic`), `ai_model`, `openai_api_key`*, `anthropic_api_key`*, `mail_from_address`, `mail_from_name`, `mail_transport` (`server`\|`smtp`, default `server` = PHP `mail()`), `smtp_host`, `smtp_port` (1–65535), `smtp_username`, `smtp_password`*, `smtp_encryption` (`tls` = STARTTLS\|`ssl` = implicit TLS\|`none`). Voice rooms & push: `livekit_url` (`wss://rtc.nuralquran.net:7443`, what clients connect to), `livekit_api_url` (optional, `http://127.0.0.1:7880` when LiveKit runs on the same server; default = `livekit_url` with ws→http), `livekit_api_key`, `livekit_api_secret`* (≥ 32 chars), `fcm_service_account`* (the Firebase service-account JSON, pasted whole, multi-line allowed, ≤ 12 000 chars), `apns_key_p8`* (the `.p8` PEM), `apns_key_id` / `apns_team_id` (10 chars), `apns_bundle_id`, `apns_environment` (`production`\|`sandbox`). Sign in with Apple: `apple_signin_client_id` (default `net.nuralquran.app`), `apple_signin_team_id` / `apple_signin_key_id` (10 chars), `apple_signin_key_p8`* (the Sign in with Apple `.p8` PEM, multi-line). (* = secret, encrypted at rest with AES-256-GCM using `app_key` from config.)
 

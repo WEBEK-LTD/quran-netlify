@@ -1,0 +1,60 @@
+/* Admin tab «قصص الأنبياء» (ProphetsTab.jsx); shared form styles come from AdminPage.module.css */
+.filters { flex-wrap:wrap; }
+.filters button { display:inline-flex; align-items:center; gap:6px; }
+.filters small { font-size:.72rem; padding:0 6px; border-radius:999px; background:var(--hl); color:var(--muted); }
+.layout { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; align-items:start; }
+@media (min-width:1100px) { .layout { grid-template-columns:320px minmax(0,1fr); } .listCard { position:sticky; top:16px; } }
+.list { list-style:none; margin:0; padding:0; display:grid; gap:6px; max-height:70vh; overflow:auto; }
+.item { width:100%; display:flex; gap:10px; align-items:flex-start; padding:10px; border-radius:12px; border:var(--bw) solid var(--line); background:var(--raise); color:inherit; text-align:start; }
+.item:hover { border-color:var(--line2); }
+.itemOn { border-color:var(--gold); background:var(--hl); }
+.num { width:30px; height:30px; flex:none; display:grid; place-items:center; border-radius:50%; background:var(--surface); color:var(--gold); font-weight:700; font-size:.8rem; }
+.itemText { display:grid; gap:6px; min-width:0; }
+.itemText b { font-weight:700; }
+.itemMeta { display:flex; flex-wrap:wrap; gap:4px; }
+.editor { min-width:0; }
+.idTag { font-family:ui-monospace,monospace; font-size:.8rem; color:var(--muted); padding:2px 8px; border-radius:8px; background:var(--raise); }
+.reviewLine { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; font-size:.88rem; }
+.reviewed { display:inline-flex; align-items:center; gap:6px; color:var(--ok); font-weight:600; }
+.reviewed :global(.nq-ico) { width:16px; height:16px; }
+.pending { color:var(--warn); font-weight:600; }
+.muted { color:var(--faint); }
+.bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+.langSel { width:auto; min-width:150px; }
+.stack { display:grid; gap:12px; min-width:0; }
+.grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+.h3 { margin:8px 0 0; font-size:1rem; font-weight:700; color:var(--gold); }
+.secBox { display:grid; gap:8px; padding:12px; border-radius:12px; border:var(--bw) solid var(--line); background:var(--surface); }
+.secHead { display:flex; align-items:center; gap:6px; }
+.secHead b { color:var(--gold); }
+.secHead :global(.nq-ibtn) { width:36px; height:36px; }
+.secHead :global(.nq-ibtn):disabled { opacity:.4; }
+.up { transform:rotate(180deg); }
+.grow { flex:1; }
+.refRow { display:grid; grid-template-columns:minmax(0,1fr) 90px 90px 44px; gap:8px; align-items:center; }
+.bad :global(input), .bad :global(select) { border-color:var(--danger); }
+.fset { border:var(--bw) solid var(--line); border-radius:14px; padding:12px; display:grid; gap:10px; min-width:0; margin:0; }
+.fset legend { padding:0 6px; font-weight:700; color:var(--gold); }
+.epRow { display:grid; grid-template-columns:minmax(0,1fr) 130px 44px; gap:8px; align-items:center; padding-bottom:10px; border-bottom:var(--bw) dashed var(--line); }
+.epRow > :nth-child(1) { grid-column:1; grid-row:1; }
+.epRow > :nth-child(4) { grid-column:2; grid-row:1; }
+.epRow > :nth-child(5) { grid-column:3; grid-row:1; }
+.epRow > :nth-child(2), .epRow > :nth-child(3) { grid-column:1 / -1; }
+.vRow { display:grid; grid-template-columns:minmax(0,1fr) 130px minmax(0,1.4fr) 44px; gap:8px; align-items:center; }
+.imgGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px; align-items:center; }
+.thumb { width:100%; max-height:160px; object-fit:cover; border-radius:10px; }
+@media (max-width:760px) {
+  .epRow { grid-template-columns:minmax(0,1fr) 96px 44px; }
+  .vRow { grid-template-columns:minmax(0,1fr) 44px; }
+  .vRow > :global(input), .vRow > :global(select) { grid-column:1; }
+  .vRow > :global(button) { grid-column:2; grid-row:1; }
+  .refRow { grid-template-columns:minmax(0,1fr) 70px 70px 44px; }
+}
+.actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.preview { padding:16px; border-radius:14px; border:var(--bw) solid var(--line); background:var(--surface); display:grid; gap:8px; line-height:1.9; }
+.preview h2 { margin:0; font-size:1.4rem; }
+.preview h3 { margin:10px 0 0; font-size:1.05rem; color:var(--gold); }
+.preview p { margin:0; }
+.pvEpithet { color:var(--gold); }
+.pvLead { font-weight:500; }
+.pvFacts, .pvRefs { color:var(--muted); font-size:.88rem; }

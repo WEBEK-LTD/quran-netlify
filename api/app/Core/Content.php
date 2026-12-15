@@ -1,0 +1,224 @@
+<?php
+declare(strict_types=1);
+
+namespace NQ\Core;
+
+/**
+ * Editable content kept next to the content bundled in the app (table `content_items`).
+ *
+ * The app ships its own copy of each list (the prophets' stories, their audio links, the quiz
+ * questions…). The rows here are only what the admins changed: an edited item (its full data,
+ * merged over the bundled one by the app), an added item, or a deletion marker (`deleted = 1`)
+ * that hides a bundled item. Deleting the row («استرجاع الأصل») brings the bundled version back.
+ *
+ * A new kind = one line in KINDS (its required top-level fields) plus the client that reads it.
+ */
+final class Content
+{
+    /** kind => required top-level fields of `data` (a non-empty string, or an object with a non-empty `ar`) */
+    public const KINDS = [
+        'stories' => ['name'],
+        'story_media' => [],
+        'quiz_kids' => [],
+        'quiz_adults' => [],
+    ];
+
+    /** Largest `data` (JSON, bytes). The request body itself is capped at Request::MAX_BODY. */
+    public const MAX_DATA = 65000;
+
+    public static function requireKind(string $kind): string
+    {
+        if (!array_key_exists($kind, self::KINDS)) {
+            throw ApiError::notFound('نوع المحتوى غير معروف.');
+        }
+        return $kind;
+    }
+
+    public static function requireId(string $id): string
+    {
+        if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/', $id)) {
+            throw ApiError::validation(['id' => 'معرّف غير صالح (حروف لاتينية وأرقام و - و _ فقط، حتى ٦٤ حرفاً).']);
+        }
+        return $id;
+    }
+
+    /**
+     * Check `data` for a kind and return it re-encoded (compact JSON).
+     * @param mixed $data
+     */
+    public static function validate(string $kind, mixed $data): string
+    {
+        if (!is_array($data) || ($data !== [] && array_is_list($data))) {
+            throw ApiError::validation(['data' => 'يجب أن تكون البيانات كائن JSON.']);
+        }
+        foreach (self::KINDS[$kind] as $field) {
+            $v = $data[$field] ?? null;
+            $ok = (is_string($v) && trim($v) !== '')
+                || (is_array($v) && is_string($v['ar'] ?? null) && trim((string) $v['ar']) !== '');
+            if (!$ok) {
+                throw ApiError::validation(["data.$field" => 'هذا الحقل مطلوب.']);
+            }
+        }
+        if ($kind === 'story_media') {
+            self::validateMedia($data);
+        }
+        if ($kind === 'stories') {
+            foreach (['sections', 'refs'] as $list) {
+                if (isset($data[$list]) && (!is_array($data[$list]) || ($data[$list] !== [] && !array_is_list($data[$list])))) {
+                    throw ApiError::validation(["data.$list" => 'يجب أن تكون قائمة.']);
+                }
+            }
+        }
+        $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($json === false) {
+            throw ApiError::validation(['data' => 'تعذّر قراءة البيانات.']);
+        }
+        if (strlen($json) > self::MAX_DATA) {
+            throw ApiError::validation(['data' => 'البيانات أكبر من الحد المسموح (٦٤ ك.ب).']);
+        }
+        return $json;
+    }
+
+    /** story_media: audio {narrator: [{title, url}]}, videos [{id}], image {thumb} — https links only. */
+    private static function validateMedia(array $d): void
+    {
+        $audio = $d['audio'] ?? [];
+        if (!is_array($audio) || ($audio !== [] && array_is_list($audio))) {
+            throw ApiError::validation(['data.audio' => 'يجب أن يكون كائناً: {الراوي: [الحلقات]}.']);
+        }
+        foreach ($audio as $narrator => $eps) {
+            if (!preg_match('/^[a-z0-9_-]{1,32}$/', (string) $narrator) || !is_array($eps) || ($eps !== [] && !array_is_list($eps))) {
+                throw ApiError::validation(['data.audio' => 'قائمة حلقات غير صالحة.']);
+            }
+            foreach ($eps as $i => $ep) {
+                if (!is_array($ep) || !is_string($ep['title'] ?? null) || trim($ep['title']) === '') {
+                    throw ApiError::validation(["data.audio.$narrator.$i.title" => 'عنوان الحلقة مطلوب.']);
+                }
+                if (!self::httpsUrl($ep['url'] ?? null)) {
+                    throw ApiError::validation(["data.audio.$narrator.$i.url" => 'رابط الحلقة يجب أن يبدأ بـ https://']);
+                }
+            }
+        }
+        $videos = $d['videos'] ?? [];
+        if (!is_array($videos) || ($videos !== [] && !array_is_list($videos))) {
+            throw ApiError::validation(['data.videos' => 'يجب أن تكون قائمة.']);
+        }
+        foreach ($videos as $i => $v) {
+            if (!is_array($v) || !is_string($v['id'] ?? null) || !preg_match('/^[A-Za-z0-9_-]{11}$/', $v['id'])) {
+                throw ApiError::validation(["data.videos.$i.id" => 'معرّف فيديو يوتيوب غير صالح (١١ حرفاً).']);
+            }
+        }
+        $img = $d['image'] ?? null;
+        if ($img !== null && (!is_array($img) || !self::httpsUrl($img['thumb'] ?? null))) {
+            throw ApiError::validation(['data.image.thumb' => 'رابط الصورة يجب أن يبدأ بـ https://']);
+        }
+    }
+
+    public static function httpsUrl(mixed $u): bool
+    {
+        return is_string($u) && strlen($u) <= 2000 && preg_match('~^https://[^\s/?#]+\.[^\s/?#]+(/[^\s]*)?$~', $u) === 1;
+    }
+
+    /** Public rows of a kind: {rev, items:[{id, data, deleted, reviewed}]}. */
+    public static function publicList(string $kind): array
+    {
+        $rows = Db::all(
+            'SELECT item_id, data, deleted, reviewed, updated_at FROM content_items WHERE kind = ? ORDER BY item_id',
+            [$kind]
+        );
+        $items = [];
+        $max = '';
+        foreach ($rows as $row) {
+            $max = max($max, (string) $row['updated_at']);
+            $deleted = (int) $row['deleted'] === 1;
+            $items[] = [
+                'id' => (string) $row['item_id'],
+                'data' => $deleted ? new \stdClass() : self::decode((string) $row['data']),
+                'deleted' => $deleted,
+                'reviewed' => (int) $row['reviewed'] === 1,
+            ];
+        }
+        return ['kind' => $kind, 'rev' => $max === '' ? '0' : (Db::iso($max) ?? '0') . '#' . count($items), 'items' => $items];
+    }
+
+    /** All rows of a kind with who changed / reviewed them (admin). */
+    public static function adminList(string $kind): array
+    {
+        $rows = Db::all(
+            'SELECT c.*, ub.name AS ub_name, ub.email AS ub_email, rb.name AS rb_name, rb.email AS rb_email
+             FROM content_items c
+             LEFT JOIN users ub ON ub.id = c.updated_by
+             LEFT JOIN users rb ON rb.id = c.reviewed_by
+             WHERE c.kind = ? ORDER BY c.item_id',
+            [$kind]
+        );
+        return array_map(static fn (array $r): array => self::adminShape($r), $rows);
+    }
+
+    public static function adminRow(string $kind, string $id): ?array
+    {
+        $r = Db::one(
+            'SELECT c.*, ub.name AS ub_name, ub.email AS ub_email, rb.name AS rb_name, rb.email AS rb_email
+             FROM content_items c
+             LEFT JOIN users ub ON ub.id = c.updated_by
+             LEFT JOIN users rb ON rb.id = c.reviewed_by
+             WHERE c.kind = ? AND c.item_id = ?',
+            [$kind, $id]
+        );
+        return $r === null ? null : self::adminShape($r);
+    }
+
+    private static function adminShape(array $r): array
+    {
+        $person = static fn ($id, $name, $email): ?array => $id === null ? null
+            : ['id' => (int) $id, 'name' => (string) ($name ?? ''), 'email' => (string) ($email ?? '')];
+        return [
+            'id' => (string) $r['item_id'],
+            'data' => self::decode((string) $r['data']),
+            'deleted' => (int) $r['deleted'] === 1,
+            'reviewed' => (int) $r['reviewed'] === 1,
+            'reviewed_by' => $person($r['reviewed_by'], $r['rb_name'] ?? null, $r['rb_email'] ?? null),
+            'reviewed_at' => Db::iso($r['reviewed_at']),
+            'updated_by' => $person($r['updated_by'], $r['ub_name'] ?? null, $r['ub_email'] ?? null),
+            'updated_at' => Db::iso($r['updated_at']),
+        ];
+    }
+
+    /** Insert or replace a row (un-deletes it). $reviewed: true = mark reviewed by $userId, false/null = needs review. */
+    public static function upsert(string $kind, string $id, string $json, ?bool $reviewed, int $userId): void
+    {
+        $now = Db::now();
+        Db::exec(
+            'INSERT INTO content_items (kind, item_id, data, deleted, reviewed, reviewed_by, reviewed_at, updated_by, updated_at)
+             VALUES (?, ?, ?, 0, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE data = VALUES(data), deleted = 0, reviewed = VALUES(reviewed),
+               reviewed_by = VALUES(reviewed_by), reviewed_at = VALUES(reviewed_at),
+               updated_by = VALUES(updated_by), updated_at = VALUES(updated_at)',
+            [$kind, $id, $json, $reviewed === true ? 1 : 0, $reviewed === true ? $userId : null, $reviewed === true ? $now : null, $userId, $now]
+        );
+    }
+
+    /** Hide an item: a bundled one stays hidden, an added one disappears. */
+    public static function markDeleted(string $kind, string $id, int $userId): void
+    {
+        Db::exec(
+            "INSERT INTO content_items (kind, item_id, data, deleted, reviewed, updated_by, updated_at)
+             VALUES (?, ?, '{}', 1, 0, ?, ?)
+             ON DUPLICATE KEY UPDATE deleted = 1, updated_by = VALUES(updated_by), updated_at = VALUES(updated_at)",
+            [$kind, $id, $userId, Db::now()]
+        );
+    }
+
+    /** Drop the row: the bundled version (if any) comes back. Returns whether a row existed. */
+    public static function restore(string $kind, string $id): bool
+    {
+        return Db::exec('DELETE FROM content_items WHERE kind = ? AND item_id = ?', [$kind, $id]) > 0;
+    }
+
+    /** @return array<string,mixed>|\stdClass */
+    private static function decode(string $json): array|\stdClass
+    {
+        $d = json_decode($json, true);
+        return is_array($d) && $d !== [] ? $d : new \stdClass();
+    }
+}

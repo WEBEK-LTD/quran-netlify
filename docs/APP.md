@@ -321,6 +321,21 @@ Verify on devices: resize each widget, switch the launcher's dark mode, set a ta
 another dhikr and a prayer widget to another city, play the radio from the widget with the app
 closed (lock screen, unplug headphones, a phone call), then open the radio page.
 
+### Prophets' stories (`/prophets`)
+
+- Page code: `src/pages/ProphetsPage.jsx`, `src/pages/ProphetStoryPage.jsx`, `src/pages/prophets/*`; bundled texts and
+  links: `src/data/prophets/` (merged with the admins' edits from `GET /v1/content/{stories,story_media}` by
+  `src/content/remoteContent.js`; works offline with the bundled copy). Feature flag `prophets` (default on).
+- The story player (`src/pages/prophets/storyPlayer.js`) is its own `<audio>`: it claims `navigator.mediaSession`
+  (so the iOS lock screen and the Android `NQMediaService` notification show the episode, with ±15 s seek), pauses the
+  Mushaf recitation and the radio when it starts and is paused by them, and refuses to play while a voice room is open.
+  The audio is streamed from the narrators' hosts (archive.org, islamweb.net); nothing is copied into the app.
+- Downloads (app only): `src/pages/prophets/storyDownloads.js` keeps episodes in `LibraryNoCloud/stories/<hash>.mp3`
+  (not backed up to iCloud), exactly like the Mushaf downloads; the player prefers the kept file.
+- Universal / App Links: `/prophets*` is in the AASA file; `src/native/links.js` needs no change (it opens any site path).
+- Verify on devices: play an episode, lock the screen, use the lock-screen ±15 s and pause; start a recitation (the story
+  stops); download an episode, go offline, play it.
+
 ---
 
 ## 5. Push notifications (groundwork for rooms)

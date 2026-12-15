@@ -1,0 +1,1564 @@
+{
+ "_note": "Generated from verified sources (archive.org item metadata + ranged GET, Islamweb pages, YouTube oEmbed, Wikimedia Commons file pages). Edit links from the admin dashboard (story_media) without an app update.",
+ "items": [
+  {
+   "id": "adam",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة آدم عليه السلام",
+      "url": "https://archive.org/download/02_20251028/01%20-%20%D9%82%D8%B5%D8%A9%20%D8%A2%D8%AF%D9%85%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 3032,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة آدم عليه السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26897.mp3",
+      "duration": 2799,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118695/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "بدء الخليقة",
+      "url": "https://archive.org/download/09_20251028/01%20-%20%D8%A8%D8%AF%D8%A1%20%D8%A7%D9%84%D8%AE%D9%84%D9%8A%D9%82%D8%A9.mp3",
+      "duration": 2526,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     },
+     {
+      "title": "آدم عليه السلام",
+      "url": "https://archive.org/download/09_20251028/02%20-%20%D8%A2%D8%AF%D9%85%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 2486,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     },
+     {
+      "title": "قابيل وهابيل",
+      "url": "https://archive.org/download/09_20251028/03%20-%20%D9%82%D8%A7%D8%A8%D9%8A%D9%84%20%D9%88%D9%87%D8%A7%D8%A8%D9%8A%D9%84.mp3",
+      "duration": 2470,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "pB7uZzu2dLI",
+     "narrator": "awadi",
+     "title": "قصة بداية الخلق وكيف خلق الله العالم وخلق آدم عليه السلام"
+    },
+    {
+     "id": "8UTKSiLnL7o",
+     "narrator": "awadi",
+     "title": "فسجد الملائكة، قصة سجود الملائكة لآدم عليه السلام و عصيان إبليس لأمر الله"
+    },
+    {
+     "id": "MLuVgXMFAJs",
+     "narrator": "awadi",
+     "title": "قصة الشجرة التي نهى عنها آدم عليه السلام"
+    },
+    {
+     "id": "8fAUzFl5eRI",
+     "narrator": "awadi",
+     "title": "قصة هابيل و قابيل و أول جريمة قتل في التاريخ"
+    },
+    {
+     "id": "drSAtXlcFmY",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (1) | بداية الخلق - قبل خلق آدم"
+    },
+    {
+     "id": "TesiHJjF2qs",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (2) | خلق آدم وسجود الملائكة له"
+    },
+    {
+     "id": "sM3Opu3a3j4",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (3) | خلق حواء - إبليس وآدم وشجرة الخلد"
+    },
+    {
+     "id": "zuK-QtwnYMM",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (4) | قابيل وهابيل وبداية الصراع البشري - وفاة آدم"
+    }
+   ],
+   "image": null
+  },
+  {
+   "id": "idris",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة إدريس ونوح عليهما السلام",
+      "url": "https://archive.org/download/02_20251028/02%20-%20%D9%82%D8%B5%D8%A9%20%D8%A7%D8%AF%D8%B1%D9%8A%D8%B3%20%D9%88%D9%86%D9%88%D8%AD%20%D8%B9%D9%84%D9%8A%D9%87%D9%85%D8%A7%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 3086,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "نوح وإدريس عليهما السلام",
+      "url": "https://archive.org/download/09_20251028/04%20-%20%D9%86%D9%88%D8%AD%20%D9%88%D8%A5%D8%AF%D8%B1%D9%8A%D8%B3%20%D8%B9%D9%84%D9%8A%D9%87%D9%85%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 2508,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "6rfb7-oLjuA",
+     "narrator": "awadi",
+     "title": "واذكر في الكتاب إدريس | قصص الأنبياء"
+    },
+    {
+     "id": "YHNxTDXSVYs",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (5) | شيث وادريس ونوح عليهم السلام"
+    }
+   ],
+   "image": null
+  },
+  {
+   "id": "nuh",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة إدريس ونوح عليهما السلام",
+      "url": "https://archive.org/download/02_20251028/02%20-%20%D9%82%D8%B5%D8%A9%20%D8%A7%D8%AF%D8%B1%D9%8A%D8%B3%20%D9%88%D9%86%D9%88%D8%AD%20%D8%B9%D9%84%D9%8A%D9%87%D9%85%D8%A7%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 3086,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة نوح عليه السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26898.mp3",
+      "duration": 2777,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118696/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "نوح وإدريس عليهما السلام",
+      "url": "https://archive.org/download/09_20251028/04%20-%20%D9%86%D9%88%D8%AD%20%D9%88%D8%A5%D8%AF%D8%B1%D9%8A%D8%B3%20%D8%B9%D9%84%D9%8A%D9%87%D9%85%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 2508,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "8HOQIKt3uUQ",
+     "narrator": "awadi",
+     "title": "قصة أول رسول يبعثه الله لأهل الأرض"
+    },
+    {
+     "id": "JifgWr2Xo0M",
+     "narrator": "awadi",
+     "title": "قصة نوح عليه السلام و صناعة الفلك"
+    },
+    {
+     "id": "RJpQo78JvT8",
+     "narrator": "awadi",
+     "title": "قصة نوح عليه السلام و الطوفان العظيم"
+    },
+    {
+     "id": "YHNxTDXSVYs",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (5) | شيث وادريس ونوح عليهم السلام"
+    },
+    {
+     "id": "B-Jd5iLJY18",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (6) | سفينة نوح عليه السلام والطوفان العظيم"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Cudi_Da%C4%9F%C4%B1_panaroma.jpg/960px-Cudi_Da%C4%9F%C4%B1_panaroma.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3ACudi_Da%C4%9F%C4%B1_panaroma.jpg",
+    "author": "KediÇobanı",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "Cudi Dağı panaroma"
+   }
+  },
+  {
+   "id": "hud",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة هود عليه السلام",
+      "url": "https://archive.org/download/02_20251028/03%20-%20%D9%82%D8%B5%D8%A9%20%D9%87%D9%88%D8%AF%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 1467,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة هود وصالح عليهما السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26899.mp3",
+      "duration": 2832,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118697/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "هود وصالح عليهما السلام",
+      "url": "https://archive.org/download/09_20251028/05%20-%20%D9%87%D9%88%D8%AF%20%D9%88%D8%B5%D8%A7%D9%84%D8%AD.mp3",
+      "duration": 2571,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "DdPCewixmUk",
+     "narrator": "awadi",
+     "title": "هود عليه السلام يتحدى قوم عاد الجبابرة"
+    },
+    {
+     "id": "AS0SIybXFGg",
+     "narrator": "awadi",
+     "title": "الريح العقيم و كيف أهلك الله قوم عاد بعد تجبرهم"
+    },
+    {
+     "id": "IhNY2-QzefA",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (7) | هود عليه السلام وقوم عاد"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Ar-Rub%27_Al-Khali_%28Oman%29_kz01.jpg/960px-Ar-Rub%27_Al-Khali_%28Oman%29_kz01.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3AAr-Rub%27_Al-Khali_%28Oman%29_kz01.jpg",
+    "author": "Krzysztof Ziarnek, Kenraiz",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "Ar-Rub' Al-Khali (Oman) kz01"
+   }
+  },
+  {
+   "id": "salih",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة صالح عليه السلام",
+      "url": "https://archive.org/download/02_20251028/04%20-%20%D9%82%D8%B5%D8%A9%20%D8%B5%D8%A7%D9%84%D8%AD%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 1412,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة هود وصالح عليهما السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26899.mp3",
+      "duration": 2832,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118697/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "هود وصالح عليهما السلام",
+      "url": "https://archive.org/download/09_20251028/05%20-%20%D9%87%D9%88%D8%AF%20%D9%88%D8%B5%D8%A7%D9%84%D8%AD.mp3",
+      "duration": 2571,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     },
+     {
+      "title": "صالح وإبراهيم عليهما السلام",
+      "url": "https://archive.org/download/09_20251028/06%20-%20%D8%B5%D8%A7%D9%84%D8%AD%20%D9%88%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85.mp3",
+      "duration": 2839,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "ZBYdoe5fNa4",
+     "narrator": "awadi",
+     "title": "قصة نبي الله صالح عليه السلام و إستكبار ثمود"
+    },
+    {
+     "id": "I1dUAtzk5gM",
+     "narrator": "awadi",
+     "title": "قصة ناقة الله و كيف اهلك الله ثمود"
+    },
+    {
+     "id": "FTPhkGxAA3g",
+     "narrator": "awadi",
+     "title": "قصة التسعة رهط المفسدين مع نبي الله صالح"
+    },
+    {
+     "id": "dLbn7DZlHxU",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (8) | صالح عليه السلام وثمود ومعجزة الناقة"
+    },
+    {
+     "id": "m2QLN8NRC8I",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (9) | تحدي ثمود لصالح واهلاك الله لهم"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/27%2C_Hegra_%28Mada%27in_Salih%29%2C_Saudi_Arabia.jpg/960px-27%2C_Hegra_%28Mada%27in_Salih%29%2C_Saudi_Arabia.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3A27%2C_Hegra_%28Mada%27in_Salih%29%2C_Saudi_Arabia.jpg",
+    "author": "Following Hadrian",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "title": "27, Hegra (Mada'in Salih), Saudi Arabia"
+   }
+  },
+  {
+   "id": "ibrahim",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة إبراهيم عليه السلام",
+      "url": "https://archive.org/download/02_20251028/05%20-%20%D9%82%D8%B5%D8%A9%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 4466,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة إبراهيم عليه السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26900.mp3",
+      "duration": 2763,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118698/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "صالح وإبراهيم عليهما السلام",
+      "url": "https://archive.org/download/09_20251028/06%20-%20%D8%B5%D8%A7%D9%84%D8%AD%20%D9%88%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85.mp3",
+      "duration": 2839,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     },
+     {
+      "title": "إبراهيم وإسماعيل عليهما السلام",
+      "url": "https://archive.org/download/09_20251028/07%20-%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D9%88%D8%A5%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84.mp3",
+      "duration": 2786,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     },
+     {
+      "title": "بناء الكعبة، ولوط عليه السلام",
+      "url": "https://archive.org/download/09_20251028/08%20-%20%D8%A8%D9%86%D8%A7%D8%A1%20%D8%A7%D9%84%D9%83%D8%B9%D8%A8%D8%A9%20%D9%88%D9%84%D9%88%D8%B7.mp3",
+      "duration": 2817,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "LZzTxnKPo5w",
+     "narrator": "awadi",
+     "title": "قصة خليل الله إبراهيم عليه السلام"
+    },
+    {
+     "id": "6AuGZgzuUd0",
+     "narrator": "awadi",
+     "title": "قصة إبراهيم عليه السلام و تحطيم الأصنام"
+    },
+    {
+     "id": "mbmCUY8iaJA",
+     "narrator": "awadi",
+     "title": "قصة إبراهيم عليه السلام مع النمرود أعتى ملوك الأرض"
+    },
+    {
+     "id": "N8CUpZr8SHk",
+     "narrator": "awadi",
+     "title": "\"نار لا تحرق\" معجزة نبي الله إبراهيم عليه السلام و خروجه من النار سالماً"
+    },
+    {
+     "id": "VQpvw49HG0Q",
+     "narrator": "awadi",
+     "title": "سيدنا ابراهيم يترك السيدة هاجر وإسماعيل عليهم السلام فى الصحراء بأمر من الله"
+    },
+    {
+     "id": "k4nk2i6PEQo",
+     "narrator": "awadi",
+     "title": "قصة بناء إبراهيم و إسماعيل عليهما السلام البيت الحرام"
+    },
+    {
+     "id": "SmyDB6MxvjM",
+     "narrator": "awadi",
+     "title": "أربعة من الطير .. ماذا طلب إبراهيم الخليل من ربه ؟"
+    },
+    {
+     "id": "4BlnSQpBiRo",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (10) | ابراهيم عليه السلام : تحطيمه للاصنام - ورميه في النار"
+    },
+    {
+     "id": "UXa3101lWxs",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (11) | ابراهيم وهاجر - ماء زمزم - رؤيا الذبح"
+    },
+    {
+     "id": "zK45RnZZx6M",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (12) | تبشير ابراهيم بإسحاق - بناء الكعبة - إحياء الطير"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Kaaba%2C_Masjid_Al_Haram%2C_Mecca.jpg/960px-Kaaba%2C_Masjid_Al_Haram%2C_Mecca.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3AKaaba%2C_Masjid_Al_Haram%2C_Mecca.jpg",
+    "author": "Shahin Olakara",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "title": "Kaaba, Masjid Al Haram, Mecca"
+   }
+  },
+  {
+   "id": "lut",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة لوط عليه السلام",
+      "url": "https://archive.org/download/02_20251028/06%20-%20%D9%82%D8%B5%D8%A9%20%D9%84%D9%88%D8%B7%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 1483,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة لوط وشعيب وإسماعيل وإسحاق عليهم السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26901.mp3",
+      "duration": 2886,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118699/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "بناء الكعبة، ولوط عليه السلام",
+      "url": "https://archive.org/download/09_20251028/08%20-%20%D8%A8%D9%86%D8%A7%D8%A1%20%D8%A7%D9%84%D9%83%D8%B9%D8%A8%D8%A9%20%D9%88%D9%84%D9%88%D8%B7.mp3",
+      "duration": 2817,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "wVd6CdWhwhM",
+     "narrator": "awadi",
+     "title": "قصة فاحشة سدوم و النهاية المفزعة لهم"
+    },
+    {
+     "id": "hlP2v7SXC2E",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (13) | لوط عليه السلام ودعوته لقومه - زيارة الملائكة له"
+    },
+    {
+     "id": "fFvjyanyubY",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (14) | عذاب الله تعالى لقوم لوط - رؤيا يوسف عليه السلام"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Dead_Sea_sunrise.jpg/960px-Dead_Sea_sunrise.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3ADead_Sea_sunrise.jpg",
+    "author": "High Contrast",
+    "license": "CC BY 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/de/deed.en",
+    "title": "Dead Sea sunrise"
+   }
+  },
+  {
+   "id": "ismail",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة إبراهيم عليه السلام",
+      "url": "https://archive.org/download/02_20251028/05%20-%20%D9%82%D8%B5%D8%A9%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 4466,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة لوط وشعيب وإسماعيل وإسحاق عليهم السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26901.mp3",
+      "duration": 2886,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118699/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "إبراهيم وإسماعيل عليهما السلام",
+      "url": "https://archive.org/download/09_20251028/07%20-%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D9%88%D8%A5%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84.mp3",
+      "duration": 2786,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     },
+     {
+      "title": "بناء الكعبة، ولوط عليه السلام",
+      "url": "https://archive.org/download/09_20251028/08%20-%20%D8%A8%D9%86%D8%A7%D8%A1%20%D8%A7%D9%84%D9%83%D8%B9%D8%A8%D8%A9%20%D9%88%D9%84%D9%88%D8%B7.mp3",
+      "duration": 2817,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "VQpvw49HG0Q",
+     "narrator": "awadi",
+     "title": "سيدنا ابراهيم يترك السيدة هاجر وإسماعيل عليهم السلام فى الصحراء بأمر من الله"
+    },
+    {
+     "id": "K2KHCxpGJ1s",
+     "narrator": "awadi",
+     "title": "قصة الذبيح إسماعيل عليه السلام"
+    },
+    {
+     "id": "k4nk2i6PEQo",
+     "narrator": "awadi",
+     "title": "قصة بناء إبراهيم و إسماعيل عليهما السلام البيت الحرام"
+    },
+    {
+     "id": "UXa3101lWxs",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (11) | ابراهيم وهاجر - ماء زمزم - رؤيا الذبح"
+    },
+    {
+     "id": "zK45RnZZx6M",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (12) | تبشير ابراهيم بإسحاق - بناء الكعبة - إحياء الطير"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Masjid_al-Haram_2022.jpg/960px-Masjid_al-Haram_2022.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3AMasjid_al-Haram_2022.jpg",
+    "author": "مريم محمد الغلبان",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "title": "Masjid al-Haram 2022"
+   }
+  },
+  {
+   "id": "ishaq",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة إبراهيم عليه السلام",
+      "url": "https://archive.org/download/02_20251028/05%20-%20%D9%82%D8%B5%D8%A9%20%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 4466,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة لوط وشعيب وإسماعيل وإسحاق عليهم السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26901.mp3",
+      "duration": 2886,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118699/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "بناء الكعبة، ولوط عليه السلام",
+      "url": "https://archive.org/download/09_20251028/08%20-%20%D8%A8%D9%86%D8%A7%D8%A1%20%D8%A7%D9%84%D9%83%D8%B9%D8%A8%D8%A9%20%D9%88%D9%84%D9%88%D8%B7.mp3",
+      "duration": 2817,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "zK45RnZZx6M",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (12) | تبشير ابراهيم بإسحاق - بناء الكعبة - إحياء الطير"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Hebron_Cave_of_the_Patriarchs.jpg/960px-Hebron_Cave_of_the_Patriarchs.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3AHebron_Cave_of_the_Patriarchs.jpg",
+    "author": "Djampa",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "",
+    "title": "Hebron Cave of the Patriarchs"
+   }
+  },
+  {
+   "id": "yaqub",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة يوسف عليه السلام",
+      "url": "https://archive.org/download/02_20251028/08%20-%20%D9%82%D8%B5%D8%A9%20%D9%8A%D9%88%D8%B3%D9%81%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 4359,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة يوسف عليه السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26902.mp3",
+      "duration": 2848,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118700/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "يوسف عليه السلام (١)",
+      "url": "https://archive.org/download/09_20251028/09%20-%20%D9%8A%D9%88%D8%B3%D9%81.mp3",
+      "duration": 2851,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     },
+     {
+      "title": "يوسف عليه السلام (٢)",
+      "url": "https://archive.org/download/09_20251028/10%20-%20%D9%8A%D9%88%D8%B3%D9%81.mp3",
+      "duration": 2834,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "Yfxzxd25s_s",
+     "narrator": "awadi",
+     "title": "قصة رؤيا يوسف عليه السلام و حسد إخوته"
+    },
+    {
+     "id": "QK2gqqETvDw",
+     "narrator": "awadi",
+     "title": "لقاء نبي الله يوسف الصديق بأخيه بعد فراق طويل"
+    },
+    {
+     "id": "6zifF1cJJkU",
+     "narrator": "awadi",
+     "title": "رؤيا يوسف الصديق عليه السلام تتحقق"
+    },
+    {
+     "id": "3Axcg2Vwlw4",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (15) | يوسف عليه السلام وتدبير الله له في غيابة الجب"
+    },
+    {
+     "id": "89ZnlYR63HE",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (18) | لقاء الإبن بأبيه وتحقق رؤيا يوسف عليه السلام"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Cave_of_the_Patriarchs%2C_Hebron_2007.jpg/960px-Cave_of_the_Patriarchs%2C_Hebron_2007.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3ACave_of_the_Patriarchs%2C_Hebron_2007.jpg",
+    "author": "eman",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "title": "Cave of the Patriarchs, Hebron 2007"
+   }
+  },
+  {
+   "id": "yusuf",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة يوسف عليه السلام",
+      "url": "https://archive.org/download/02_20251028/08%20-%20%D9%82%D8%B5%D8%A9%20%D9%8A%D9%88%D8%B3%D9%81%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 4359,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة يوسف عليه السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26902.mp3",
+      "duration": 2848,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118700/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "يوسف عليه السلام (١)",
+      "url": "https://archive.org/download/09_20251028/09%20-%20%D9%8A%D9%88%D8%B3%D9%81.mp3",
+      "duration": 2851,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     },
+     {
+      "title": "يوسف عليه السلام (٢)",
+      "url": "https://archive.org/download/09_20251028/10%20-%20%D9%8A%D9%88%D8%B3%D9%81.mp3",
+      "duration": 2834,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "Yfxzxd25s_s",
+     "narrator": "awadi",
+     "title": "قصة رؤيا يوسف عليه السلام و حسد إخوته"
+    },
+    {
+     "id": "iWLabR0VJqE",
+     "narrator": "awadi",
+     "title": "قصة يوسف عليه السلام و أكذوبة الذئب"
+    },
+    {
+     "id": "bmIRaxIlGj4",
+     "narrator": "awadi",
+     "title": "يوسف الصديق عليه السلام و فتنة داخل قصر عزيز مصر"
+    },
+    {
+     "id": "PK91XcehU8I",
+     "narrator": "awadi",
+     "title": "قصة يوسف عليه السلام و ماذا حدث داخل السجن"
+    },
+    {
+     "id": "-7Dvnyg8q3k",
+     "narrator": "awadi",
+     "title": "يوسف الصديق عليه السلام عزيزًا لمصر"
+    },
+    {
+     "id": "QK2gqqETvDw",
+     "narrator": "awadi",
+     "title": "لقاء نبي الله يوسف الصديق بأخيه بعد فراق طويل"
+    },
+    {
+     "id": "6zifF1cJJkU",
+     "narrator": "awadi",
+     "title": "رؤيا يوسف الصديق عليه السلام تتحقق"
+    },
+    {
+     "id": "fFvjyanyubY",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (14) | عذاب الله تعالى لقوم لوط - رؤيا يوسف عليه السلام"
+    },
+    {
+     "id": "3Axcg2Vwlw4",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (15) | يوسف عليه السلام وتدبير الله له في غيابة الجب"
+    },
+    {
+     "id": "UuaDrfQY9kA",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (16) | قصة امرأة العزيز ونسوة المدينة - دعوة يوسف في السجن"
+    },
+    {
+     "id": "dUXCQPBsjGI",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (17) | توالي المِنح : يوسف ومُلك مصر - لقاؤه مع إخوته"
+    },
+    {
+     "id": "89ZnlYR63HE",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (18) | لقاء الإبن بأبيه وتحقق رؤيا يوسف عليه السلام"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Luxor%2C_Egypt%2C_River_Nile_sunset.jpg/960px-Luxor%2C_Egypt%2C_River_Nile_sunset.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3ALuxor%2C_Egypt%2C_River_Nile_sunset.jpg",
+    "author": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "title": "Luxor, Egypt, River Nile sunset"
+   }
+  },
+  {
+   "id": "ayyub",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة أيوب عليه السلام",
+      "url": "https://archive.org/download/02_20251028/09%20-%20%D9%82%D8%B5%D8%A9%20%D8%A3%D9%8A%D9%88%D8%A8%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 1454,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة أيوب ويونس وموسى عليهم السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26903.mp3",
+      "duration": 3016,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118701/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "أيوب ويونس وذو الكفل عليهم السلام",
+      "url": "https://archive.org/download/09_20251028/11%20-%20%D8%A3%D9%8A%D9%88%D8%A8%20%D9%88%20%D9%8A%D9%88%D9%86%D8%B3%20%D9%88%D8%B0%D9%88%20%D8%A7%D9%84%D9%83%D9%81%D9%84.mp3",
+      "duration": 2749,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "UQ3eIbiij5g",
+     "narrator": "awadi",
+     "title": "قصة أيوب عليه السلام"
+    },
+    {
+     "id": "ctsTayVqKSM",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (19) | أيوب عليه السلام الصابرالأواب"
+    }
+   ],
+   "image": null
+  },
+  {
+   "id": "dhulkifl",
+   "audio": {
+    "awadi": [],
+    "suwaidan": [
+     {
+      "title": "أيوب ويونس وذو الكفل عليهم السلام",
+      "url": "https://archive.org/download/09_20251028/11%20-%20%D8%A3%D9%8A%D9%88%D8%A8%20%D9%88%20%D9%8A%D9%88%D9%86%D8%B3%20%D9%88%D8%B0%D9%88%20%D8%A7%D9%84%D9%83%D9%81%D9%84.mp3",
+      "duration": 2749,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "lHcwOzXkyz8",
+     "narrator": "awadi",
+     "title": "قصة أنبياء الله (إلياس) (اليسع) (ذو الكفل) عليهم السلام"
+    },
+    {
+     "id": "QT-TEZwBOeE",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (20) | ذو الكفل ويونس عليهما السلام"
+    }
+   ],
+   "image": null
+  },
+  {
+   "id": "shuayb",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة شعيب عليه السلام",
+      "url": "https://archive.org/download/02_20251028/07%20-%20%D9%82%D8%B5%D8%A9%20%D8%B4%D8%B9%D9%8A%D8%A8%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 1365,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة لوط وشعيب وإسماعيل وإسحاق عليهم السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26901.mp3",
+      "duration": 2886,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118699/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "أصحاب الرس، وشعيب عليه السلام",
+      "url": "https://archive.org/download/09_20251028/12%20-%20%D8%A3%D8%B5%D8%AD%D8%A7%D8%A8%20%D8%A7%D9%84%D8%B1%D8%B3%20%D9%88%D8%B4%D8%B9%D9%8A%D8%A8.mp3",
+      "duration": 2395,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "G41XJo_Z-OM",
+     "narrator": "awadi",
+     "title": "قصة شعيب عليه السلام"
+    },
+    {
+     "id": "TGv7c8XW2uU",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (21) | شعيب عليه السلام وأصحاب الايكة"
+    }
+   ],
+   "image": null
+  },
+  {
+   "id": "musa",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة موسى عليه السلام",
+      "url": "https://archive.org/download/02_20251028/11%20-%20%D9%82%D8%B5%D8%A9%20%D9%85%D9%88%D8%B3%D9%89%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 5841,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة الخضر عليه السلام",
+      "url": "https://archive.org/download/02_20251028/12%20-%20%D9%82%D8%B5%D8%A9%20%D8%A7%D9%84%D8%AE%D8%B6%D8%B1%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 1448,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة يوشع بن نون عليه السلام",
+      "url": "https://archive.org/download/02_20251028/13%20-%20%D9%82%D8%B5%D8%A9%20%D9%8A%D9%88%D8%B4%D8%B9%20%D8%A8%D9%86%20%D9%86%D9%88%D9%86%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 1453,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة أيوب ويونس وموسى عليهم السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26903.mp3",
+      "duration": 3016,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118701/"
+     },
+     {
+      "title": "بقية قصة موسى عليه السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26904.mp3",
+      "duration": 3055,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118702/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "موسى عليه السلام مع فرعون (١)",
+      "url": "https://archive.org/download/09_20251028/13%20-%20%D9%85%D9%88%D8%B3%D9%89%20%D9%85%D8%B9%20%D9%81%D8%B1%D8%B9%D9%88%D9%86.mp3",
+      "duration": 2802,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     },
+     {
+      "title": "موسى عليه السلام مع فرعون (٢)",
+      "url": "https://archive.org/download/09_20251028/14%20-%20%D9%85%D9%88%D8%B3%D9%89%20%D9%85%D8%B9%20%D9%81%D8%B1%D8%B9%D9%88%D9%86.mp3",
+      "duration": 2564,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     },
+     {
+      "title": "موسى عليه السلام مع قومه (١)",
+      "url": "https://archive.org/download/09_20251028/15%20-%20%D9%85%D9%88%D8%B3%D9%89%20%D9%85%D8%B9%20%D9%82%D9%88%D9%85%D8%A9.mp3",
+      "duration": 2822,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     },
+     {
+      "title": "موسى عليه السلام مع قومه (٢)",
+      "url": "https://archive.org/download/09_20251028/16%20-%20%D9%85%D9%88%D8%B3%D9%89%20%D9%85%D8%B9%20%D9%82%D9%88%D9%85%D8%A9.mp3",
+      "duration": 2823,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "Aw4FLH5c6dM",
+     "narrator": "awadi",
+     "title": "قصة كليم الله موسى عليه السلام | الجزء الاول"
+    },
+    {
+     "id": "sIRAxluOYEk",
+     "narrator": "awadi",
+     "title": "قصة كليم الله موسى عليه السلام و خروجه من مصر إلى أرض مدين"
+    },
+    {
+     "id": "WDsBN-AimRY",
+     "narrator": "awadi",
+     "title": "قصة موسى عليه السلام الجزء الثالث"
+    },
+    {
+     "id": "l4Z36KvRBus",
+     "narrator": "awadi",
+     "title": "قصة موسى عليه السلام الجزء الرابع"
+    },
+    {
+     "id": "ct3azvIgxGU",
+     "narrator": "awadi",
+     "title": "قصة موسى عليه السلام الجزء الخامس"
+    },
+    {
+     "id": "DvII6sqUP3Q",
+     "narrator": "awadi",
+     "title": "قصة موسى عليه السلام الجزء السابع"
+    },
+    {
+     "id": "3PAxnK3fids",
+     "narrator": "awadi",
+     "title": "قصة موسى عليه السلام الجزء الثامن"
+    },
+    {
+     "id": "xE6xA4kWllk",
+     "narrator": "awadi",
+     "title": "قصة موسى عليه السلام الجزء التاسع"
+    },
+    {
+     "id": "qYTany6MxlU",
+     "narrator": "awadi",
+     "title": "قصة موسى عليه السلام الجزء العاشر"
+    },
+    {
+     "id": "KqSL3jT8v-E",
+     "narrator": "awadi",
+     "title": "قصة موسى عليه السلام الجزء الثالث عشر"
+    },
+    {
+     "id": "i6EPYGZUwts",
+     "narrator": "awadi",
+     "title": "قصة موسى عليه السلام الجزء الرابع عشر"
+    },
+    {
+     "id": "3H5y-3o6FRg",
+     "narrator": "awadi",
+     "title": "قصة موسى عليه السلام الجزء الخامس عشر"
+    },
+    {
+     "id": "BYlQNpYWAg0",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (22) | فرعون وموسى الرضيع - إلقاء موسى في اليم"
+    },
+    {
+     "id": "fVLUZb5n6a8",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (23) | موسى عليه السلام نشأة نبي في دار الكفر"
+    },
+    {
+     "id": "Qk6Gnz5LdHA",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (24) | رسل الله موسى وهارون أمام فرعون وسحرته"
+    },
+    {
+     "id": "jzY88BQjjJ4",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (25) | العبور العظيم لموسى و بني اسرائيل وغرق الفرعون"
+    },
+    {
+     "id": "M7Z0GAmTIOo",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (26) | عبادة بنو اسرائيل للعجل وحوار موسى مع السامري"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Mount_Sinai_morning_02.jpg/960px-Mount_Sinai_morning_02.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3AMount_Sinai_morning_02.jpg",
+    "author": "Abraham",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "Mount Sinai morning"
+   }
+  },
+  {
+   "id": "harun",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة موسى عليه السلام",
+      "url": "https://archive.org/download/02_20251028/11%20-%20%D9%82%D8%B5%D8%A9%20%D9%85%D9%88%D8%B3%D9%89%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 5841,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة يوشع بن نون عليه السلام",
+      "url": "https://archive.org/download/02_20251028/13%20-%20%D9%82%D8%B5%D8%A9%20%D9%8A%D9%88%D8%B4%D8%B9%20%D8%A8%D9%86%20%D9%86%D9%88%D9%86%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 1453,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "بقية قصة موسى عليه السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26904.mp3",
+      "duration": 3055,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118702/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "موسى عليه السلام مع فرعون (١)",
+      "url": "https://archive.org/download/09_20251028/13%20-%20%D9%85%D9%88%D8%B3%D9%89%20%D9%85%D8%B9%20%D9%81%D8%B1%D8%B9%D9%88%D9%86.mp3",
+      "duration": 2802,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     },
+     {
+      "title": "موسى عليه السلام مع فرعون (٢)",
+      "url": "https://archive.org/download/09_20251028/14%20-%20%D9%85%D9%88%D8%B3%D9%89%20%D9%85%D8%B9%20%D9%81%D8%B1%D8%B9%D9%88%D9%86.mp3",
+      "duration": 2564,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     },
+     {
+      "title": "موسى عليه السلام مع قومه (١)",
+      "url": "https://archive.org/download/09_20251028/15%20-%20%D9%85%D9%88%D8%B3%D9%89%20%D9%85%D8%B9%20%D9%82%D9%88%D9%85%D8%A9.mp3",
+      "duration": 2822,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     },
+     {
+      "title": "موسى عليه السلام مع قومه (٢)",
+      "url": "https://archive.org/download/09_20251028/16%20-%20%D9%85%D9%88%D8%B3%D9%89%20%D9%85%D8%B9%20%D9%82%D9%88%D9%85%D8%A9.mp3",
+      "duration": 2823,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "Aw4FLH5c6dM",
+     "narrator": "awadi",
+     "title": "قصة كليم الله موسى عليه السلام | الجزء الاول"
+    },
+    {
+     "id": "sIRAxluOYEk",
+     "narrator": "awadi",
+     "title": "قصة كليم الله موسى عليه السلام و خروجه من مصر إلى أرض مدين"
+    },
+    {
+     "id": "Qk6Gnz5LdHA",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (24) | رسل الله موسى وهارون أمام فرعون وسحرته"
+    },
+    {
+     "id": "M7Z0GAmTIOo",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (26) | عبادة بنو اسرائيل للعجل وحوار موسى مع السامري"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Jabal_H%C4%81r%C5%ABn.jpg/960px-Jabal_H%C4%81r%C5%ABn.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3AJabal_H%C4%81r%C5%ABn.jpg",
+    "author": "Bashar Tabbah",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "Jabal Hārūn"
+   }
+  },
+  {
+   "id": "dawud",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة داود عليه السلام",
+      "url": "https://archive.org/download/02_20251028/14%20-%20%D9%82%D8%B5%D8%A9%20%D8%AF%D8%A7%D9%88%D9%88%D8%AF%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 1469,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة يوشع وداود وسليمان وزكريا ويحيى عليهم السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26905.mp3",
+      "duration": 3016,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118703/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "إلياس واليسع وداود عليهم السلام",
+      "url": "https://archive.org/download/09_20251028/17%20-%20%D8%A7%D9%84%D9%8A%D8%A7%D8%B3%20%D9%88%D8%A7%D9%84%D9%8A%D8%B3%D8%B9%20%D9%88%D8%AF%D8%A7%D9%88%D8%AF.mp3",
+      "duration": 2524,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     },
+     {
+      "title": "داود وسليمان عليهما السلام",
+      "url": "https://archive.org/download/09_20251028/18%20-%20%D8%AF%D8%A7%D9%88%D8%AF%20%D9%88%D8%B3%D9%84%D9%8A%D9%85%D8%A7%D9%86.mp3",
+      "duration": 2572,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "MmJ2_wLQPWA",
+     "narrator": "awadi",
+     "title": "قصة نبي الله داود و جالوت وسر تابوت بني إسرائيل"
+    },
+    {
+     "id": "Kc65AdTo7ts",
+     "narrator": "awadi",
+     "title": "وورث سليمان داود | قصص الأنبياء"
+    },
+    {
+     "id": "ZK32VMWPebo",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء| الحلقة (27)| طالوت وجالوت - إلياس واليسع وداود وسليمان عليهم السلام"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Jerusalem_old_city_panorama_.jpg/960px-Jerusalem_old_city_panorama_.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3AJerusalem_old_city_panorama_.jpg",
+    "author": "Nettadi",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "title": "Jerusalem old city panorama"
+   }
+  },
+  {
+   "id": "sulayman",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة سليمان والعزير عليهما السلام",
+      "url": "https://archive.org/download/02_20251028/15%20-%20%D9%82%D8%B5%D8%A9%20%D8%B3%D9%84%D9%8A%D9%85%D8%A7%D9%86%20%D9%88%D8%A7%D9%84%D8%B9%D8%B2%D9%8A%D8%B1%20%D8%B9%D9%84%D9%8A%D9%87%D9%85%D8%A7%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 2917,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة يوشع وداود وسليمان وزكريا ويحيى عليهم السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26905.mp3",
+      "duration": 3016,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118703/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "داود وسليمان عليهما السلام",
+      "url": "https://archive.org/download/09_20251028/18%20-%20%D8%AF%D8%A7%D9%88%D8%AF%20%D9%88%D8%B3%D9%84%D9%8A%D9%85%D8%A7%D9%86.mp3",
+      "duration": 2572,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "Kc65AdTo7ts",
+     "narrator": "awadi",
+     "title": "وورث سليمان داود | قصص الأنبياء"
+    },
+    {
+     "id": "xMclbqWQSfg",
+     "narrator": "awadi",
+     "title": "قصة مملكة سليمان عليه السلام (الجزء الأول)"
+    },
+    {
+     "id": "uy7yrFsgDIM",
+     "narrator": "awadi",
+     "title": "قصة مملكة سليمان عليه السلام (الجزء الثاني)"
+    },
+    {
+     "id": "ZK32VMWPebo",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء| الحلقة (27)| طالوت وجالوت - إلياس واليسع وداود وسليمان عليهم السلام"
+    },
+    {
+     "id": "175Q7vZwSYo",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (28) | سليمان عليه السلام وملكة سبأ"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Jerusalem-2013-Temple_Mount-Dome_of_the_Rock_%26_Chain_02.jpg/960px-Jerusalem-2013-Temple_Mount-Dome_of_the_Rock_%26_Chain_02.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3AJerusalem-2013-Temple_Mount-Dome_of_the_Rock_%26_Chain_02.jpg",
+    "author": "Godot13",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "Jerusalem-2013-Temple Mount-Dome of the Rock & Chain 02"
+   }
+  },
+  {
+   "id": "ilyas",
+   "audio": {
+    "awadi": [],
+    "suwaidan": [
+     {
+      "title": "إلياس واليسع وداود عليهم السلام",
+      "url": "https://archive.org/download/09_20251028/17%20-%20%D8%A7%D9%84%D9%8A%D8%A7%D8%B3%20%D9%88%D8%A7%D9%84%D9%8A%D8%B3%D8%B9%20%D9%88%D8%AF%D8%A7%D9%88%D8%AF.mp3",
+      "duration": 2524,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "lHcwOzXkyz8",
+     "narrator": "awadi",
+     "title": "قصة أنبياء الله (إلياس) (اليسع) (ذو الكفل) عليهم السلام"
+    },
+    {
+     "id": "ZK32VMWPebo",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء| الحلقة (27)| طالوت وجالوت - إلياس واليسع وداود وسليمان عليهم السلام"
+    }
+   ],
+   "image": null
+  },
+  {
+   "id": "alyasa",
+   "audio": {
+    "awadi": [],
+    "suwaidan": [
+     {
+      "title": "إلياس واليسع وداود عليهم السلام",
+      "url": "https://archive.org/download/09_20251028/17%20-%20%D8%A7%D9%84%D9%8A%D8%A7%D8%B3%20%D9%88%D8%A7%D9%84%D9%8A%D8%B3%D8%B9%20%D9%88%D8%AF%D8%A7%D9%88%D8%AF.mp3",
+      "duration": 2524,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "lHcwOzXkyz8",
+     "narrator": "awadi",
+     "title": "قصة أنبياء الله (إلياس) (اليسع) (ذو الكفل) عليهم السلام"
+    },
+    {
+     "id": "ZK32VMWPebo",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء| الحلقة (27)| طالوت وجالوت - إلياس واليسع وداود وسليمان عليهم السلام"
+    }
+   ],
+   "image": null
+  },
+  {
+   "id": "yunus",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة يونس عليه السلام",
+      "url": "https://archive.org/download/02_20251028/10%20-%20%D9%82%D8%B5%D8%A9%20%D9%8A%D9%88%D9%86%D8%B3%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 1496,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة أيوب ويونس وموسى عليهم السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26903.mp3",
+      "duration": 3016,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118701/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "أيوب ويونس وذو الكفل عليهم السلام",
+      "url": "https://archive.org/download/09_20251028/11%20-%20%D8%A3%D9%8A%D9%88%D8%A8%20%D9%88%20%D9%8A%D9%88%D9%86%D8%B3%20%D9%88%D8%B0%D9%88%20%D8%A7%D9%84%D9%83%D9%81%D9%84.mp3",
+      "duration": 2749,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "euSfGzg0MFo",
+     "narrator": "awadi",
+     "title": "قصة يونس عليه السلام و ماذا حدث في بطن الحوت"
+    },
+    {
+     "id": "QT-TEZwBOeE",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء | الحلقة (20) | ذو الكفل ويونس عليهما السلام"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/NiniveNabiYunisOutside.jpg/960px-NiniveNabiYunisOutside.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3ANiniveNabiYunisOutside.jpg",
+    "author": "Roland Unger",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "",
+    "title": "NiniveNabiYunisOutside"
+   }
+  },
+  {
+   "id": "zakariya",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة زكريا ويحيى عليهما السلام",
+      "url": "https://archive.org/download/02_20251028/16%20-%20%D9%82%D8%B5%D8%A9%20%D8%B2%D9%83%D8%B1%D9%8A%D8%A7%20%D9%88%D9%8A%D8%AD%D9%8A%20%D8%B9%D9%84%D9%8A%D9%87%D9%85%D8%A7%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 1463,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة مريم بنت عمران عليها السلام",
+      "url": "https://archive.org/download/02_20251028/17%20-%20%D9%82%D8%B5%D8%A9%20%D9%85%D8%B1%D9%8A%D9%85%20%D8%A8%D9%86%D8%AA%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20%D8%B9%D9%84%D9%8A%D9%87%D8%A7%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 1306,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة يوشع وداود وسليمان وزكريا ويحيى عليهم السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26905.mp3",
+      "duration": 3016,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118703/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "عزير، وزكريا ويحيى عليهما السلام",
+      "url": "https://archive.org/download/09_20251028/19%20-%20%D8%B9%D8%B2%D9%8A%D8%B1%20%D9%88%D9%8A%D8%AD%D9%8A%D9%89.mp3",
+      "duration": 2796,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "8124Ia5KtI8",
+     "narrator": "awadi",
+     "title": "حقبة آل عمران | قصص الأنبياء"
+    },
+    {
+     "id": "8TK25zSjSVQ",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء| الحلقة (29) | زكريا ويحيى وعيسى عليهم السلام"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Jerusalem-2013-Temple_Mount-Al-Aqsa_Mosque_%28NE_exposure%29.jpg/960px-Jerusalem-2013-Temple_Mount-Al-Aqsa_Mosque_%28NE_exposure%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3AJerusalem-2013-Temple_Mount-Al-Aqsa_Mosque_%28NE_exposure%29.jpg",
+    "author": "Godot13",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "Jerusalem-2013-Temple Mount-Al-Aqsa Mosque (NE exposure)"
+   }
+  },
+  {
+   "id": "yahya",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة زكريا ويحيى عليهما السلام",
+      "url": "https://archive.org/download/02_20251028/16%20-%20%D9%82%D8%B5%D8%A9%20%D8%B2%D9%83%D8%B1%D9%8A%D8%A7%20%D9%88%D9%8A%D8%AD%D9%8A%20%D8%B9%D9%84%D9%8A%D9%87%D9%85%D8%A7%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 1463,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة يوشع وداود وسليمان وزكريا ويحيى عليهم السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26905.mp3",
+      "duration": 3016,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118703/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "عزير، وزكريا ويحيى عليهما السلام",
+      "url": "https://archive.org/download/09_20251028/19%20-%20%D8%B9%D8%B2%D9%8A%D8%B1%20%D9%88%D9%8A%D8%AD%D9%8A%D9%89.mp3",
+      "duration": 2796,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "8124Ia5KtI8",
+     "narrator": "awadi",
+     "title": "حقبة آل عمران | قصص الأنبياء"
+    },
+    {
+     "id": "8TK25zSjSVQ",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء| الحلقة (29) | زكريا ويحيى وعيسى عليهم السلام"
+    }
+   ],
+   "image": null
+  },
+  {
+   "id": "isa",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة مريم بنت عمران عليها السلام",
+      "url": "https://archive.org/download/02_20251028/17%20-%20%D9%82%D8%B5%D8%A9%20%D9%85%D8%B1%D9%8A%D9%85%20%D8%A8%D9%86%D8%AA%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20%D8%B9%D9%84%D9%8A%D9%87%D8%A7%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 1306,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة عيسى عليه السلام",
+      "url": "https://archive.org/download/02_20251028/18%20-%20%D9%82%D8%B5%D8%A9%20%D8%B9%D9%8A%D8%B3%D9%89%20%D8%B9%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85.mp3",
+      "duration": 1430,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     },
+     {
+      "title": "قصة عيسى عليه السلام — محاضرة",
+      "url": "https://dl.islamweb.net/audio/lecturs/nalawade/26906.mp3",
+      "duration": 2909,
+      "src": "islamweb",
+      "page": "https://audio.islamweb.net/audio/info/118704/"
+     }
+    ],
+    "suwaidan": [
+     {
+      "title": "عيسى عليه السلام",
+      "url": "https://archive.org/download/09_20251028/20%20-%20%D8%B9%D9%8A%D8%B3%D9%89.mp3",
+      "duration": 2822,
+      "src": "archive",
+      "page": "https://archive.org/details/09_20251028"
+     }
+    ]
+   },
+   "videos": [
+    {
+     "id": "8124Ia5KtI8",
+     "narrator": "awadi",
+     "title": "حقبة آل عمران | قصص الأنبياء"
+    },
+    {
+     "id": "8TK25zSjSVQ",
+     "narrator": "suwaidan",
+     "title": "قصص الأنبياء| الحلقة (29) | زكريا ويحيى وعيسى عليهم السلام"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Jerusalem_old_city_panorama_2.jpg/960px-Jerusalem_old_city_panorama_2.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3AJerusalem_old_city_panorama_2.jpg",
+    "author": "Nettadi",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "title": "Jerusalem old city panorama 2"
+   }
+  },
+  {
+   "id": "muhammad",
+   "audio": {
+    "awadi": [
+     {
+      "title": "قصة محمد ﷺ",
+      "url": "https://archive.org/download/02_20251028/19%20-%20%D9%82%D8%B5%D8%A9%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B5%D9%84%D9%8A%20%D8%A7%D9%84%D9%84%D9%87%20%D8%B9%D9%84%D9%8A%D9%87%20%D9%88%D8%B3%D9%84%D9%85.mp3",
+      "duration": 1529,
+      "src": "archive",
+      "page": "https://archive.org/details/02_20251028"
+     }
+    ],
+    "suwaidan": []
+   },
+   "videos": [
+    {
+     "id": "Grg00H7JH4E",
+     "narrator": "suwaidan",
+     "title": "السيرة النبوية | الحلقة (3) | ولادة خير البرية محمد ﷺ وقصته العجيبة مع الراهب"
+    }
+   ],
+   "image": {
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Green_Dome_at_the_Prophet%27s_Mosque%2C_Medina.jpg/960px-Green_Dome_at_the_Prophet%27s_Mosque%2C_Medina.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File%3AGreen_Dome_at_the_Prophet%27s_Mosque%2C_Medina.jpg",
+    "author": "Haseeb Malik 07",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "title": "Green Dome at the Prophet's Mosque, Medina"
+   }
+  }
+ ]
+}

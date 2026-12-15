@@ -60,7 +60,7 @@ $laDb->exec('DROP TABLE IF EXISTS live_installs');
 array_map('unlink', glob($LOCAL . '/storage/schema-*.version') ?: []);
 req('GET', '/health');
 check('Migrations v6 create live_installs + live_items from schema.sql', (int) $laQ("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('live_installs', 'live_items')") === 2
-    && (int) @file_get_contents((string) (glob($LOCAL . '/storage/schema-*.version')[0] ?? '')) === 6);
+    && (int) @file_get_contents((string) (glob($LOCAL . '/storage/schema-*.version')[0] ?? '')) === 7);
 
 // ── Endpoints: validation
 $A = $uuid();

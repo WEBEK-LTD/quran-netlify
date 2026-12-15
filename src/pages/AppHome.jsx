@@ -40,6 +40,7 @@ const TILES = [
   { path: '/hadith', icon: 'scroll', label: 'الأحاديث' },
   { path: '/tasbih', icon: 'beads', label: 'التسبيح' },
   { path: '/radio', icon: 'radio', label: 'الإذاعة' },
+  { path: '/prophets', icon: 'doc', label: 'قصص الأنبياء', flag: 'prophets' },
   { path: '/rooms', icon: 'live', label: 'الغرف', flag: 'rooms' },
   { path: '/hifz', icon: 'grid', label: 'الحفظ', flag: 'hifz' },
   { path: '/khatma-group', icon: 'users', label: 'الختمة الجماعية', flag: 'khatma_group' },

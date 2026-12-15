@@ -699,6 +699,25 @@ CREATE TABLE IF NOT EXISTS live_items (
   CONSTRAINT fk_live_items_install FOREIGN KEY (install) REFERENCES live_installs (install) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ── Editable content (app/Core/Content.php) ─────────────────────────────────
+-- The admins' changes to content the app also ships with: an edited item (full JSON), an added item,
+-- or a deletion marker (deleted = 1) hiding a bundled item. kind: stories | story_media | quiz_kids | quiz_adults
+CREATE TABLE IF NOT EXISTS content_items (
+  kind        VARCHAR(32) NOT NULL,
+  item_id     VARCHAR(64) NOT NULL,
+  data        MEDIUMTEXT NOT NULL,
+  deleted     TINYINT(1) NOT NULL DEFAULT 0,
+  reviewed    TINYINT(1) NOT NULL DEFAULT 0,
+  reviewed_by INT UNSIGNED NULL,
+  reviewed_at DATETIME NULL,
+  updated_by  INT UNSIGNED NULL,
+  updated_at  DATETIME NOT NULL,
+  PRIMARY KEY (kind, item_id),
+  KEY ix_content_items_updated (kind, updated_at),
+  CONSTRAINT fk_content_items_reviewer FOREIGN KEY (reviewed_by) REFERENCES users (id) ON DELETE SET NULL,
+  CONSTRAINT fk_content_items_editor FOREIGN KEY (updated_by) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ── Upgrades for databases created by an older version of this file ─────────
 -- Portable "ADD COLUMN IF NOT EXISTS" (works on MySQL 8 and MariaDB). The API also applies these
 -- automatically at runtime (app/Core/Migrations.php), so importing this file again is optional.
