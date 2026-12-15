@@ -44,6 +44,10 @@ export function useRadioPlayer({ meta, neighbour }) {
   const go = (p, st) => {
     phaseRef.current = p; setPhase(p);
     if (st !== undefined) { stRef.current = st; setStation(st); }
+    // the app's radio widget: the last station and whether it is on (src/native/widgets.js)
+    const cur = stRef.current;
+    if (cur && st) { try { localStorage.setItem('nq_radio_last', JSON.stringify({ id: cur.id, name_ar: cur.name_ar, name_en: cur.name_en })); } catch {} }
+    try { window.dispatchEvent(new CustomEvent('nq-radio-state', { detail: { playing: p === 'playing' || p === 'connecting', id: cur ? cur.id : null } })); } catch {}
   };
 
   const clearTimers = () => {
@@ -205,6 +209,7 @@ export function useRadioPlayer({ meta, neighbour }) {
       a.removeAttribute('src');
       try { a.load(); } catch {}
       releaseMediaSession();
+      try { window.dispatchEvent(new CustomEvent('nq-radio-state', { detail: { playing: false, id: null } })); } catch {}
     };
   }, [fail]);
 

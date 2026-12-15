@@ -1,0 +1,331 @@
+// ─── Home-screen / lock-screen widgets: the data they show ──────────────────
+// The widgets (iOS: ios/App/NQWidgets, Android: android/app/src/main/java/net/nuralquran/app/widgets)
+// never compute anything that the app shows differently: the app writes one snapshot with
+// everything ready to draw for the next 31 days — prayer times (same source as the adhan),
+// Hijri dates and notes, the verse of the day, the last-read position, the memorization
+// portion, the tasbih, the radio — every label already in the visitor's language.
+//
+// Interactive widgets (tasbih +1, prayer / sunnah ticks) change a small "state" kept natively;
+// it is merged both ways here (per day, the newer change wins) when the app opens or resumes.
+//
+// Plugin NQWidgets (ios/App/App/NQWidgetsPlugin.swift, android …/NQWidgetsPlugin.java):
+//   setData({ snapshot: string, state: string }) → { state: string }   (merged state)
+import { registerPlugin } from '@capacitor/core';
+import { App } from '@capacitor/app';
+import { getLang } from '../i18n';
+import { translate, num, surahName } from '../l10n';
+import { SURAHS_META } from '../data';
+import { readCity } from './adhan/settings';
+import { timesFor } from './adhan/times';
+import { zonedDate, addDays, zonedTimeToMs, dateKey } from './adhan/schedule';
+import { fmtPrayerTime } from './adhan/format';
+import { hijriParts, hijriMonthName, hijriAdjustment } from '../hijri';
+import { getDailyAyah } from '../dailyAyahs';
+import { PRESETS } from '../tasbihPresets';
+import { readTracker, mergeTracker, onTracker, setDaySource, SUNNAH } from '../tracker';
+
+const NQWidgets = registerPlugin('NQWidgets');
+const DAYS = 31;
+const TOTAL_AYAHS = 6236;
+const KEYS = [['fajr', 'Fajr'], ['sunrise', 'Sunrise'], ['dhuhr', 'Dhuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']];
+const PRAYER_AR = { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
+const LIVE_KEY = 'nq_live_activity';
+const SLOT_AR = { fajr_before: 'قبل الفجر', dhuhr_before: 'قبل الظهر', dhuhr_after: 'بعد الظهر', maghrib_after: 'بعد المغرب', isha_after: 'بعد العشاء', witr: 'الوتر', duha: 'الضحى' };
+
+const readJSON = (k, d = null) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch { return d; } };
+
+/** «٥٥ يومًا» / «55 days» — the Arabic forms follow the number. */
+export function daysPhrase(n, lang = getLang()) {
+  const t = (k, v) => translate(lang, k, v);
+  if (lang === 'ar') {
+    if (n === 1) return t('يوم|days1');
+    if (n === 2) return t('يومين|days2');
+    if (n >= 3 && n <= 10) return t('{n} أيام', { n: num(n, lang) });
+    return t('{n} يومًا', { n: num(n, lang) });
+  }
+  if (n === 1) return t('يوم|days1');
+  return t('{n} يومًا', { n: num(n, lang) });
+}
+
+export const liveActivityEnabled = () => { try { return localStorage.getItem(LIVE_KEY) !== 'off'; } catch { return true; } };
+export function setLiveActivityEnabled(on) {
+  try { localStorage.setItem(LIVE_KEY, on ? 'on' : 'off'); } catch {}
+  schedulePush(0);
+}
+
+// ── Hijri notes ──────────────────────────────────────────────────────────────
+const OCCASIONS = [
+  { m: 9, d: 1, key: 'رمضان بعد {d}' },
+  { m: 10, d: 1, key: 'عيد الفطر بعد {d}' },
+  { m: 12, d: 9, key: 'يوم عرفة بعد {d}' },
+  { m: 12, d: 10, key: 'عيد الأضحى بعد {d}' },
+  { m: 1, d: 1, key: 'رأس السنة الهجرية بعد {d}' },
+  { m: 1, d: 10, key: 'عاشوراء بعد {d}' },
+];
+
+function hijriNote(h, weekday, daysToOccasion, lang) {
+  const t = (k, v) => translate(lang, k, v);
+  if (h.m === 12 && h.d === 9) return t('اليوم يوم عرفة');
+  if (h.m === 10 && h.d <= 3) return t('عيد فطر مبارك');
+  if (h.m === 12 && h.d >= 10 && h.d <= 13) return t('عيد أضحى مبارك');
+  if (h.m === 1 && h.d === 10) return t('اليوم عاشوراء');
+  if (h.m !== 9 && h.d >= 13 && h.d <= 15) return t('من الأيام البيض — سنة الصيام');
+  if (h.m !== 9 && h.m !== 12 && h.d === 12) return t('غدًا أول الأيام البيض');
+  if (h.m !== 9 && weekday === 0) return t('غدًا صيام الإثنين');
+  if (h.m !== 9 && weekday === 3) return t('غدًا صيام الخميس');
+  const next = daysToOccasion.filter(o => o.n > 0).sort((a, b) => a.n - b.n)[0];
+  return next ? t(next.key, { d: daysPhrase(next.n, lang) }) : '';
+}
+
+// ── the verse of the day (quran-simple: plain letters with tashkeel, drawn well by the system fonts) ──
+async function ayahText(s, a) {
+  const k = `nq_widget_ayah_${s}:${a}`;
+  try { const c = localStorage.getItem(k); if (c) return c; } catch {}
+  try {
+    // answered from the bundled text when offline (src/native/offlineQuran.js)
+    const r = await fetch(`https://api.alquran.cloud/v1/ayah/${s}:${a}/quran-simple`);
+    const j = await r.json();
+    const txt = String((j && j.data && j.data.text) || '').replace(/^\uFEFF/, '').trim();
+    if (txt) { try { localStorage.setItem(k, txt); } catch {} }
+    return txt;
+  } catch { return ''; }
+}
+
+// ── the snapshot ─────────────────────────────────────────────────────────────
+export async function buildSnapshot(now = Date.now()) {
+  const lang = getLang();
+  const t = (k, v) => translate(lang, k, v);
+  const n = v => num(v, lang);
+  const city = readCity();
+  const adjust = hijriAdjustment();
+
+  // days (in the prayer city's time zone)
+  const days = [];
+  const ayahCache = new Map();
+  if (city) {
+    const start = zonedDate(city.tz, now);
+    const first = new Date(start.y, start.mo - 1, start.d);
+    const occ = OCCASIONS.map(o => {
+      for (let i = 1; i <= 400; i++) {
+        const dd = new Date(first); dd.setDate(dd.getDate() + i);
+        const h = hijriParts(dd, adjust);
+        if (h.m === o.m && h.d === o.d) return { key: o.key, at: i };
+      }
+      return { key: o.key, at: -1 };
+    });
+    let nextTimes = null;
+    for (let i = 0; i < DAYS; i++) {
+      const day = addDays(start, i);
+      const times = i === 0 || !nextTimes ? timesFor(city, day) : nextTimes;
+      nextTimes = timesFor(city, addDays(day, 1));
+      if (!times) continue;
+      const tt = {};
+      for (const [k, K] of KEYS) {
+        if (!/^\d\d:\d\d$/.test(times[K] || '')) continue;
+        tt[k] = { t: zonedTimeToMs(day, times[K], city.tz), l: fmtPrayerTime(times[K], lang) };
+      }
+      if (!tt.fajr || !tt.isha) continue;
+      const civil = new Date(day.y, day.mo - 1, day.d);
+      const h = hijriParts(civil, adjust);
+      const weekday = new Date(Date.UTC(day.y, day.mo - 1, day.d)).getUTCDay();
+      const extra = {};
+      if (nextTimes && /^\d\d:\d\d$/.test(nextTimes.Fajr || '') && tt.maghrib) {
+        const fajrNext = zonedTimeToMs(addDays(day, 1), nextTimes.Fajr, city.tz);
+        const lt = tt.maghrib.t + Math.round((fajrNext - tt.maghrib.t) * 2 / 3);
+        extra.lastThird = { t: lt, l: clock(lt, city.tz, lang) };
+        extra.fajrNext = { t: fajrNext, l: fmtPrayerTime(nextTimes.Fajr, lang) };
+      }
+      if (tt.sunrise) { const du = tt.sunrise.t + 15 * 60000; extra.duha = { t: du, l: clock(du, city.tz, lang) }; }
+      // verse of the day (the device's date, as on the verse-of-the-day page)
+      const daily = getDailyAyah(civil);
+      const ak = `${daily.surah}:${daily.ayah}`;
+      if (!ayahCache.has(ak)) ayahCache.set(ak, await ayahText(daily.surah, daily.ayah));
+      days.push({
+        d: dateKey(day),
+        start: zonedTimeToMs(day, '00:00', city.tz),
+        end: zonedTimeToMs(addDays(day, 1), '00:00', city.tz),
+        wd: weekday,
+        hijri: `${n(h.d)} ${hijriMonthName(h.m, lang)} ${n(h.y)}`,
+        hDay: n(h.d),
+        hMonth: `${hijriMonthName(h.m, lang)} ${n(h.y)}`,
+        note: hijriNote(h, weekday, occ.map(o => ({ key: o.key, n: o.at >= 0 ? o.at - i : -1 })), lang),
+        ramadan: h.m === 9 ? n(h.d) : '',
+        friday: weekday === 5,
+        times: tt,
+        ...extra,
+        ayah: { text: ayahCache.get(ak) || '', ref: `${surahName(daily.surah, lang)} · ${n(daily.ayah)}`, url: 'nuralquran://daily-ayah' },
+      });
+    }
+  }
+
+  // last read → the khatma widget
+  const lr = readJSON('nq_lastRead');
+  let khatma = null;
+  if (lr && lr.surah >= 1 && lr.surah <= 114) {
+    const a = lr.ayah >= 1 ? lr.ayah : 1;
+    let before = 0;
+    for (let i = 0; i < lr.surah - 1; i++) before += SURAHS_META[i][2];
+    const pct = Math.max(0, Math.min(100, Math.round(((before + a) / TOTAL_AYAHS) * 100)));
+    khatma = {
+      pct, pctLabel: `${n(pct)}${lang === 'ar' || lang === 'ur' ? '٪' : '%'}`,
+      resume: t('تابع: {s}', { s: `${surahName(lr.surah, lang)} ${n(a)}` }),
+      url: `nuralquran://reader?surah=${lr.surah}&ayah=${a}`,
+    };
+  }
+
+  // Al-Kahf on Friday (device date)
+  const kahf = readJSON('nq_kahf');
+
+  // memorization portion
+  const hz = readJSON('nq_hifz');
+  const ward = hz && hz.dailyWard && hz.dailyWard.surah ? hz.dailyWard : null;
+  const hifz = ward ? {
+    title: surahName(ward.surah, lang),
+    range: t('الآيات {a}–{b}', { a: n(ward.startAyah || 1), b: n(ward.endAyah || ward.startAyah || 1) }),
+    doneDay: hz.lastWardDate || '',
+  } : null;
+
+  // tasbih
+  const counts = readJSON('nq_tasbih', {}) || {};
+  const targets = readJSON('nq_tasbih_targets', {}) || {};
+  let activeId = 'subhan';
+  try { const v = localStorage.getItem('nq_tasbih_active'); if (PRESETS.some(p => p.id === v && p.id !== 'custom')) activeId = v; } catch {}
+  const preset = PRESETS.find(p => p.id === activeId) || PRESETS[0];
+
+  // radio
+  const last = readJSON('nq_radio_last');
+  const radio = {
+    id: last && last.id != null ? String(last.id) : '',
+    name: last ? (lang === 'ar' || lang === 'ur' ? last.name_ar || last.name_en : last.name_en || last.name_ar) || '' : '',
+    playing: !!radioPlaying,
+  };
+
+  const sunnahNames = Object.fromEntries(SUNNAH.map(s => [s.key, t(s.name)]));
+  const L = {
+    next: t('الصلاة القادمة'), nextAdhan: t('الأذان القادم'), now: t('حان الآن'), setup: t('افتح التطبيق مرة لتجهيز الويدجت'),
+    inT: t('{p} بعد {t}'),
+    ayah: t('آية اليوم'), khatma: t('الختمة'), tasbih: t('المسبحة'), plus: t('+١ تسبيحة'), hijri: t('التقويم الهجري'),
+    start: t('ابدأ'), morning: t('أذكار الصباح'), evening: t('أذكار المساء'), sleep: t('أذكار النوم'),
+    morningText: 'أصبحنا وأصبح الملك لله، والحمد لله…', eveningText: 'أمسينا وأمسى الملك لله، والحمد لله…', sleepText: 'باسمك اللهم أموت وأحيا',
+    shortcuts: t('اختصارات'), mushaf: t('المصحف'), qibla: t('القبلة'), radio: t('الإذاعة'), adhkar: t('الأذكار'),
+    live: t('مباشر'), play: t('تشغيل'), stop: t('إيقاف'), lastStation: t('آخر محطة'), chooseStation: t('اختر محطة'),
+    hifz: t('مراجعة الحفظ'), hifzStart: t('ابدأ المراجعة'), hifzDone: t('تمّت اليوم ✓'), hifzNone: t('اختر وردًا للحفظ'),
+    qiyam: t('قيام الليل'), lastThird: t('الثلث الأخير يبدأ'), duhaFrom: t('الضحى من {t}'),
+    ramadanDay: t('رمضان · اليوم {n}'), iftar: t('الإفطار'), suhoor: t('السحور حتى'),
+    friday: t('يوم الجمعة'), kahf: t('سورة الكهف'), kahfRead: t('قرأت {n} من {m} آية'), kahfCont: t('كمّل القراءة'), kahfStart: t('اقرأ الكهف'),
+    ijaba: t('ساعة الإجابة'), ijabaSub: t('آخر ساعة قبل المغرب — أكثِر من الدعاء'), salawat: t('أكثِروا من الصلاة على النبي ﷺ'), fridaySunan: t('سنن الجمعة: الغسل والطيب والتبكير'),
+    sunnahNow: t('سنة الآن'), prayed: t('صلّيتها ✓'), rawatib: t('السنن الرواتب اليوم'), rakatOf: t('{n} من ١٢ ركعة'),
+    hadith: t('«من صلّى اثنتي عشرة ركعة في يوم وليلة بُني له بهن بيت في الجنة» · مسلم'),
+    mulk: t('اقرأ سورة الملك قبل النوم'), allDone: t('صلّيت سنن اليوم كلها'), duhaHint: t('الضحى بعد الشروق بربع ساعة'), maghribHint: t('سنة المغرب بعد الأذان'),
+    myPrayers: t('صلواتي اليوم'), tapHint: t('اضغط على الصلاة بعد ما تصلّيها'), streak: t('السلسلة: {d}'), ofFive: t('{n} من ٥'),
+    days1: t('يوم|days1'), days2: t('يومين|days2'), daysFew: t('{n} أيام'), daysMany: t('{n} يومًا'),
+    r_1: t('ركعة أو أكثر'), r_2: t('ركعتان'), r_4: t('أربع ركعات'),
+  };
+  // flat string map (the native side decodes [String: String])
+  for (const [k, v] of Object.entries(PRAYER_AR)) L[`p_${k}`] = t(v);
+  for (const [k, v] of Object.entries(sunnahNames)) L[`s_${k}`] = v;
+  for (const [k, v] of Object.entries(SLOT_AR)) L[`slot_${k}`] = t(v);
+
+  return {
+    v: 1, lang, rtl: lang === 'ar' || lang === 'ur',
+    digits: lang === 'ar' ? 'arab' : lang === 'ur' ? 'arabext' : 'latn',
+    city: city ? (city.name || '') : '',
+    days,
+    khatma,
+    kahf: kahf && kahf.day ? { day: kahf.day, n: +kahf.n || 0, m: 110 } : null,
+    hifz,
+    tasbih: { id: preset.id, text: preset.ar || preset.label, target: +targets[preset.id] || preset.target, count: +counts[preset.id] || 0 },
+    radio,
+    live: { enabled: liveActivityEnabled() },
+    L,
+  };
+}
+
+function clock(ms, tz, lang) {
+  try {
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone: tz || undefined, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms));
+    const hh = p.find(x => x.type === 'hour').value, mm = p.find(x => x.type === 'minute').value;
+    return fmtPrayerTime(`${hh}:${mm}`, lang);
+  } catch { return ''; }
+}
+
+// ── state shared with the interactive widgets ───────────────────────────────
+function localState() {
+  const counts = readJSON('nq_tasbih', {}) || {};
+  let id = 'subhan';
+  try { const v = localStorage.getItem('nq_tasbih_active'); if (v && v !== 'custom' && PRESETS.some(p => p.id === v)) id = v; } catch {}
+  return {
+    v: 1,
+    tracker: readTracker(),
+    tasbih: { id, count: +counts[id] || 0, at: +(localStorage.getItem('nq_tasbih_at') || 0) || 0 },
+  };
+}
+
+function adoptState(s) {
+  if (!s || typeof s !== 'object') return;
+  if (s.tracker) mergeTracker(s.tracker);
+  const tb = s.tasbih;
+  const mineAt = +(localStorage.getItem('nq_tasbih_at') || 0) || 0;
+  if (tb && tb.id && (+tb.at || 0) > mineAt) {
+    const counts = readJSON('nq_tasbih', {}) || {};
+    counts[tb.id] = Math.max(0, +tb.count || 0);
+    try {
+      localStorage.setItem('nq_tasbih', JSON.stringify(counts));
+      localStorage.setItem('nq_tasbih_active', tb.id);
+      localStorage.setItem('nq_tasbih_at', String(+tb.at));
+    } catch {}
+    try { window.dispatchEvent(new CustomEvent('nq-tasbih-sync')); } catch {}
+  }
+}
+
+let busy = null;
+let again = false;
+let timer = 0;
+let radioPlaying = false;
+
+export async function pushNow() {
+  if (busy) { again = true; return busy; }
+  busy = (async () => {
+    try {
+      const snapshot = await buildSnapshot();
+      const r = await NQWidgets.setData({ snapshot: JSON.stringify(snapshot), state: JSON.stringify(localState()) });
+      if (r && r.state) { try { adoptState(JSON.parse(r.state)); } catch {} }
+    } catch (e) {
+      if (import.meta.env.DEV) console.warn('[widgets]', e);
+    }
+  })();
+  await busy;
+  busy = null;
+  if (again) { again = false; return pushNow(); }
+}
+
+export function schedulePush(ms = 1200) {
+  clearTimeout(timer);
+  timer = setTimeout(() => { pushNow(); }, ms);
+}
+
+let started = false;
+export function initWidgets() {
+  if (started) return;
+  started = true;
+  // the tracker's day turns at Fajr (as in the widgets)
+  setDaySource((ms) => {
+    const city = readCity();
+    if (!city) return null;
+    const day = zonedDate(city.tz, ms);
+    const times = timesFor(city, day);
+    if (!times || !/^\d\d:\d\d$/.test(times.Fajr || '')) return null;
+    return dateKey(ms < zonedTimeToMs(day, times.Fajr, city.tz) ? addDays(day, -1) : day);
+  });
+  schedulePush(1500);
+  App.addListener('appStateChange', ({ isActive }) => schedulePush(isActive ? 300 : 0));
+  onTracker(() => schedulePush(400));
+  window.addEventListener('nq-hijri-change', () => schedulePush(300));
+  window.addEventListener('nq-lang-change', () => schedulePush(300));
+  window.addEventListener('nq-radio-state', (e) => {
+    const p = !!(e && e.detail && e.detail.playing);
+    if (p !== radioPlaying) { radioPlaying = p; schedulePush(300); }
+  });
+  // the day's data moves on (a new verse, a ticked sunnah from another screen…)
+  setInterval(() => { if (document.visibilityState === 'visible') schedulePush(0); }, 10 * 60 * 1000);
+}

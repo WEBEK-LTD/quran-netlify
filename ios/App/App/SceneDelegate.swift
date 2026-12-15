@@ -32,6 +32,7 @@ class NQBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(NQAudioPlugin())
         bridge?.registerPluginInstance(NQAppleSignInPlugin())
+        bridge?.registerPluginInstance(NQWidgetsPlugin())
     }
 }
 

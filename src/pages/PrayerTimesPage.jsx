@@ -4,6 +4,7 @@
 // Times come from api.aladhan.com in the city's own time zone.
 import { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
+import WorshipTracker from '../components/WorshipTracker';
 import styles from './PrayerTimesPage.module.css';
 import { PageHero, Icon, Badge8, Pattern, Corners, toAr } from '../components/ornaments/Ornaments';
 import QiblaRose, { calcQibla, calcDistance, fmtKm } from './qibla/QiblaRose';
@@ -786,6 +787,8 @@ export default function PrayerTimesPage() {
             </div>
           </section>
         )}
+
+        {times && <WorshipTracker />}
 
         {times && settings}
 

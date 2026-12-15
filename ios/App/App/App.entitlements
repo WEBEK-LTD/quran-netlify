@@ -18,5 +18,10 @@
 	<!-- Lets the adhan arrive as a time-sensitive notification when the user opts in (respects Focus settings) -->
 	<key>com.apple.developer.usernotifications.time-sensitive</key>
 	<true/>
+	<!-- Home / lock screen widgets (target NQWidgets) read the app's data from this App Group -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.net.nuralquran.app</string>
+	</array>
 </dict>
 </plist>

@@ -18,6 +18,7 @@ import { showAdhanMoment } from './adhan/moment';
 import { fmtPrayerTime } from './adhan/format';
 import { NQNative } from './nqNative';
 import { confirmDialog } from './ui';
+import { liveActivityEnabled, setLiveActivityEnabled } from './widgets';
 import styles from './NativeAdhanSettings.module.css';
 
 const PRAYER_AR = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
@@ -30,6 +31,7 @@ function openAppSettings() {
 export default function NativeAdhanSettings({ alarms, onToggle, coords, method, tz, city }) {
   const tr = useTr();
   const [s, setS] = useState(readSettings);
+  const [liveOn, setLiveOn] = useState(liveActivityEnabled);
   const [perm, setPerm] = useState('prompt');
   const [exact, setExact] = useState('granted');
   const [status, setStatus] = useState(null);
@@ -183,7 +185,17 @@ export default function NativeAdhanSettings({ alarms, onToggle, coords, method, 
               onChange={e => e.target.value && writeSettings({ dailyAyahTime: e.target.value })} />
           </span>
         </div>
+        {isIOS() && (
+          <div className={styles.field}>
+            <span>{tr('عدّاد الأذان على شاشة القفل')}<small style={{ display: 'block', color: 'var(--muted)', fontSize: '.8rem', marginTop: 4 }}>{tr('يظهر قبل الأذان بساعة ونصف على الأكثر وفي الجزيرة الديناميكية، لما تكون فتحت التطبيق قبلها.')}</small></span>
+            <button type="button" role="switch" className={styles.tog} aria-checked={liveOn}
+              aria-label={tr('عدّاد الأذان على شاشة القفل')} onClick={() => { setLiveActivityEnabled(!liveOn); setLiveOn(!liveOn); }} />
+          </div>
+        )}
       </div>
+      <p className={styles.dnd} style={{ display: 'block' }}>{isIOS()
+        ? tr('أضف الويدجت من الشاشة الرئيسية: اضغط مطوّلًا على مكان فاضي ثم «+» وابحث عن «نور القرآن».')
+        : tr('أضف الويدجت من الشاشة الرئيسية: اضغط مطوّلًا على مكان فاضي ثم «التطبيقات المصغّرة» واختر «نور القرآن».')}</p>
 
       <div className={styles.dnd}>
         <Icon name="moon" />

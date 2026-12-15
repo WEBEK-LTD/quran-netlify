@@ -236,7 +236,11 @@ function DhikrCard({ dhikr, cnt, expanded, onToggle, onInc, onReset, onCopy, cop
 
 export default function AdhkarPage() {
   const tr = useTr();
-  const [activeCategory, setActiveCategory] = useState('morning');
+  // ?cat=morning|evening|sleep… (the app's adhkar widget)
+  const [activeCategory, setActiveCategory] = useState(() => {
+    try { const c = new URLSearchParams(window.location.search).get('cat'); if (c && CATEGORIES.some(x => x.id === c)) return c; } catch {}
+    return 'morning';
+  });
   const [search, setSearch] = useState('');
   const [expanded, setExpanded] = useState(null);
   const [counters, setCounters] = useState(loadCounters);

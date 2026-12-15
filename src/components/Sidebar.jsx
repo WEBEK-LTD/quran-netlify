@@ -15,7 +15,7 @@ const isMobile = () => window.innerWidth <= MOBILE;
 // ─── helper: navigate and close on mobile ─────────────────────────────────
 function goTo(surah, ayah = 1) {
   setGlobal({ currentSurah: surah, currentAyah: ayah, scrollToAyah: ayah });
-  localStorage.setItem('nq_lastRead', JSON.stringify({ surah, ayah }));
+  localStorage.setItem('nq_lastRead', JSON.stringify({ surah, ayah, at: Date.now() }));
   if (isMobile()) setGlobal({ sidebarOpen: false });
 }
 

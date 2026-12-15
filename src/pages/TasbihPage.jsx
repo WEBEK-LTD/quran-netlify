@@ -7,16 +7,7 @@ import styles from './TasbihPage.module.css';
 import { PageHero, Icon, Badge8, Corners, toAr } from '../components/ornaments/Ornaments';
 import { useTr, intlLocale } from '../l10n';
 
-const PRESETS = [
-  { id: 'subhan',  label: 'سبحان الله',        ar: 'سُبْحَانَ اللهِ',              target: 33  },
-  { id: 'alhamd',  label: 'الحمد لله',         ar: 'الْحَمْدُ لِلَّهِ',              target: 33  },
-  { id: 'akbar',   label: 'الله أكبر',         ar: 'اللهُ أَكْبَرُ',                target: 34  },
-  { id: 'lailla',  label: 'لا إله إلا الله',   ar: 'لَا إِلَهَ إِلَّا اللهُ',       target: 100 },
-  { id: 'astaghf', label: 'أستغفر الله',       ar: 'أَسْتَغْفِرُ اللهَ',             target: 100 },
-  { id: 'salah',   label: 'الصلاة على النبي',  ar: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', target: 100 },
-  { id: 'hawqala', label: 'الحوقلة',           ar: 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ', target: 100 },
-  { id: 'custom',  label: 'ذكر مخصّص',         ar: '',                              target: 100 },
-];
+import { PRESETS } from '../tasbihPresets';
 const TARGETS = [33, 34, 99, 100, 1000];
 // The phrases themselves stay in Arabic (they are recited in Arabic); only descriptive labels translate.
 const LABEL_TRANSLATED = new Set(['salah', 'hawqala', 'custom']);
@@ -29,7 +20,8 @@ const CIRC = 2 * Math.PI * R;
 function loadState() {
   try { return JSON.parse(localStorage.getItem('nq_tasbih') || '{}'); } catch { return {}; }
 }
-function saveState(s) { try { localStorage.setItem('nq_tasbih', JSON.stringify(s)); } catch {} }
+// nq_tasbih_at: when the counts last changed here (the app's tasbih widget keeps its own count; the newer one wins)
+function saveState(s) { try { localStorage.setItem('nq_tasbih', JSON.stringify(s)); localStorage.setItem('nq_tasbih_at', String(Date.now())); } catch {} }
 
 // تاريخ اليوم بالتوقيت المحلي (وليس UTC)
 function localDay(d = new Date()) {
@@ -55,7 +47,8 @@ function loadTodayTaps() {
 
 export default function TasbihPage() {
   const tr = useTr();
-  const [activeId,  setActiveId]  = useState('subhan');
+  const [activeId,  setActiveIdState]  = useState(() => { try { const v = localStorage.getItem('nq_tasbih_active'); return PRESETS.some(p => p.id === v) ? v : 'subhan'; } catch { return 'subhan'; } });
+  const setActiveId = (id) => { setActiveIdState(id); try { localStorage.setItem('nq_tasbih_active', id); localStorage.setItem('nq_tasbih_at', String(Date.now())); } catch {} };
   const [counts,    setCounts]    = useState(() => loadState());
   const [sessions,  setSessions]  = useState(() => {
     try { return JSON.parse(localStorage.getItem('nq_tasbih_sessions') || '[]'); } catch { return []; }
@@ -65,6 +58,12 @@ export default function TasbihPage() {
   const [targets,   setTargets]   = useState(loadTargets);
   const [todayTaps, setTodayTaps] = useState(loadTodayTaps);
   const countsRef = useRef(counts);
+  // the app's tasbih widget counted while the page was open in the background (src/native/widgets.js)
+  useEffect(() => {
+    const onSync = () => { const c = loadState(); countsRef.current = c; setCounts(c); };
+    window.addEventListener('nq-tasbih-sync', onSync);
+    return () => window.removeEventListener('nq-tasbih-sync', onSync);
+  }, []);
   const tapsRef   = useRef({ date: localDay(), taps: todayTaps });
   const [editCustom,setEditCustom]= useState(false);
   const [flash,     setFlash]     = useState(false);

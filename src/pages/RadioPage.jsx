@@ -4,6 +4,7 @@
 // checks every stream every 6 h and gives the browser the first working https URL.
 // A sticky now-playing bar stays at the bottom while a station is on.
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import styles from './RadioPage.module.css';
 import { PageHero, Icon, Badge8, toAr } from '../components/ornaments/Ornaments';
 import { useTr, intlLocale } from '../l10n';
@@ -121,6 +122,21 @@ export default function RadioPage() {
   }), [lang]);
   const player = useRadioPlayer({ meta, neighbour });
   const cur = player.station;
+
+  // the app's radio widget opens /radio?play=<id> or /radio?stop=1
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    const playId = q.get('play');
+    if (!playId && !q.get('stop')) return;
+    if (q.get('stop')) { player.stop(); navigate('/radio', { replace: true }); return; }
+    if (data.loading) return;
+    const st = all.find(s => String(s.id) === playId && s.url);
+    if (st) player.play(st);
+    navigate('/radio', { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.search, data.loading]);
   const active = player.phase === 'playing' || player.phase === 'connecting';
   const loading = player.phase === 'connecting' || player.buffering;
 

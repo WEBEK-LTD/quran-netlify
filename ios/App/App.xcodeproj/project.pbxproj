@@ -7,21 +7,62 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		09E57728BA2B4448AC4D9DB8 /* NQIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BE6996C3564F67BEC710841 /* NQIntents.swift */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
+		49A7B7D80BCAC53341FC5EDC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 05BEDC6AD7B3275BDEF3A45D /* PrivacyInfo.xcprivacy */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
+		4E6BDFADB062BEB0C610F3D9 /* NQWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C270A29D81B665A61FFA5033 /* NQWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
 		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
 		504EC30D1FED79650016851F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30B1FED79650016851F /* Main.storyboard */; };
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		9497915489D91A79D3DA5F15 /* NQShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4DAEC554CE42377D5B10E3 /* NQShared.swift */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
-		NQEA69B09D50FFA820567F0E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = NQFADE6F0D65EDE7D9BB919E /* PrivacyInfo.xcprivacy */; };
+		9A14AF718145C5BD98DEF257 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1F90C5314731F5564922914 /* Localizable.strings */; };
+		B230108FCA1AF02C354FEB17 /* NQShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4DAEC554CE42377D5B10E3 /* NQShared.swift */; };
+		B72351A044C92EF1F264C633 /* NQHomeWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16C10A3204A91BCBB403896C /* NQHomeWidgets.swift */; };
+		B7C452CB7EF1A97AEDBBF7E8 /* NQWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B483540FBBA301C7C2B8B63 /* NQWidgetsBundle.swift */; };
+		C828B4FF9B66273F89017824 /* NQTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 050E1F7690B4DDDDD3E0159D /* NQTheme.swift */; };
+		FC8D723040C98B22C2F59D85 /* NQWidgetsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 784200BAF21D295C6486BC44 /* NQWidgetsPlugin.swift */; };
+		FD32BBD4141094137B7F2EFE /* NQPrayerWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DDC74010426AC997487DD2C /* NQPrayerWidget.swift */; };
 		NQ40DE9101BF0EE8C95ECFD1 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = NQ451EDE44ED105556A9EABC /* InfoPlist.strings */; };
+		NQEA69B09D50FFA820567F0E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = NQFADE6F0D65EDE7D9BB919E /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		06B43ADA8C31742209360FA1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0B84D942103F297E38E81D5F;
+			remoteInfo = NQWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		656C45E25BC7A0EE59BB27EA /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4E6BDFADB062BEB0C610F3D9 /* NQWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		050E1F7690B4DDDDD3E0159D /* NQTheme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NQTheme.swift; sourceTree = "<group>"; };
+		05BEDC6AD7B3275BDEF3A45D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		16C10A3204A91BCBB403896C /* NQHomeWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NQHomeWidgets.swift; sourceTree = "<group>"; };
+		1B483540FBBA301C7C2B8B63 /* NQWidgetsBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NQWidgetsBundle.swift; sourceTree = "<group>"; };
+		25199720EFF13EEDCD4B1DD9 /* tr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
+		3DDC74010426AC997487DD2C /* NQPrayerWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NQPrayerWidget.swift; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -30,15 +71,25 @@
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		5B8472480A0DBA6A246B154B /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		672FFDF47EC9878661208319 /* ur */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = ur; path = ur.lproj/Localizable.strings; sourceTree = "<group>"; };
+		7240E0840948BCB8B565CDA5 /* NQWidgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = NQWidgets.entitlements; sourceTree = "<group>"; };
+		784200BAF21D295C6486BC44 /* NQWidgetsPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NQWidgetsPlugin.swift; sourceTree = "<group>"; };
+		7BE6996C3564F67BEC710841 /* NQIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NQIntents.swift; sourceTree = "<group>"; };
+		7FA7E836EF0F05109760CF06 /* id */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/Localizable.strings; sourceTree = "<group>"; };
+		86421103DC22EA1EE386D59A /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		8F4DAEC554CE42377D5B10E3 /* NQShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NQShared.swift; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		B0D97E18A5335069503C096D /* fr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C270A29D81B665A61FFA5033 /* NQWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NQWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		NQ151D2B049AB3F13EFEEB26 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		NQ26BD0D8C77A47F25F7A81A /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		NQ441B1F2A1CFE7A0EA24441 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		NQ73FB7A441E25A36160BBAD /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		NQA331937E498202642C0310 /* ur */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ur; path = ur.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		NQB6D0B01078289E8EFC3DAC /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		NQFADE6F0D65EDE7D9BB919E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		NQ441B1F2A1CFE7A0EA24441 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		NQ26BD0D8C77A47F25F7A81A /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		NQ151D2B049AB3F13EFEEB26 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		NQA331937E498202642C0310 /* ur */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ur; path = ur.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		NQ73FB7A441E25A36160BBAD /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -47,6 +98,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A75728EC2D9BE97907BED347 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -59,6 +117,7 @@
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
+				FFCB0FC32DFA3E5FC13A4BE3 /* NQWidgets */,
 			);
 			sourceTree = "<group>";
 		};
@@ -66,6 +125,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				C270A29D81B665A61FFA5033 /* NQWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -85,13 +145,49 @@
 				NQB6D0B01078289E8EFC3DAC /* App.entitlements */,
 				NQFADE6F0D65EDE7D9BB919E /* PrivacyInfo.xcprivacy */,
 				NQ451EDE44ED105556A9EABC /* InfoPlist.strings */,
+				784200BAF21D295C6486BC44 /* NQWidgetsPlugin.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		FFCB0FC32DFA3E5FC13A4BE3 /* NQWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				8F4DAEC554CE42377D5B10E3 /* NQShared.swift */,
+				050E1F7690B4DDDDD3E0159D /* NQTheme.swift */,
+				3DDC74010426AC997487DD2C /* NQPrayerWidget.swift */,
+				16C10A3204A91BCBB403896C /* NQHomeWidgets.swift */,
+				7BE6996C3564F67BEC710841 /* NQIntents.swift */,
+				1B483540FBBA301C7C2B8B63 /* NQWidgetsBundle.swift */,
+				5B8472480A0DBA6A246B154B /* Info.plist */,
+				7240E0840948BCB8B565CDA5 /* NQWidgets.entitlements */,
+				05BEDC6AD7B3275BDEF3A45D /* PrivacyInfo.xcprivacy */,
+				A1F90C5314731F5564922914 /* Localizable.strings */,
+			);
+			name = NQWidgets;
+			path = NQWidgets;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		0B84D942103F297E38E81D5F /* NQWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F2CEE5A31F8D800CF12C94AF /* Build configuration list for PBXNativeTarget "NQWidgets" */;
+			buildPhases = (
+				7C5616505DC5C10A392E2B56 /* Sources */,
+				A75728EC2D9BE97907BED347 /* Frameworks */,
+				06CFEDE849629F0D0A4B388F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NQWidgets;
+			productName = NQWidgets;
+			productReference = C270A29D81B665A61FFA5033 /* NQWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		504EC3031FED79650016851F /* App */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 504EC3161FED79650016851F /* Build configuration list for PBXNativeTarget "App" */;
@@ -99,10 +195,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				656C45E25BC7A0EE59BB27EA /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				C62507E09EE0765B5CAECA3A /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -150,11 +248,21 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				0B84D942103F297E38E81D5F /* NQWidgets */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		06CFEDE849629F0D0A4B388F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				49A7B7D80BCAC53341FC5EDC /* PrivacyInfo.xcprivacy in Resources */,
+				9A14AF718145C5BD98DEF257 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3021FED79650016851F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -179,10 +287,34 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+				9497915489D91A79D3DA5F15 /* NQShared.swift in Sources */,
+				FC8D723040C98B22C2F59D85 /* NQWidgetsPlugin.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7C5616505DC5C10A392E2B56 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B230108FCA1AF02C354FEB17 /* NQShared.swift in Sources */,
+				C828B4FF9B66273F89017824 /* NQTheme.swift in Sources */,
+				FD32BBD4141094137B7F2EFE /* NQPrayerWidget.swift in Sources */,
+				B72351A044C92EF1F264C633 /* NQHomeWidgets.swift in Sources */,
+				09E57728BA2B4448AC4D9DB8 /* NQIntents.swift in Sources */,
+				B7C452CB7EF1A97AEDBBF7E8 /* NQWidgetsBundle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C62507E09EE0765B5CAECA3A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = NQWidgets;
+			target = 0B84D942103F297E38E81D5F /* NQWidgets */;
+			targetProxy = 06B43ADA8C31742209360FA1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -201,6 +333,18 @@
 			name = LaunchScreen.storyboard;
 			sourceTree = "<group>";
 		};
+		A1F90C5314731F5564922914 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				86421103DC22EA1EE386D59A /* en */,
+				25199720EFF13EEDCD4B1DD9 /* tr */,
+				B0D97E18A5335069503C096D /* fr */,
+				672FFDF47EC9878661208319 /* ur */,
+				7FA7E836EF0F05109760CF06 /* id */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
 		NQ451EDE44ED105556A9EABC /* InfoPlist.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -216,6 +360,61 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		0E36ABCC9AC927FDE1905AF7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = NQWidgets/NQWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = NQWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = net.nuralquran.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		14C934F8143ADAC14AD43F09 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = NQWidgets/NQWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = NQWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = net.nuralquran.app.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 		504EC3141FED79650016851F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
@@ -330,9 +529,9 @@
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -353,9 +552,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -388,6 +587,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F2CEE5A31F8D800CF12C94AF /* Build configuration list for PBXNativeTarget "NQWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0E36ABCC9AC927FDE1905AF7 /* Release */,
+				14C934F8143ADAC14AD43F09 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

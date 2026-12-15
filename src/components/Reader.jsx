@@ -57,7 +57,7 @@ const STORE_KEYS = [
 function goToSurah(n) {
   if (n < 1 || n > 114) return;
   setGlobal({ currentSurah: n, currentAyah: 1, scrollToAyah: null });
-  try { localStorage.setItem('nq_lastRead', JSON.stringify({ surah: n, ayah: 1 })); } catch {}
+  try { localStorage.setItem('nq_lastRead', JSON.stringify({ surah: n, ayah: 1, at: Date.now() })); } catch {}
 }
 
 const idle = fn => (typeof window !== 'undefined' && window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 1200));
@@ -386,7 +386,17 @@ export default function Reader() {
     // an open tafsir follows the ayah
     if (state.showTafsir) setGlobal({ currentAyah: num, tafsirAyah: num, tafsirSurah: surah });
     else setGlobal({ currentAyah: num });
-    try { localStorage.setItem('nq_lastRead', JSON.stringify({ surah, ayah: num })); } catch {}
+    try { localStorage.setItem('nq_lastRead', JSON.stringify({ surah, ayah: num, at: Date.now() })); } catch {}
+    // Surah Al-Kahf on a Friday: the furthest ayah reached today (the app's Friday widget)
+    if (surah === 18) {
+      try {
+        const d0 = new Date();
+        const k = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`;
+        const prev = JSON.parse(localStorage.getItem('nq_kahf') || 'null');
+        const n = prev && prev.day === k ? Math.max(prev.n || 0, num) : num;
+        localStorage.setItem('nq_kahf', JSON.stringify({ day: k, n }));
+      } catch {}
+    }
     // حفظ تاريخ اليوم للـ streak المحلي (يشتغل حتى بدون حساب)
     const d = new Date();
     const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');

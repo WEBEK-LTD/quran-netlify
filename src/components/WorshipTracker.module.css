@@ -1,0 +1,20 @@
+.wrap { padding-top:64px; display:grid; gap:16px; }
+.head { display:grid; gap:6px; justify-items:center; text-align:center; margin-bottom:8px; }
+.note { margin:0; font-size:.86rem; color:var(--muted); }
+.card { display:grid; gap:14px; padding:18px; }
+.row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+.sub { font-size:.88rem; color:var(--muted); }
+.meta { font-size:.88rem; color:var(--gold); font-weight:600; }
+.title { font-size:1rem; }
+.five { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px; }
+.tick { display:grid; justify-items:center; gap:8px; padding:12px 4px; border-radius:14px; border:var(--bw) solid var(--line); background:var(--raise); color:var(--text); font:inherit; font-size:.9rem; cursor:pointer; min-height:44px; }
+.dot { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; border:2px solid var(--line2); font-weight:700; font-size:.95rem; }
+.on { border-color:var(--emerald); }
+.on .dot { background:var(--emerald); border-color:var(--emerald); color:var(--bg); }
+.sunan { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
+.sunnah { display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:10px; align-items:center; text-align:start; padding:10px 12px; border-radius:14px; border:var(--bw) solid var(--line); background:var(--raise); color:var(--text); font:inherit; cursor:pointer; min-height:44px; }
+.sunnah .dot { grid-row:1 / span 2; }
+.sName { font-size:.9rem; font-weight:600; }
+.sRak { font-size:.78rem; color:var(--muted); }
+.hadith { margin:0; font-size:.84rem; color:var(--muted); line-height:1.8; }
+@media (max-width:420px) { .tick { font-size:.8rem; } .dot { width:26px; height:26px; } }

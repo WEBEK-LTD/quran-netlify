@@ -13,6 +13,7 @@ import { trackMedia } from './adhan/player';
 import { initAdhan } from './adhan/notifications';
 import { initPush } from './push';
 import { initKeyboard } from './keyboard';
+import { initWidgets } from './widgets';
 
 let started = false;
 
@@ -56,6 +57,7 @@ export async function initNative() {
   afterIdle(() => {
     step('sw', unregisterServiceWorkers);
     step('push', initPush);
+    step('widgets', initWidgets);
   });
 }
 
