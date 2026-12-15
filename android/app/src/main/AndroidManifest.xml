@@ -43,6 +43,7 @@
                 <data android:pathPrefix="/prayer-times" />
                 <data android:pathPrefix="/qibla" />
                 <data android:pathPrefix="/adhkar" />
+                <data android:pathPrefix="/hadith" />
                 <data android:pathPrefix="/tasbih" />
                 <data android:pathPrefix="/radio" />
                 <data android:pathPrefix="/daily-ayah" />
