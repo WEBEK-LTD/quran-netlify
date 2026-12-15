@@ -17,6 +17,7 @@ import { useTr, num, surahName, intlLocale, isRtl } from '../l10n';
 import { formatHijri, hijriAdjustment } from '../hijri';
 import { coreTr } from '../locales/core';
 import { SURAHS_META } from '../data';
+import { onPrayChange } from '../prayerPrefs';
 import { savedCity, loadTodayTimes, cityNow, nextPrayer, fmt12, PRAYER_NAMES, PRAYER_ORDER } from '../prayerToday';
 import { getDailyAyah } from './DailyAyahPage';
 import { tadTr } from '../locales/tadhkira';
@@ -121,7 +122,10 @@ export default function AppHome() {
 
 // ── next prayer + countdown ─────────────────────────────────────────────────
 function NextPrayer({ tr }) {
-  const city = useMemo(savedCity, []);
+  // follows a city picked later (prayer page, settings, the app's first run)
+  const [cityKey, setCityKey] = useState(0);
+  useEffect(() => onPrayChange(({ what }) => { if (what !== 'alarms') setCityKey(k => k + 1); }), []);
+  const city = useMemo(savedCity, [cityKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [times, setTimes] = useState(null);
   const [now, setNow] = useState(() => cityNow(city?.tz).secs);
   useEffect(() => {
@@ -154,7 +158,7 @@ function NextPrayer({ tr }) {
       <Pattern />
       <div className={styles.prayerTop}>
         <span className={styles.prayerLabel}>
-          <small><Icon name="pin" />{city.name || tr('مدينتك')}</small>
+          <small><Icon name="pin" />{city.name === 'موقعك' ? tr('موقعك') : city.name || tr('مدينتك')}</small>
           <b>{tr('الصلاة القادمة: {name}', { name: nx ? tr(PRAYER_NAMES[nx.key]) : '…' })}</b>
           {at && <span className={styles.prayerAt}><span className="nq-num">{toAr(at.t)}</span> {tr(at.ap)}</span>}
         </span>

@@ -84,7 +84,7 @@ enum NQAstro {
             fajr = sunAngleTime(jd, lat, method.fajr, fajr, ccw: true)
             sunrise = sunAngleTime(jd, lat, 0.833, sunrise, ccw: true)
             dhuhr = midDay(dhuhr, jd)
-            asr = asrTime(jd, lat, 1, asr)
+            asr = asrTime(jd, lat, method.asr ?? 1, asr)
             sunset = sunAngleTime(jd, lat, 0.833, sunset, ccw: false)
             maghrib = method.maghrib > 0 ? sunAngleTime(jd, lat, method.maghrib, maghrib, ccw: false) : sunset
             isha = method.ishaMins > 0 ? maghrib + method.ishaMins / 60 : sunAngleTime(jd, lat, method.isha, isha, ccw: false)

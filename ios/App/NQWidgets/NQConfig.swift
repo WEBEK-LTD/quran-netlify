@@ -9,7 +9,7 @@ import WidgetKit
 // MARK: - City
 
 struct NQCityEntity: AppEntity {
-    /// "app", or the city itself ("lat|lon|tz|fajr|isha|ishaMins|maghrib|name"): the widget keeps
+    /// "app", or the city itself ("lat|lon|tz|fajr|isha|ishaMins|maghrib|asr|name"): the widget keeps
     /// working even when the app's list changes
     let id: String
     let name: String
@@ -26,16 +26,16 @@ struct NQCityEntity: AppEntity {
 
     init(_ c: NQCity) {
         let f = { (v: Double) in String(v) }
-        id = [f(c.lat), f(c.lon), c.tz, f(c.m.fajr), f(c.m.isha), f(c.m.ishaMins), f(c.m.maghrib), c.name].joined(separator: "|")
+        id = [f(c.lat), f(c.lon), c.tz, f(c.m.fajr), f(c.m.isha), f(c.m.ishaMins), f(c.m.maghrib), f(c.m.asr ?? 1), c.name].joined(separator: "|")
         name = c.name
     }
 
     /// nil: the app's city
     var city: NQCity? {
-        let p = id.split(separator: "|", maxSplits: 7, omittingEmptySubsequences: false).map(String.init)
-        guard p.count == 8, let lat = Double(p[0]), let lon = Double(p[1]), let fa = Double(p[3]), let is_ = Double(p[4]),
+        let p = id.split(separator: "|", maxSplits: 8, omittingEmptySubsequences: false).map(String.init)
+        guard p.count == 9, let asr = Double(p[7]), let lat = Double(p[0]), let lon = Double(p[1]), let fa = Double(p[3]), let is_ = Double(p[4]),
               let im = Double(p[5]), let mg = Double(p[6]), !p[2].isEmpty else { return nil }
-        return NQCity(id: id, name: p[7], lat: lat, lon: lon, tz: p[2], m: NQMethod(fajr: fa, isha: is_, ishaMins: im, maghrib: mg))
+        return NQCity(id: id, name: p[8], lat: lat, lon: lon, tz: p[2], m: NQMethod(fajr: fa, isha: is_, ishaMins: im, maghrib: mg, asr: asr))
     }
 }
 

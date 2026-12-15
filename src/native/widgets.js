@@ -29,6 +29,7 @@ import { readCity } from './adhan/settings';
 import { timesFor, localMethodKey } from './adhan/times';
 import { METHODS } from '../praytimes';
 import { WIDGET_CITIES, readRecentCities } from './widgetCities';
+import { readSchool } from '../prayerPrefs';
 import { zonedDate, addDays, zonedTimeToMs, dateKey } from './adhan/schedule';
 import { fmtPrayerTime } from './adhan/format';
 import { hijriParts, hijriMonthName, hijriAdjustment } from '../hijri';
@@ -90,20 +91,21 @@ function hijriNote(h, weekday, daysToOccasion, lang) {
 }
 
 /** the calculation parameters the widgets need for an aladhan method id (src/praytimes.js METHODS) */
-export function methodParams(methodId) {
+/** …and the Asr shadow factor: 2 for the Hanafi school (settings → Asr), else 1 */
+export function methodParams(methodId, school = 0) {
   const m = METHODS[localMethodKey(methodId)] || METHODS.MWL;
-  return { fajr: m.fajrAngle || 18, isha: m.ishaAngle || 0, ishaMins: m.ishaMins || 0, maghrib: m.maghribAngle || 0 };
+  return { fajr: m.fajrAngle || 18, isha: m.ishaAngle || 0, ishaMins: m.ishaMins || 0, maghrib: m.maghribAngle || 0, asr: +school === 1 ? 2 : 1 };
 }
 
-function widgetCities(lang) {
+function widgetCities(lang, school) {
   const out = [];
   const seen = c => out.some(o => Math.abs(o.lat - c.lat) < 0.02 && Math.abs(o.lon - c.lon) < 0.02);
   readRecentCities().forEach((c, i) => {
-    const x = { id: `r${i}_${(+c.lat).toFixed(2)}_${(+c.lon).toFixed(2)}`, name: c.name, lat: +c.lat, lon: +c.lon, tz: c.tz || '', m: methodParams(c.method || '3') };
+    const x = { id: `r${i}_${(+c.lat).toFixed(2)}_${(+c.lon).toFixed(2)}`, name: c.name, lat: +c.lat, lon: +c.lon, tz: c.tz || '', m: methodParams(c.method || '3', school) };
     if (x.tz && !seen(x)) out.push(x);
   });
   for (const [id, ar, en, lat, lon, tz, method] of WIDGET_CITIES) {
-    const x = { id, name: lang === 'ar' ? ar : en, lat, lon, tz, m: methodParams(method) };
+    const x = { id, name: lang === 'ar' ? ar : en, lat, lon, tz, m: methodParams(method, school) };
     if (!seen(x)) out.push(x);
   }
   return out;
@@ -291,9 +293,9 @@ export async function buildSnapshot(now = Date.now()) {
     city: city ? (city.name || '') : '',
     days,
     // for the days after `days` (and before the app is opened again)
-    loc: city ? { lat: city.lat, lon: city.lon, tz: city.tz || '', m: methodParams(city.method), adjust } : null,
+    loc: city ? { lat: city.lat, lon: city.lon, tz: city.tz || '', m: methodParams(city.method, city.school), adjust } : null,
     ayahs,
-    cities: widgetCities(lang),
+    cities: widgetCities(lang, city ? city.school : readSchool()),
     khatma,
     kahf: kahf && kahf.day ? { day: kahf.day, n: +kahf.n || 0, m: 110 } : null,
     hifz,

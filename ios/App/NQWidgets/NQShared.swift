@@ -87,7 +87,11 @@ struct NQRadio: Codable {
 struct NQLive: Codable { let enabled: Bool }
 
 /// calculation angles (src/praytimes.js METHODS)
-struct NQMethod: Codable, Hashable { let fajr: Double; let isha: Double; let ishaMins: Double; let maghrib: Double }
+struct NQMethod: Codable, Hashable {
+    let fajr: Double; let isha: Double; let ishaMins: Double; let maghrib: Double
+    /// Asr shadow factor: 1 (majority), 2 (Hanafi); absent in older snapshots
+    var asr: Double?
+}
 /// the app's prayer city (the days after the snapshot's)
 struct NQLoc: Codable, Hashable { let lat: Double; let lon: Double; let tz: String; let m: NQMethod; let adjust: Int }
 /// a city a prayer widget can be set to

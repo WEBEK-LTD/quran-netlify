@@ -13,6 +13,10 @@ import { getLang } from '../i18n';
 import { formatHijri } from '../hijri';
 import { isNative } from '../native/platform';
 import { rememberCity } from '../native/widgetCities';
+import {
+  METHODS, SCHOOLS, savedMethod, suggestMethod, setMethod as saveMethodPref, readSchool, setSchool as saveSchoolPref,
+  readAlarms, writeAlarms, saveCity, placeIsApprox, onPrayChange, emitPrayChange,
+} from '../prayerPrefs';
 
 // Native app only: adhan notifications, muezzins, reminders (src/native/NativeAdhanSettings.jsx)
 const NativeAdhanSettings = lazy(() => import('../native/NativeAdhanSettings'));
@@ -27,62 +31,6 @@ const PRAYERS_INFO = [
   { key: 'Isha',    name: 'العشاء', icon: 'moon' },
 ];
 const FIVE = PRAYERS_INFO.filter(p => p.key !== 'Sunrise');
-
-// معرّفات طرق الحساب حسب api.aladhan.com
-const METHODS = [
-  { id: '5',  name: 'الهيئة المصرية العامة للمساحة' },
-  { id: '4',  name: 'جامعة أم القرى — السعودية' },
-  { id: '3',  name: 'رابطة العالم الإسلامي' },
-  { id: '9',  name: 'الكويت' },
-  { id: '10', name: 'قطر' },
-  { id: '16', name: 'دبي — الإمارات' },
-  { id: '8',  name: 'منطقة الخليج' },
-  { id: '13', name: 'رئاسة الشؤون الدينية — تركيا' },
-  { id: '2',  name: 'الجمعية الإسلامية لأمريكا الشمالية' },
-  { id: '12', name: 'اتحاد المنظمات الإسلامية — فرنسا' },
-  { id: '21', name: 'المغرب', tkey: 'المملكة المغربية' }, // «المغرب» alone is also the prayer name
-  { id: '18', name: 'تونس' },
-  { id: '19', name: 'الجزائر' },
-  { id: '23', name: 'وزارة الأوقاف الأردنية' },
-  { id: '1',  name: 'جامعة العلوم الإسلامية — كراتشي' },
-];
-
-// الإصدار القديم كان يخزّن معرّفات خاطئة — نحوّلها للمعرّف الصحيح للدولة نفسها
-const OLD_METHOD_MAP = { '5':'5','4':'4','3':'3','8':'9','9':'10','7':'8','12':'13','2':'2','11':'12','20':'21','17':'18','22':'3','1':'1' };
-
-function loadSavedMethod() {
-  try {
-    const v2 = localStorage.getItem('nq_pray_method_v2');
-    if (v2 && METHODS.some(m => m.id === v2)) return v2;
-    const old = localStorage.getItem('nq_pray_method');
-    if (old && OLD_METHOD_MAP[old]) return OLD_METHOD_MAP[old];
-  } catch {}
-  return null;
-}
-
-// اقتراح طريقة حساب تلقائي حسب المنطقة الزمنية
-function suggestMethod(tzOverride) {
-  const tz = tzOverride || Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-  if (tz.includes('Cairo'))      return '5';  // Egypt
-  if (tz.includes('Riyadh'))     return '4';  // Saudi
-  if (tz.includes('Kuwait'))     return '9';  // Kuwait
-  if (tz.includes('Qatar'))      return '10'; // Qatar
-  if (tz.includes('Dubai'))      return '16'; // Dubai
-  if (tz.includes('Bahrain') || tz.includes('Muscat')) return '8'; // Gulf Region
-  if (tz.includes('Istanbul'))   return '13'; // Turkey (Diyanet)
-  if (tz.includes('Baghdad'))    return '3';  // Iraq → MWL
-  if (tz.includes('Amman'))      return '23'; // Jordan
-  if (tz.includes('Beirut'))     return '3';  // Lebanon → MWL
-  if (tz.includes('Damascus'))   return '3';  // Syria → MWL
-  if (tz.includes('Casablanca')) return '21'; // Morocco
-  if (tz.includes('Tunis'))      return '18'; // Tunisia
-  if (tz.includes('Algiers'))    return '19'; // Algeria
-  if (tz.includes('Gaza') || tz.includes('Hebron')) return '3'; // Palestine → MWL (لا توجد طريقة خاصة)
-  if (tz.includes('Paris'))      return '12'; // France (UOIF)
-  if (tz.includes('London'))     return '3';  // UK → MWL
-  if (tz.includes('America/'))   return '2';  // Americas → ISNA
-  return '3'; // default: MWL
-}
 
 function parseHM(t) {
   if (!t) return { h: 0, m: 0 };
@@ -194,9 +142,9 @@ async function geocodeCity(name) {
 }
 
 // dateParts = { y, mo, d } — تاريخ المدينة
-async function fetchDayTimes(lat, lon, method, dateParts) {
+async function fetchDayTimes(lat, lon, method, dateParts, school = 0) {
   const { y, mo, d } = dateParts;
-  const url = `https://api.aladhan.com/v1/timings/${d}-${mo}-${y}?latitude=${lat}&longitude=${lon}&method=${method}`;
+  const url = `https://api.aladhan.com/v1/timings/${d}-${mo}-${y}?latitude=${lat}&longitude=${lon}&method=${method}${school === 1 ? '&school=1' : ''}`;
   const res = await fetch(url);
   if (!res.ok) throw new Error('تعذّر جلب المواقيت');
   const json = await res.json();
@@ -347,14 +295,15 @@ export default function PrayerTimesPage() {
     const lon = localStorage.getItem('nq_pray_lon');
     return lat && lon ? { lat: +lat, lon: +lon } : null;
   });
-  const [method,  setMethod]  = useState(() => loadSavedMethod() || suggestMethod());
+  const [method,  setMethod]  = useState(() => savedMethod() || suggestMethod());
+  const [school,  setSchool]  = useState(readSchool);   // Asr: 0 the majority, 1 Hanafi
+  const [approx,  setApprox]  = useState(placeIsApprox); // the app's time-zone guess, until a real city is chosen
   const [tz,      setTz]      = useState(readTz); // منطقة المدينة الزمنية (من aladhan meta)
   const [times,   setTimes]   = useState(null);
   const [tomorrowTimes, setTomorrowTimes] = useState(null);
   const [loadedKey, setLoadedKey] = useState('');
-  const [alarms,  setAlarms]  = useState(() => {
-    try { return JSON.parse(localStorage.getItem('nq_pray_alarms') || '{}'); } catch { return {}; }
-  });
+  // the app turns every adhan on until the visitor chooses (src/prayerPrefs.js)
+  const [alarms,  setAlarms]  = useState(() => readAlarms(NATIVE));
   const [notifPerm, setNotifPerm] = useState(() =>
     typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
   );
@@ -368,6 +317,9 @@ export default function PrayerTimesPage() {
   const firedRef = useRef(new Set());  // منبّهات أُطلقت بالفعل
   const cityRef  = useRef(null);
   const settingsRef = useRef(null);
+  const selfRef  = useRef(false);        // this page is the one saving: ignore its own change events
+  const schoolRef = useRef(school);
+  schoolRef.current = school;
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
@@ -380,7 +332,7 @@ export default function PrayerTimesPage() {
   const minuteKey = `${todayKey} ${cn.h}:${cn.mi}`;
 
 
-  const loadTimes = useCallback(async (lat, lon, methodId) => {
+  const loadTimes = useCallback(async (lat, lon, methodId, asr = schoolRef.current) => {
     const run = ++runRef.current;
     const stale = () => run !== runRef.current;
     setLoading(true); setError('');
@@ -388,16 +340,17 @@ export default function PrayerTimesPage() {
     let base = zonedNow(zone);
     let rows = [];
     try {
-      let day = await fetchDayTimes(lat, lon, methodId, base);
+      let day = await fetchDayTimes(lat, lon, methodId, base, asr);
       if (stale()) return;
       const metaTz = day.meta?.timezone;
       if (metaTz && metaTz !== zone) {
         zone = metaTz;
         try { localStorage.setItem('nq_pray_tz', zone); } catch {}
+        quietly(() => emitPrayChange('tz'));   // the app's adhan plans in the city's own zone
         const cityToday = zonedNow(zone);
         if (dateKey(cityToday) !== dateKey(base)) {
           base = cityToday;
-          day = await fetchDayTimes(lat, lon, methodId, base);
+          day = await fetchDayTimes(lat, lon, methodId, base, asr);
           if (stale()) return;
         }
       }
@@ -420,7 +373,7 @@ export default function PrayerTimesPage() {
     for (let i = 1; i < 7; i++) {
       const dp = addDays(base, i);
       try {
-        const dd = await fetchDayTimes(lat, lon, methodId, dp);
+        const dd = await fetchDayTimes(lat, lon, methodId, dp, asr);
         if (stale()) return;
         if (i === 1) setTomorrowTimes(dd.timings);
         rows.push({ date: dp, timings: dd.timings });
@@ -446,10 +399,34 @@ export default function PrayerTimesPage() {
     }
   }, [todayKey]); // eslint-disable-line
 
+  // Settings changed elsewhere (the settings page, the app's first run picking the city)
+  useEffect(() => onPrayChange(({ what }) => {
+    if (selfRef.current) return;
+    if (what === 'alarms') { setAlarms(readAlarms(NATIVE)); return; }
+    const lat = parseFloat(localStorage.getItem('nq_pray_lat'));
+    const lon = parseFloat(localStorage.getItem('nq_pray_lon'));
+    if (!isFinite(lat) || !isFinite(lon)) return;
+    const m = savedMethod() || suggestMethod();
+    const sc = readSchool();
+    if (what === 'city') {
+      setCity(localStorage.getItem('nq_pray_city') || '');
+      setCoords({ lat, lon });
+      setTz(readTz());
+      setApprox(placeIsApprox());
+    }
+    setMethod(m); setSchool(sc); schoolRef.current = sc;
+    runRef.current++;
+    setTimes(null); setTomorrowTimes(null); setWeekly([]); setShowDay('today');
+    loadTimes(lat, lon, m, sc);
+  }), [loadTimes]);
+
+  // save without hearing our own change event
+  function quietly(fn) { selfRef.current = true; try { fn(); } finally { selfRef.current = false; } }
+
   function toggleAlarm(prayerKey) {
     setAlarms(prev => {
       const next = { ...prev, [prayerKey]: !prev[prayerKey] };
-      try { localStorage.setItem('nq_pray_alarms', JSON.stringify(next)); } catch {}
+      quietly(() => writeAlarms(next));
       return next;
     });
   }
@@ -491,9 +468,8 @@ export default function PrayerTimesPage() {
       const newCoords = { lat: geo.lat, lon: geo.lon };
       setCoords(newCoords);
       setCity(geo.displayName);
-      localStorage.setItem('nq_pray_city', geo.displayName);
-      localStorage.setItem('nq_pray_lat', geo.lat);
-      localStorage.setItem('nq_pray_lon', geo.lon);
+      quietly(() => saveCity({ lat: geo.lat, lon: geo.lon, name: geo.displayName, source: 'search' }));
+      setApprox(false);
       setCityInput('');
       await loadTimes(geo.lat, geo.lon, method);
     } catch (e) {
@@ -512,18 +488,19 @@ export default function PrayerTimesPage() {
         runRef.current++;
         setTimes(null); setTomorrowTimes(null); setWeekly([]); setWeekLoad(false); setShowDay('today');
         setCoords(newCoords);
-        localStorage.setItem('nq_pray_lat', lat);
-        localStorage.setItem('nq_pray_lon', lon);
+        setApprox(false);
+        let name = 'موقعك';   // stored in Arabic, translated on display
         try {
           const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=${getLang()}`);
           if (r.ok) {
             const d = await r.json();
-            const name = d.address?.city || d.address?.town || d.address?.village || 'موقعك';
-            setCity(name); localStorage.setItem('nq_pray_city', name);
-          } else {
-            setCity('موقعك'); localStorage.setItem('nq_pray_city', 'موقعك');
+            name = d.address?.city || d.address?.town || d.address?.village || 'موقعك';
           }
         } catch {}
+        setCity(name);
+        // the device's own zone: this is where the phone is
+        quietly(() => saveCity({ lat, lon, name, tz: DEVICE_TZ, source: 'gps' }));
+        setTz(DEVICE_TZ);
         await loadTimes(lat, lon, method);
       },
       err => {
@@ -540,9 +517,22 @@ export default function PrayerTimesPage() {
 
   function handleMethodChange(newMethod) {
     setMethod(newMethod);
-    try { localStorage.setItem('nq_pray_method_v2', newMethod); } catch {}
+    quietly(() => saveMethodPref(newMethod));
     if (coords) { setTimes(null); setTomorrowTimes(null); setWeekly([]); setShowDay('today'); loadTimes(coords.lat, coords.lon, newMethod); }
   }
+
+  function handleSchoolChange(v) {
+    setSchool(v); schoolRef.current = v;
+    quietly(() => saveSchoolPref(v));
+    if (coords) { setTimes(null); setTomorrowTimes(null); setWeekly([]); setShowDay('today'); loadTimes(coords.lat, coords.lon, method, v); }
+  }
+
+  // «تغيير المدينة» in the settings links here: land on the city / method card
+  useEffect(() => {
+    if (window.location.hash !== '#pt-settings') return;
+    const t = setTimeout(() => settingsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 450);
+    return () => clearTimeout(t);
+  }, []);
 
   function goToCity() {
     settingsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -561,8 +551,9 @@ export default function PrayerTimesPage() {
   const anyAlarm = PRAYERS_INFO.some(p => alarms[p.key]);
   const nowSecs = cn.h * 3600 + cn.mi * 60 + cn.s;
   const nowMins = cn.h * 60 + cn.mi + cn.s / 60;
-  const qibla = coords ? calcQibla(coords.lat, coords.lon) : null;
-  const dist = coords ? calcDistance(coords.lat, coords.lon) : null;
+  // the approximate (time-zone) city is never used for the Qibla: a country's capital can be far off
+  const qibla = coords && !approx ? calcQibla(coords.lat, coords.lon) : null;
+  const dist = coords && !approx ? calcDistance(coords.lat, coords.lon) : null;
   const viewTomorrow = showDay === 'tomorrow' && tomorrowTimes;
   const shown = viewTomorrow ? tomorrowTimes : times;
   const dateLine = fmtDateLine(cn, tr.lang);
@@ -600,6 +591,9 @@ export default function PrayerTimesPage() {
             <button type="button" className="nq-btn ghost sm" onClick={handleGPS} disabled={loading}>
               <Icon name="compass" />{tr('استخدم موقعي الحالي')}
             </button>
+            {approx && city && (
+              <p className={styles.hint}>{tr('المواقيت الآن لمدينة {city} حسب المنطقة الزمنية لجهازك. حدّد موقعك أو اكتب مدينتك لمواقيت أدق.', { city: cityName })}</p>
+            )}
           </div>
         </div>
 
@@ -620,6 +614,18 @@ export default function PrayerTimesPage() {
                 </button>
               </p>
             )}
+          </div>
+        </div>
+
+        <div className={styles.setRow}>
+          <span className={styles.setLbl}><Icon name="sun" />{tr('وقت العصر')}</span>
+          <div className={styles.setCtl}>
+            <div className="nq-seg" role="group" aria-label={tr('طريقة حساب العصر')}>
+              {SCHOOLS.map(sc => (
+                <button key={sc.id} type="button" aria-pressed={school === sc.id} onClick={() => handleSchoolChange(sc.id)}>{tr(sc.name)}</button>
+              ))}
+            </div>
+            <p className={styles.hint}>{tr(SCHOOLS[school].hint)}</p>
           </div>
         </div>
 
