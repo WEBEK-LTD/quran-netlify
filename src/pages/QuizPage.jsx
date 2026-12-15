@@ -230,12 +230,12 @@ function Hub({ tr, aud, setAud, bank, loadErr, progress, games, streak, dailyDon
           <div>
             <h2 id="qz-daily">{tr('التحدي اليومي')}</h2>
             <p>{tr('{n} أسئلة جديدة كل يوم، محاولة واحدة فقط.', { n: num(MODES.daily.n) })}
-              {streak > 0 && <> · <span className={styles.streak}>{tr('{n} أيام متتالية', { n: num(streak) })}</span></>}
+              {streak > 0 && <> · <span className={styles.streak}>{tr('الأيام المتتالية: {n}', { n: num(streak) })}</span></>}
             </p>
           </div>
         </div>
         {dailyDone ? (
-          <span className={styles.dailyDone}><Icon name="check" /> {tr('أنهيت تحدي اليوم: {s} نقطة. عُد غدًا!', { s: num(dailyScore) })}</span>
+          <span className={styles.dailyDone}><Icon name="check" /> {tr('أنهيت تحدي اليوم — النتيجة: {s}. عُد غدًا!', { s: num(dailyScore) })}</span>
         ) : (
           <button type="button" className="nq-btn gold" disabled={!ready} onClick={() => onStart('daily')}><Icon name="play" /> {tr('ابدأ التحدي')}</button>
         )}
@@ -316,7 +316,7 @@ function Hub({ tr, aud, setAud, bank, loadErr, progress, games, streak, dailyDon
       </section>
 
       <div className={styles.hubFoot}>
-        <span>{tr('{r} جولة · {c} إجابة صحيحة من {a}', { r: num(progress.rounds || 0), c: num(progress.correct || 0), a: num(progress.answered || 0) })}</span>
+        <span>{tr('الجولات: {r} · الإجابات الصحيحة: {c} من {a}', { r: num(progress.rounds || 0), c: num(progress.correct || 0), a: num(progress.answered || 0) })}</span>
         <button type="button" className="nq-btn ghost sm" onClick={onReset}><Icon name="repeat" /> {tr('مسح التقدم')}</button>
       </div>
     </>

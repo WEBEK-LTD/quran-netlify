@@ -22,8 +22,8 @@ const ROWS = [
   ['جارٍ تحميل الأسئلة…', 'Loading the questions…', 'Sorular yükleniyor…', 'Chargement des questions…', 'سوالات لوڈ ہو رہے ہیں…', 'Memuat pertanyaan…'],
   ['التحدي اليومي', 'Daily challenge', 'Günlük meydan okuma', 'Défi du jour', 'روزانہ چیلنج', 'Tantangan harian'],
   ['{n} أسئلة جديدة كل يوم، محاولة واحدة فقط.', '{n} new questions every day, one try only.', 'Her gün {n} yeni soru, tek deneme hakkı.', '{n} nouvelles questions chaque jour, un seul essai.', 'ہر روز {n} نئے سوال، صرف ایک کوشش۔', '{n} pertanyaan baru setiap hari, hanya satu kesempatan.'],
-  ['{n} أيام متتالية', '{n} days in a row', 'Üst üste {n} gün', '{n} jours d’affilée', 'مسلسل {n} دن', '{n} hari berturut-turut'],
-  ['أنهيت تحدي اليوم: {s} نقطة. عُد غدًا!', 'Today’s challenge done: {s} points. Come back tomorrow!', 'Bugünkü meydan okuma tamam: {s} puan. Yarın yine gel!', 'Défi du jour terminé : {s} points. Revenez demain !', 'آج کا چیلنج مکمل: {s} پوائنٹس۔ کل پھر آئیں!', 'Tantangan hari ini selesai: {s} poin. Kembali besok!'],
+  ['الأيام المتتالية: {n}', 'Days in a row: {n}', 'Üst üste gün: {n}', 'Jours d’affilée : {n}', 'مسلسل دن: {n}', 'Hari berturut-turut: {n}'],
+  ['أنهيت تحدي اليوم — النتيجة: {s}. عُد غدًا!', 'Today’s challenge done — score: {s}. Come back tomorrow!', 'Bugünkü meydan okuma tamam — skor: {s}. Yarın yine gel!', 'Défi du jour terminé — score : {s}. Revenez demain !', 'آج کا چیلنج مکمل — اسکور: {s}۔ کل پھر آئیں!', 'Tantangan hari ini selesai — skor: {s}. Kembali besok!'],
   ['ابدأ التحدي', 'Start the challenge', 'Başla', 'Commencer le défi', 'چیلنج شروع کریں', 'Mulai tantangan'],
   ['اختر طريقة اللعب', 'Choose how to play', 'Oyun türünü seç', 'Choisissez un mode de jeu', 'کھیلنے کا طریقہ چنیں', 'Pilih cara bermain'],
   ['أفضل نتيجة: {s}', 'Best score: {s}', 'En iyi skor: {s}', 'Meilleur score : {s}', 'بہترین اسکور: {s}', 'Skor terbaik: {s}'],
@@ -41,7 +41,7 @@ const ROWS = [
   ['مقفل', 'Locked', 'Kilitli', 'Verrouillé', 'مقفل', 'Terkunci'],
   ['حصلت عليه', 'Earned', 'Kazanıldı', 'Obtenu', 'حاصل کر لیا', 'Diperoleh'],
   ['لم تحصل عليه بعد', 'Not earned yet', 'Henüz kazanılmadı', 'Pas encore obtenu', 'ابھی حاصل نہیں ہوا', 'Belum diperoleh'],
-  ['{r} جولة · {c} إجابة صحيحة من {a}', '{r} rounds · {c} of {a} answers right', '{r} tur · {a} cevaptan {c} doğru', '{r} manches · {c} bonnes réponses sur {a}', '{r} راؤنڈ · {a} میں سے {c} درست جواب', '{r} ronde · {c} dari {a} jawaban benar'],
+  ['الجولات: {r} · الإجابات الصحيحة: {c} من {a}', 'Rounds: {r} · Right answers: {c} of {a}', 'Tur: {r} · Doğru cevap: {c}/{a}', 'Manches : {r} · Bonnes réponses : {c} sur {a}', 'راؤنڈ: {r} · درست جوابات: {a} میں سے {c}', 'Ronde: {r} · Jawaban benar: {c} dari {a}'],
   ['مسح التقدم', 'Reset progress', 'İlerlemeyi sıfırla', 'Réinitialiser la progression', 'پیش رفت مٹائیں', 'Hapus kemajuan'],
   ['مسح كل النقاط والأوسمة والمستويات المفتوحة على هذا الجهاز؟', 'Clear all points, badges and unlocked levels on this device?', 'Bu cihazdaki tüm puanlar, rozetler ve açılan seviyeler silinsin mi?', 'Effacer tous les points, badges et niveaux débloqués sur cet appareil ?', 'اس ڈیوائس پر تمام پوائنٹس، تمغے اور کھلے درجے مٹا دیں؟', 'Hapus semua poin, lencana, dan tingkat yang terbuka di perangkat ini?'],
   ['وسام جديد: {t}', 'New badge: {t}', 'Yeni rozet: {t}', 'Nouveau badge : {t}', 'نیا تمغہ: {t}', 'Lencana baru: {t}'],
@@ -140,7 +140,7 @@ const ROWS = [
   ['ليست هذه، حاول مرة أخرى', 'Not this one, try again', 'Bu değil, tekrar dene', 'Ce n’est pas ça, réessayez', 'یہ نہیں، دوبارہ کوشش کریں', 'Bukan ini, coba lagi'],
   ['تم التوصيل', 'matched', 'eşleşti', 'associé', 'جوڑ مل گیا', 'cocok'],
   ['ما شاء الله! بدون أي خطأ', 'Masha’Allah! Not a single mistake', 'Maşallah! Hiç hata yok', 'Mâchâ’Allâh ! Aucune erreur', 'ماشاء اللہ! ایک بھی غلطی نہیں', 'Masya Allah! Tanpa satu kesalahan pun'],
-  ['أحسنت! أخطأت {n} مرة', 'Well done! {n} mistakes', 'Aferin! {n} hata', 'Bravo ! {n} erreur(s)', 'شاباش! {n} غلطیاں', 'Bagus! {n} kesalahan'],
+  ['أحسنت! عدد الأخطاء: {n}', 'Well done! Mistakes: {n}', 'Aferin! Hata sayısı: {n}', 'Bravo ! Erreurs : {n}', 'شاباش! غلطیوں کی تعداد: {n}', 'Bagus! Jumlah kesalahan: {n}'],
   ['لعبة أخرى', 'Another game', 'Başka bir oyun', 'Un autre jeu', 'دوسرا کھیل', 'Permainan lain'],
 
   // ── badges ──

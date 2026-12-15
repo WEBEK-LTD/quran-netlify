@@ -52,6 +52,7 @@ export default function MatchGame({ tr, sets, soundOn, onFinish, onQuit }) {
     if (l === r) {
       const nd = [...done, l];
       setDone(nd);
+      setBad(null);
       sound('right', soundOn); haptic('success');
       setAnnounce(tr('صحيح: {a} — {b}', { a: side(pairs[l], 'l'), b: side(pairs[l], 'r') }));
       if (nd.length === pairs.length) {
@@ -76,7 +77,7 @@ export default function MatchGame({ tr, sets, soundOn, onFinish, onQuit }) {
     const p = pairs[i];
     const isDone = done.includes(i);
     const isSel = sel && sel.side === s && sel.i === i;
-    const isBad = bad && (s === 'l' ? bad.l === i : bad.r === i);
+    const isBad = !isDone && bad && (s === 'l' ? bad.l === i : bad.r === i);
     const v = s === 'l' ? p.l : p.r;
     const isNum = v && typeof v === 'object' && !Array.isArray(v) && 'n' in v;
     return (
@@ -128,7 +129,7 @@ export default function MatchGame({ tr, sets, soundOn, onFinish, onQuit }) {
       {finished && (
         <div className={`nq-card ${styles.result}`}>
           <Stars n={stars} size={44} />
-          <h3>{mistakes === 0 ? tr('ما شاء الله! بدون أي خطأ') : tr('أحسنت! أخطأت {n} مرة', { n: num(mistakes) })}</h3>
+          <h3>{mistakes === 0 ? tr('ما شاء الله! بدون أي خطأ') : tr('أحسنت! عدد الأخطاء: {n}', { n: num(mistakes) })}</h3>
           <ul className={styles.srcList}>
             {pairs.map((p, i) => (
               <li key={i}><b>{side(p, 'l')} — {side(p, 'r')}</b><SourceLine src={p.src || { k: 'q', s: p.l.s, a: 1, gen: true }} tr={tr} /></li>

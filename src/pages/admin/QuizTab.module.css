@@ -46,7 +46,7 @@
 
 @media (max-width:1100px) {
   .edGrid { grid-template-columns:1fr; }
-  .preview { position:static; order:-1; }
+  .preview { position:static; }
 }
 @media (max-width:600px) {
   .row3 { grid-template-columns:1fr; }
