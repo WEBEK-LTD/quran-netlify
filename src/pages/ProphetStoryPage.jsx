@@ -27,6 +27,13 @@ function Paragraphs({ text, lang }) {
   ));
 }
 
+// In the app the page's address is capacitor://localhost, which YouTube refuses as the embedding
+// site (error 153: no valid Referer). There the frame loads our own small page on the website,
+// which embeds the video with a normal https Referer, so it still plays inline inside the page.
+const embedSrc = (id) => (isNative()
+  ? `https://nuralquran.net/embed/yt.html?v=${encodeURIComponent(id)}`
+  : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1`);
+
 function Videos({ videos, tr }) {
   const [open, setOpen] = useState('');
   const [all, setAll] = useState(false);
@@ -45,13 +52,6 @@ function Videos({ videos, tr }) {
     setBlocked(false);
     storyPlayer.pause();
     try { if (engine.getSnapshot().playing) engine.pause(); } catch {}
-    if (isNative()) {
-      // In the app the page's origin (capacitor://localhost) is not a web address, so YouTube refuses
-      // the embedded player (error 153: no valid Referer). Play it in the in-app browser sheet
-      // (SFSafariViewController / Chrome Custom Tab) on youtube.com instead; the app stays underneath.
-      import('../native/browser').then(m => m.openExternal(`https://www.youtube.com/watch?v=${encodeURIComponent(id)}`)).catch(() => {});
-      return;
-    }
     setOpen(id);
   };
   return (
@@ -66,7 +66,7 @@ function Videos({ videos, tr }) {
               {open === v.id ? (
                 <div className={styles.frame}>
                   <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&playsinline=1`}
+                    src={embedSrc(v.id)}
                     title={v.title || tr('فيديو')}
                     allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                     allowFullScreen
