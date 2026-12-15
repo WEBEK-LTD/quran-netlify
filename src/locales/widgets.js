@@ -75,6 +75,7 @@ const ROWS = [
   ['السلسلة: {d}', 'Streak: {d}', 'Seri: {d}', 'Série : {d}', 'تسلسل: {d}', 'Beruntun: {d}'],
   ['{n} من ٥', '{n} of 5', '5’te {n}', '{n} sur 5', '5 میں سے {n}', '{n} dari 5'],
   ['متابعة الصلوات والسنن', 'Prayers and sunnah tracker', 'Namaz ve sünnet takibi', 'Suivi des prières et des sunan', 'نماز اور سنت کا ریکارڈ', 'Catatan salat dan sunnah'],
+  ['تُحفظ على جهازك فقط.|tracker', 'Kept on your device only.', 'Yalnızca cihazınızda tutulur.', 'Conservé sur votre appareil uniquement.', 'صرف آپ کے آلے پر محفوظ۔', 'Hanya tersimpan di perangkatmu.'],
   ['تُحفظ على جهازك فقط، والويدجت يعلّم على نفس الخانات.', 'Kept on your device only; the widgets tick the same boxes.', 'Yalnızca cihazınızda tutulur; widget’lar aynı kutuları işaretler.', 'Conservé sur votre appareil uniquement ; les widgets cochent les mêmes cases.', 'صرف آپ کے آلے پر محفوظ؛ وجیٹ انہی خانوں پر نشان لگاتے ہیں۔', 'Hanya tersimpan di perangkatmu; widget mencentang kotak yang sama.'],
 
   // ── hijri notes ──

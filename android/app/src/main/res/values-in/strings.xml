@@ -6,4 +6,39 @@
     <string name="media_pause">Jeda</string>
     <string name="media_previous">Sebelumnya</string>
     <string name="media_next">Berikutnya</string>
+
+    <!-- Home-screen widgets (picker names, descriptions) -->
+    <string name="nq_widget_setup">Buka aplikasi sekali untuk menyiapkan widget</string>
+    <string name="nq_w_mushaf">Mushaf</string>
+    <string name="nq_w_qibla">Kiblat</string>
+    <string name="nq_w_radio">Radio</string>
+    <string name="nq_w_adhkar">Zikir</string>
+    <string name="nq_w_prayer_small">Salat Berikutnya</string>
+    <string name="nq_w_prayer_small_desc">Salat berikutnya dengan hitung mundur</string>
+    <string name="nq_w_prayer_medium">Waktu Salat</string>
+    <string name="nq_w_prayer_medium_desc">Jadwal hari ini dan tanggal Hijriah</string>
+    <string name="nq_w_prayer_large">Waktu Salat dan Ayat Hari Ini</string>
+    <string name="nq_w_prayer_large_desc">Semua jadwal hari ini dan ayat hari ini</string>
+    <string name="nq_w_ayah">Ayat Hari Ini</string>
+    <string name="nq_w_ayah_desc">Ayat baru setiap hari</string>
+    <string name="nq_w_khatma">Khatam</string>
+    <string name="nq_w_khatma_desc">Lanjutkan membaca dari terakhir kali</string>
+    <string name="nq_w_tasbih">Tasbih</string>
+    <string name="nq_w_tasbih_desc">Bertasbih dari layar utama</string>
+    <string name="nq_w_adhkar_desc">Zikir pagi, petang, dan tidur sesuai waktu</string>
+    <string name="nq_w_hijri">Kalender Hijriah</string>
+    <string name="nq_w_hijri_desc">Tanggal Hijriah dan momen terdekat</string>
+    <string name="nq_w_shortcuts">Pintasan</string>
+    <string name="nq_w_shortcuts_desc">Mushaf, Kiblat, Radio, dan Zikir</string>
+    <string name="nq_w_sunnah">Sunnah Saat Ini</string>
+    <string name="nq_w_sunnah_desc">Pengingat sunnah sesuai waktu dan sunnah Jumat</string>
+    <string name="nq_w_rawatib">Salat Rawatib</string>
+    <string name="nq_w_rawatib_desc">Dua belas rakaat dan witir — ketuk setelah salat</string>
+    <string name="nq_w_tracker">Salatku Hari Ini</string>
+    <string name="nq_w_tracker_desc">Catat lima salat harianmu</string>
+    <string name="nq_w_hifz">Murajaah Hafalan</string>
+    <string name="nq_w_hifz_desc">Porsi murajaah harianmu</string>
+    <string name="nq_w_radio_desc">Stasiun terakhir yang kamu dengar</string>
+    <string name="nq_w_qiyam">Qiyamul Lail dan Duha</string>
+    <string name="nq_w_qiyam_desc">Sepertiga malam terakhir dan waktu duha</string>
 </resources>

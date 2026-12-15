@@ -7,4 +7,39 @@
     <string name="media_pause">Pause</string>
     <string name="media_previous">Previous</string>
     <string name="media_next">Next</string>
+
+    <!-- Home-screen widgets (picker names, descriptions) -->
+    <string name="nq_widget_setup">Open the app once to set up the widget</string>
+    <string name="nq_w_mushaf">Mushaf</string>
+    <string name="nq_w_qibla">Qibla</string>
+    <string name="nq_w_radio">Radio</string>
+    <string name="nq_w_adhkar">Adhkar</string>
+    <string name="nq_w_prayer_small">Next Prayer</string>
+    <string name="nq_w_prayer_small_desc">The next prayer with a countdown</string>
+    <string name="nq_w_prayer_medium">Prayer Times</string>
+    <string name="nq_w_prayer_medium_desc">Today\'s times and the Hijri date</string>
+    <string name="nq_w_prayer_large">Prayer Times and Verse of the Day</string>
+    <string name="nq_w_prayer_large_desc">All of today\'s times with the verse of the day</string>
+    <string name="nq_w_ayah">Verse of the Day</string>
+    <string name="nq_w_ayah_desc">A new verse every day</string>
+    <string name="nq_w_khatma">Khatma</string>
+    <string name="nq_w_khatma_desc">Continue reading where you stopped</string>
+    <string name="nq_w_tasbih">Tasbih</string>
+    <string name="nq_w_tasbih_desc">Count your tasbih from the home screen</string>
+    <string name="nq_w_adhkar_desc">Morning, evening and sleep adhkar by the time of day</string>
+    <string name="nq_w_hijri">Hijri Calendar</string>
+    <string name="nq_w_hijri_desc">The Hijri date and the next occasion</string>
+    <string name="nq_w_shortcuts">Shortcuts</string>
+    <string name="nq_w_shortcuts_desc">Mushaf, Qibla, Radio and Adhkar</string>
+    <string name="nq_w_sunnah">Sunnah Now</string>
+    <string name="nq_w_sunnah_desc">A reminder of the sunnah for this time, and Friday\'s sunnah</string>
+    <string name="nq_w_rawatib">Regular Sunnah Prayers</string>
+    <string name="nq_w_rawatib_desc">The twelve rak\'ahs and Witr — tap after praying</string>
+    <string name="nq_w_tracker">My Prayers Today</string>
+    <string name="nq_w_tracker_desc">Tick off your five daily prayers</string>
+    <string name="nq_w_hifz">Memorization Review</string>
+    <string name="nq_w_hifz_desc">Your daily review portion</string>
+    <string name="nq_w_radio_desc">The last station you listened to</string>
+    <string name="nq_w_qiyam">Night Prayer and Duha</string>
+    <string name="nq_w_qiyam_desc">The last third of the night and the Duha time</string>
 </resources>

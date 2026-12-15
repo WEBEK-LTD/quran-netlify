@@ -6,4 +6,39 @@
     <string name="media_pause">Duraklat</string>
     <string name="media_previous">Önceki</string>
     <string name="media_next">Sonraki</string>
+
+    <!-- Home-screen widgets (picker names, descriptions) -->
+    <string name="nq_widget_setup">Widget\'ı hazırlamak için uygulamayı bir kez aç</string>
+    <string name="nq_w_mushaf">Mushaf</string>
+    <string name="nq_w_qibla">Kıble</string>
+    <string name="nq_w_radio">Radyo</string>
+    <string name="nq_w_adhkar">Zikirler</string>
+    <string name="nq_w_prayer_small">Sıradaki Namaz</string>
+    <string name="nq_w_prayer_small_desc">Geri sayımlı sıradaki namaz</string>
+    <string name="nq_w_prayer_medium">Namaz Vakitleri</string>
+    <string name="nq_w_prayer_medium_desc">Günün vakitleri ve Hicri tarih</string>
+    <string name="nq_w_prayer_large">Namaz Vakitleri ve Günün Ayeti</string>
+    <string name="nq_w_prayer_large_desc">Günün tüm vakitleri ve günün ayeti</string>
+    <string name="nq_w_ayah">Günün Ayeti</string>
+    <string name="nq_w_ayah_desc">Her gün yeni bir ayet</string>
+    <string name="nq_w_khatma">Hatim</string>
+    <string name="nq_w_khatma_desc">Kaldığın yerden okumaya devam et</string>
+    <string name="nq_w_tasbih">Tesbih</string>
+    <string name="nq_w_tasbih_desc">Ana ekrandan tesbih çek</string>
+    <string name="nq_w_adhkar_desc">Vakte göre sabah, akşam ve uyku zikirleri</string>
+    <string name="nq_w_hijri">Hicri Takvim</string>
+    <string name="nq_w_hijri_desc">Hicri tarih ve en yakın özel gün</string>
+    <string name="nq_w_shortcuts">Kısayollar</string>
+    <string name="nq_w_shortcuts_desc">Mushaf, Kıble, Radyo ve Zikirler</string>
+    <string name="nq_w_sunnah">Şimdiki Sünnet</string>
+    <string name="nq_w_sunnah_desc">Vaktin sünneti ve cuma sünnetleri için hatırlatıcı</string>
+    <string name="nq_w_rawatib">Revatib Sünnetler</string>
+    <string name="nq_w_rawatib_desc">On iki rekât ve vitir — kıldıktan sonra dokun</string>
+    <string name="nq_w_tracker">Bugünkü Namazlarım</string>
+    <string name="nq_w_tracker_desc">Beş vakit namazını işaretle</string>
+    <string name="nq_w_hifz">Hafız Tekrarı</string>
+    <string name="nq_w_hifz_desc">Günlük tekrar virdin</string>
+    <string name="nq_w_radio_desc">En son dinlediğin istasyon</string>
+    <string name="nq_w_qiyam">Gece Namazı ve Kuşluk</string>
+    <string name="nq_w_qiyam_desc">Gecenin son üçte biri ve kuşluk vakti</string>
 </resources>

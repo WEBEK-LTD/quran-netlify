@@ -12,6 +12,8 @@ public class MainActivity extends BridgeActivity {
         // The app's own plugin (system-bar colour, notification-channel settings,
         // media session + playback service) — must be registered before super.onCreate.
         registerPlugin(NQNativePlugin.class);
+        // home-screen widgets' data (src/native/widgets.js)
+        registerPlugin(net.nuralquran.app.widgets.NQWidgetsPlugin.class);
         super.onCreate(savedInstanceState);
         // Edge-to-edge: the web layer pads itself with env(safe-area-inset-*)
         // (capacitor.config.json → SystemBars.insetsHandling = "native").

@@ -12,4 +12,39 @@
     <string name="media_pause">إيقاف مؤقت</string>
     <string name="media_previous">السابق</string>
     <string name="media_next">التالي</string>
+
+    <!-- Home-screen widgets (picker names, descriptions) -->
+    <string name="nq_widget_setup">افتح التطبيق مرة لتجهيز الويدجت</string>
+    <string name="nq_w_mushaf">المصحف</string>
+    <string name="nq_w_qibla">القبلة</string>
+    <string name="nq_w_radio">الإذاعة</string>
+    <string name="nq_w_adhkar">الأذكار</string>
+    <string name="nq_w_prayer_small">الصلاة القادمة</string>
+    <string name="nq_w_prayer_small_desc">الصلاة القادمة مع العد التنازلي</string>
+    <string name="nq_w_prayer_medium">مواقيت الصلاة</string>
+    <string name="nq_w_prayer_medium_desc">مواقيت اليوم والتاريخ الهجري</string>
+    <string name="nq_w_prayer_large">مواقيت الصلاة وآية اليوم</string>
+    <string name="nq_w_prayer_large_desc">كل مواقيت اليوم مع آية اليوم</string>
+    <string name="nq_w_ayah">آية اليوم</string>
+    <string name="nq_w_ayah_desc">آية جديدة كل يوم</string>
+    <string name="nq_w_khatma">الختمة</string>
+    <string name="nq_w_khatma_desc">تابع القراءة من حيث توقفت</string>
+    <string name="nq_w_tasbih">المسبحة</string>
+    <string name="nq_w_tasbih_desc">سبّح من الشاشة الرئيسية</string>
+    <string name="nq_w_adhkar_desc">أذكار الصباح والمساء والنوم حسب الوقت</string>
+    <string name="nq_w_hijri">التقويم الهجري</string>
+    <string name="nq_w_hijri_desc">التاريخ الهجري وأقرب مناسبة</string>
+    <string name="nq_w_shortcuts">اختصارات</string>
+    <string name="nq_w_shortcuts_desc">المصحف والقبلة والإذاعة والأذكار</string>
+    <string name="nq_w_sunnah">سنة الآن</string>
+    <string name="nq_w_sunnah_desc">تذكير بالسنة المناسبة للوقت وسنن الجمعة</string>
+    <string name="nq_w_rawatib">السنن الرواتب</string>
+    <string name="nq_w_rawatib_desc">الاثنتا عشرة ركعة والوتر — اضغط بعد الصلاة</string>
+    <string name="nq_w_tracker">صلواتي اليوم</string>
+    <string name="nq_w_tracker_desc">سجّل صلواتك الخمس</string>
+    <string name="nq_w_hifz">مراجعة الحفظ</string>
+    <string name="nq_w_hifz_desc">وردك اليومي للمراجعة</string>
+    <string name="nq_w_radio_desc">آخر محطة استمعت لها</string>
+    <string name="nq_w_qiyam">قيام الليل والضحى</string>
+    <string name="nq_w_qiyam_desc">الثلث الأخير من الليل ووقت الضحى</string>
 </resources>

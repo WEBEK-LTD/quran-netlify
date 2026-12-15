@@ -87,6 +87,78 @@
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="community" />
 
+        <!-- Home-screen widgets (widgets/NQWidgets.java; data from the app: src/native/widgets.js) -->
+        <receiver android:name=".widgets.NQProviders$PrayerSmall" android:label="@string/nq_w_prayer_small" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_prayer_small" />
+        </receiver>
+        <receiver android:name=".widgets.NQProviders$PrayerMedium" android:label="@string/nq_w_prayer_medium" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_prayer_medium" />
+        </receiver>
+        <receiver android:name=".widgets.NQProviders$PrayerLarge" android:label="@string/nq_w_prayer_large" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_prayer_large" />
+        </receiver>
+        <receiver android:name=".widgets.NQProviders$Ayah" android:label="@string/nq_w_ayah" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_ayah" />
+        </receiver>
+        <receiver android:name=".widgets.NQProviders$Khatma" android:label="@string/nq_w_khatma" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_khatma" />
+        </receiver>
+        <receiver android:name=".widgets.NQProviders$Tasbih" android:label="@string/nq_w_tasbih" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_tasbih" />
+        </receiver>
+        <receiver android:name=".widgets.NQProviders$Adhkar" android:label="@string/nq_w_adhkar" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_adhkar" />
+        </receiver>
+        <receiver android:name=".widgets.NQProviders$Hijri" android:label="@string/nq_w_hijri" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_hijri" />
+        </receiver>
+        <receiver android:name=".widgets.NQProviders$Shortcuts" android:label="@string/nq_w_shortcuts" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_shortcuts" />
+        </receiver>
+        <receiver android:name=".widgets.NQProviders$Sunnah" android:label="@string/nq_w_sunnah" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_sunnah" />
+        </receiver>
+        <receiver android:name=".widgets.NQProviders$Rawatib" android:label="@string/nq_w_rawatib" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_rawatib" />
+        </receiver>
+        <receiver android:name=".widgets.NQProviders$Tracker" android:label="@string/nq_w_tracker" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_tracker" />
+        </receiver>
+        <receiver android:name=".widgets.NQProviders$Hifz" android:label="@string/nq_w_hifz" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_hifz" />
+        </receiver>
+        <receiver android:name=".widgets.NQProviders$Radio" android:label="@string/nq_w_radio" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_radio" />
+        </receiver>
+        <receiver android:name=".widgets.NQProviders$Qiyam" android:label="@string/nq_w_qiyam" android:exported="false">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_qiyam" />
+        </receiver>
+        <!-- the widgets' buttons, their scheduled redraw, and clock / time-zone / boot changes -->
+        <receiver android:name=".widgets.NQWidgetReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

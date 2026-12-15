@@ -6,4 +6,39 @@
     <string name="media_pause">Pause</string>
     <string name="media_previous">Précédent</string>
     <string name="media_next">Suivant</string>
+
+    <!-- Home-screen widgets (picker names, descriptions) -->
+    <string name="nq_widget_setup">Ouvrez l\'app une fois pour préparer le widget</string>
+    <string name="nq_w_mushaf">Mushaf</string>
+    <string name="nq_w_qibla">Qibla</string>
+    <string name="nq_w_radio">Radio</string>
+    <string name="nq_w_adhkar">Adhkar</string>
+    <string name="nq_w_prayer_small">Prochaine prière</string>
+    <string name="nq_w_prayer_small_desc">La prochaine prière avec un compte à rebours</string>
+    <string name="nq_w_prayer_medium">Heures de prière</string>
+    <string name="nq_w_prayer_medium_desc">Les horaires du jour et la date hégirienne</string>
+    <string name="nq_w_prayer_large">Heures de prière et verset du jour</string>
+    <string name="nq_w_prayer_large_desc">Tous les horaires du jour et le verset du jour</string>
+    <string name="nq_w_ayah">Verset du jour</string>
+    <string name="nq_w_ayah_desc">Un nouveau verset chaque jour</string>
+    <string name="nq_w_khatma">Khatma</string>
+    <string name="nq_w_khatma_desc">Reprenez la lecture là où vous l\'avez laissée</string>
+    <string name="nq_w_tasbih">Tasbih</string>
+    <string name="nq_w_tasbih_desc">Faites votre tasbih depuis l\'écran d\'accueil</string>
+    <string name="nq_w_adhkar_desc">Adhkar du matin, du soir et du coucher selon l\'heure</string>
+    <string name="nq_w_hijri">Calendrier hégirien</string>
+    <string name="nq_w_hijri_desc">La date hégirienne et la prochaine occasion</string>
+    <string name="nq_w_shortcuts">Raccourcis</string>
+    <string name="nq_w_shortcuts_desc">Mushaf, Qibla, Radio et Adhkar</string>
+    <string name="nq_w_sunnah">La sunna du moment</string>
+    <string name="nq_w_sunnah_desc">Un rappel de la sunna du moment et des sunnas du vendredi</string>
+    <string name="nq_w_rawatib">Les sunnas rawatib</string>
+    <string name="nq_w_rawatib_desc">Les douze rak\'as et le witr — touchez après la prière</string>
+    <string name="nq_w_tracker">Mes prières du jour</string>
+    <string name="nq_w_tracker_desc">Cochez vos cinq prières</string>
+    <string name="nq_w_hifz">Révision de la mémorisation</string>
+    <string name="nq_w_hifz_desc">Votre portion quotidienne de révision</string>
+    <string name="nq_w_radio_desc">La dernière station écoutée</string>
+    <string name="nq_w_qiyam">Prière de nuit et Duha</string>
+    <string name="nq_w_qiyam_desc">Le dernier tiers de la nuit et l\'heure du duha</string>
 </resources>

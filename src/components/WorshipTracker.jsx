@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTr, num } from '../l10n';
 import { getLang } from '../i18n';
 import { SALAH, SUNNAH, getDay, toggle, onTracker, salahStreak, rawatibDone, dayKey } from '../tracker';
+import { isNative } from '../native/platform';
 import styles from './WorshipTracker.module.css';
 
 const PRAYER_AR = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
@@ -43,7 +44,7 @@ export default function WorshipTracker() {
       <div className={styles.head}>
         <span className="nq-eyebrow">{tr('متابعة الصلوات والسنن')}</span>
         <h2 id="wt-h" className="nq-h-sec">{tr('صلواتي اليوم')}</h2>
-        <p className={styles.note}>{tr('تُحفظ على جهازك فقط، والويدجت يعلّم على نفس الخانات.')}</p>
+        <p className={styles.note}>{isNative() ? tr('تُحفظ على جهازك فقط، والويدجت يعلّم على نفس الخانات.') : tr('تُحفظ على جهازك فقط.|tracker')}</p>
       </div>
 
       <div className={`nq-card ${styles.card}`}>

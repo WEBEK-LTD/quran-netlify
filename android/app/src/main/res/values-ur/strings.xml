@@ -6,4 +6,39 @@
     <string name="media_pause">روکیں</string>
     <string name="media_previous">پچھلا</string>
     <string name="media_next">اگلا</string>
+
+    <!-- Home-screen widgets (picker names, descriptions) -->
+    <string name="nq_widget_setup">ویجیٹ تیار کرنے کے لیے ایک بار ایپ کھولیں</string>
+    <string name="nq_w_mushaf">مصحف</string>
+    <string name="nq_w_qibla">قبلہ</string>
+    <string name="nq_w_radio">ریڈیو</string>
+    <string name="nq_w_adhkar">اذکار</string>
+    <string name="nq_w_prayer_small">اگلی نماز</string>
+    <string name="nq_w_prayer_small_desc">اگلی نماز الٹی گنتی کے ساتھ</string>
+    <string name="nq_w_prayer_medium">نماز کے اوقات</string>
+    <string name="nq_w_prayer_medium_desc">آج کے اوقات اور ہجری تاریخ</string>
+    <string name="nq_w_prayer_large">نماز کے اوقات اور آج کی آیت</string>
+    <string name="nq_w_prayer_large_desc">آج کے تمام اوقات اور آج کی آیت</string>
+    <string name="nq_w_ayah">آج کی آیت</string>
+    <string name="nq_w_ayah_desc">ہر دن ایک نئی آیت</string>
+    <string name="nq_w_khatma">ختم</string>
+    <string name="nq_w_khatma_desc">جہاں چھوڑا تھا وہیں سے پڑھنا جاری رکھیں</string>
+    <string name="nq_w_tasbih">تسبیح</string>
+    <string name="nq_w_tasbih_desc">ہوم اسکرین سے تسبیح پڑھیں</string>
+    <string name="nq_w_adhkar_desc">وقت کے مطابق صبح، شام اور سونے کے اذکار</string>
+    <string name="nq_w_hijri">ہجری کیلنڈر</string>
+    <string name="nq_w_hijri_desc">ہجری تاریخ اور قریب ترین موقع</string>
+    <string name="nq_w_shortcuts">شارٹ کٹس</string>
+    <string name="nq_w_shortcuts_desc">مصحف، قبلہ، ریڈیو اور اذکار</string>
+    <string name="nq_w_sunnah">ابھی کی سنت</string>
+    <string name="nq_w_sunnah_desc">وقت کی سنت اور جمعہ کی سنتوں کی یاد دہانی</string>
+    <string name="nq_w_rawatib">سنن مؤکدہ</string>
+    <string name="nq_w_rawatib_desc">بارہ رکعتیں اور وتر — نماز کے بعد ٹیپ کریں</string>
+    <string name="nq_w_tracker">آج کی میری نمازیں</string>
+    <string name="nq_w_tracker_desc">اپنی پانچوں نمازیں درج کریں</string>
+    <string name="nq_w_hifz">حفظ کی دہرائی</string>
+    <string name="nq_w_hifz_desc">آپ کا روزانہ دہرائی کا حصہ</string>
+    <string name="nq_w_radio_desc">آخری اسٹیشن جو آپ نے سنا</string>
+    <string name="nq_w_qiyam">تہجد اور چاشت</string>
+    <string name="nq_w_qiyam_desc">رات کا آخری تہائی اور چاشت کا وقت</string>
 </resources>
