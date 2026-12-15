@@ -16,6 +16,7 @@ import IntegrationsTab from './admin/IntegrationsTab';
 import SupportTab from './admin/SupportTab';
 import LogTab from './admin/LogTab';
 import ProphetsTab from './admin/ProphetsTab';
+import QuizTab from './admin/QuizTab';
 
 const TABS = [
   { id: 'overview',     icon: 'home',   label: 'الرئيسية' },
@@ -23,6 +24,7 @@ const TABS = [
   { id: 'users',        icon: 'users',  label: 'الأعضاء' },
   { id: 'community',    icon: 'shield', label: 'الإشراف' },
   { id: 'broadcasts',   icon: 'bell',   label: 'الإشعارات' },
+  { id: 'quiz',         icon: 'quiz',   label: 'المسابقات' },
   { id: 'settings',     icon: 'gear',   label: 'الإعدادات' },
   { id: 'integrations', icon: 'key',    label: 'التكاملات' },
   { id: 'support',      icon: 'chat',   label: 'الدعم' },
@@ -158,6 +160,7 @@ export default function AdminPage({ defaultTab }) {
         {tab === 'users'        && <UsersTab currentUser={user}/>}
         {tab === 'community'    && <CommunityTab onTabChange={go}/>}
         {tab === 'broadcasts'   && <BroadcastsTab/>}
+        {tab === 'quiz'         && <QuizTab/>}
         {tab === 'settings'     && <SettingsTab/>}
         {tab === 'integrations' && <IntegrationsTab/>}
         {tab === 'support'      && <SupportTab onRead={refreshUnread} unread={unread}/>}

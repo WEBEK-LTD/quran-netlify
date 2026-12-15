@@ -262,7 +262,7 @@ export async function deleteKhatma(id) { return api.del(`/me/khatmat/${enc(id)}`
 // ─── PUBLIC ───────────────────────────────────────────────────────────────────
 export const DEFAULT_PUBLIC_SETTINGS = {
   app_name: 'نور القرآن', description: '', announcement: '', maintenance_mode: false, allow_signup: true,
-  features: { hifz: true, khatma: true, khatma_group: true, leaderboard: true, ijaza: true, ai_assistant: true, notes: true, search: true },
+  features: { hifz: true, khatma: true, khatma_group: true, leaderboard: true, ijaza: true, ai_assistant: true, notes: true, search: true, quiz: true },
   google_login: false,
 };
 let _settingsPromise = null;

@@ -16,6 +16,7 @@ const FEATURES = [
   { key: 'notes',        icon: 'pen',    label: 'الملاحظات' },
   { key: 'search',       icon: 'search', label: 'البحث' },
   { key: 'prophets',     icon: 'scroll', label: 'قصص الأنبياء' },
+  { key: 'quiz',         icon: 'quiz',   label: 'المسابقات' },
 ];
 
 const SETTING_TEXT_KEYS = ['app_name', 'description', 'announcement'];

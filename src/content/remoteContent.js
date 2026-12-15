@@ -118,5 +118,6 @@ export function useRemoteContent(kind, bundled, { idKey = 'id' } = {}) {
     loadRemoteContent(kind).then(v => { if (alive) setRemote(cur => (cur.rev === v.rev && cur.items.length === v.items.length ? cur : v)); });
     return () => { alive = false; subs.get(kind).delete(fn); };
   }, [kind]);
-  return useMemo(() => mergeContent(bundled, remote, { idKey }), [bundled, remote, idKey]);
+  // bundled null/undefined = the caller's own list is still loading → null (not an empty list)
+  return useMemo(() => (bundled == null ? null : mergeContent(bundled, remote, { idKey })), [bundled, remote, idKey]);
 }
