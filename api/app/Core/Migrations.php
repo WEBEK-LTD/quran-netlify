@@ -14,7 +14,7 @@ namespace NQ\Core;
 final class Migrations
 {
     /** Bump when a step is added below. */
-    public const VERSION = 5;
+    public const VERSION = 7;
 
     /** Whether every column of VERSION is known to exist (false only when an upgrade failed). */
     private static bool $ready = true;
@@ -65,6 +65,9 @@ final class Migrations
         self::addUniqueIndex('users', 'uq_users_apple_sub', 'apple_sub');
         // v5: rooms & community — when the member agreed to the terms (zero tolerance for abuse, App Store 1.2)
         self::addColumn('community_profiles', 'terms_accepted_at', 'DATETIME NULL AFTER claps_received');
+        // v6: iOS Live Activity (live_installs, live_items) — new tables, created by createMissingTables() above
+        // v7: editable content (stories of the prophets, their audio links, quiz questions) — table
+        //     content_items from schema.sql, created by createMissingTables() above
     }
 
     private static function addUniqueIndex(string $table, string $name, string $column): void

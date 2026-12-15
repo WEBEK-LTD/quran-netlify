@@ -23,4 +23,13 @@
         <item name="windowSplashScreenBackground">@color/nq_splash</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
+
+    <!-- Widget settings screen (widgets/NQWidgetConfigActivity): light here, dark in values-night -->
+    <style name="NQWidgetConfig" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/nq_w_bg_bottom</item>
+        <item name="colorAccent">@color/nq_w_gold</item>
+        <item name="android:statusBarColor">@color/nq_w_bg_bottom</item>
+        <item name="android:navigationBarColor">@color/nq_w_bg_bottom</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
 </resources>

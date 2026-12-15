@@ -47,4 +47,36 @@
     <string name="nq_w_radio_desc">آخر محطة استمعت لها</string>
     <string name="nq_w_qiyam">قيام الليل والضحى</string>
     <string name="nq_w_qiyam_desc">الثلث الأخير من الليل ووقت الضحى</string>
+    <!-- widget settings, the widget's radio, and the widget picker previews -->
+    <string name="nq_cfg_city">المدينة</string>
+    <string name="nq_cfg_my_city">مدينتي في التطبيق</string>
+    <string name="nq_cfg_dhikr">الذكر</string>
+    <string name="nq_cfg_current_dhikr">ذكر المسبحة الحالي</string>
+    <string name="nq_cfg_open_app">افتح التطبيق مرة لعرض الاختيارات</string>
+    <string name="nq_radio_playing">يعمل الآن</string>
+    <string name="nq_radio_connecting">جارٍ الاتصال…</string>
+    <string name="nq_radio_stop">إيقاف</string>
+    <string name="nq_radio_failed">تعذّر تشغيل المحطة، افتحها من التطبيق</string>
+    <string name="nq_pv_fajr">الفجر</string>
+    <string name="nq_pv_sunrise">الشروق</string>
+    <string name="nq_pv_dhuhr">الظهر</string>
+    <string name="nq_pv_asr">العصر</string>
+    <string name="nq_pv_maghrib">المغرب</string>
+    <string name="nq_pv_isha">العشاء</string>
+    <string name="nq_pv_morning">أذكار الصباح</string>
+    <string name="nq_pv_start">ابدأ</string>
+    <string name="nq_pv_hday">١٢</string>
+    <string name="nq_pv_hmonth">رمضان ١٤٤٨</string>
+    <string name="nq_pv_duha">صلاة الضحى</string>
+    <string name="nq_pv_rakat2">ركعتان</string>
+    <string name="nq_pv_surah">سورة الملك</string>
+    <string name="nq_pv_range">الآيات ١–١٠</string>
+    <string name="nq_pv_station">إذاعة القرآن الكريم</string>
+    <string name="nq_pv_play">تشغيل</string>
+    <string name="nq_pv_last_third">الثلث الأخير يبدأ</string>
+    <string name="nq_pv_ayah_ref">الفاتحة · ٢</string>
+    <string name="nq_pv_resume">تابع: البقرة ٢٥٥</string>
+    <string name="nq_pv_pct">٤٢٪</string>
+    <string name="nq_pv_rakat_of">٦ من ١٢ ركعة</string>
+    <string name="nq_pv_of_five">٣ من ٥</string>
 </resources>

@@ -113,7 +113,7 @@ function TadhkiraCard({ ref_, tr, t, entry, meaning, error, retry, label, rising
   function share() {
     if (!entry) return;
     const { b } = parseRef(t.ref);
-    window.dispatchEvent(new CustomEvent('shareAyah', { detail: { surah: s, ayah: a === b ? a : `${a}-${b}`, text: entryText(entry) } }));
+    window.dispatchEvent(new CustomEvent('shareAyah', { detail: { surah: s, ayah: a, to: b, text: entryText(entry), segs: entry.seg } }));
   }
 
   return (

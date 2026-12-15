@@ -7,6 +7,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { engine } from '../../audio/controller';
 import { loadHls, nativeHls } from './loadHls';
 import { claimMediaSession, radioPlaybackState, releaseMediaSession } from './mediaSession';
+import { nativeRadioState, stopNativeRadio, onNativeRadio } from '../../native/nativeRadio';
 
 const CONNECT_TIMEOUT = 20000;  // no sound after this long → failed
 const STALL_TIMEOUT = 25000;    // buffering this long while playing → failed
@@ -46,7 +47,8 @@ export function useRadioPlayer({ meta, neighbour }) {
     if (st !== undefined) { stRef.current = st; setStation(st); }
     // the app's radio widget: the last station and whether it is on (src/native/widgets.js)
     const cur = stRef.current;
-    if (cur && st) { try { localStorage.setItem('nq_radio_last', JSON.stringify({ id: cur.id, name_ar: cur.name_ar, name_en: cur.name_en })); } catch {} }
+    // (url / hls: the widget's ▶ plays it natively with the app closed — src/native/nativeRadio.js)
+    if (cur && st && !cur.native) { try { localStorage.setItem('nq_radio_last', JSON.stringify({ id: cur.id, name_ar: cur.name_ar, name_en: cur.name_en, url: cur.url || '', hls: !!cur.hls })); } catch {} }
     try { window.dispatchEvent(new CustomEvent('nq-radio-state', { detail: { playing: p === 'playing' || p === 'connecting', id: cur ? cur.id : null } })); } catch {}
   };
 
@@ -98,6 +100,8 @@ export function useRadioPlayer({ meta, neighbour }) {
     if (!a || !st || !st.url) return;
     // in a voice room nothing plays over the room (src/audio/engine.js suspend())
     if (engine.suspended) { stopRef.current(); return; }
+    // the widget's native player hands over to this one
+    stopNativeRadio();
     const token = ++tokenRef.current;
     clearTimers();
     teardown();
@@ -137,6 +141,7 @@ export function useRadioPlayer({ meta, neighbour }) {
   }, [teardown, fail]);
 
   const stop = useCallback(() => {
+    if (stRef.current && stRef.current.native) stopNativeRadio();
     tokenRef.current++;
     clearTimers();
     teardown();
@@ -198,10 +203,14 @@ export function useRadioPlayer({ meta, neighbour }) {
     // a voice room started → stop the radio
     const onRoom = e => { if (e && e.detail && e.detail.active && phaseRef.current !== 'idle') stopRef.current(); };
     window.addEventListener('nq-room-session', onRoom);
+    // a prophets' story started (src/pages/prophets/storyAudio.js) → stop the radio
+    const onStory = e => { if (e && e.detail && e.detail.playing && phaseRef.current !== 'idle') stopRef.current(); };
+    window.addEventListener('nq-story-state', onStory);
 
     return () => {
       unsub();
       window.removeEventListener('nq-room-session', onRoom);
+      window.removeEventListener('nq-story-state', onStory);
       tokenRef.current++;
       clearTimers();
       if (hlsRef.current) { try { hlsRef.current.destroy(); } catch {} hlsRef.current = null; }
@@ -212,6 +221,30 @@ export function useRadioPlayer({ meta, neighbour }) {
       try { window.dispatchEvent(new CustomEvent('nq-radio-state', { detail: { playing: false, id: null } })); } catch {}
     };
   }, [fail]);
+
+  // the radio widget started a station with the app closed: show it as playing here
+  useEffect(() => {
+    const adopt = (s) => {
+      const cur = stRef.current;
+      if (s.playing) {
+        if (cur && !cur.native && (phaseRef.current === 'playing' || phaseRef.current === 'connecting')) return;
+        let last = null;
+        try { last = JSON.parse(localStorage.getItem('nq_radio_last') || 'null'); } catch {}
+        if (!last || (s.id && String(last.id) !== s.id)) return;
+        tokenRef.current++;
+        clearTimers();
+        go('playing', { ...last, native: true }); setBuffering(false); setError('');
+      } else if (cur && cur.native) {
+        tokenRef.current++;
+        clearTimers();
+        go('idle', null); setBuffering(false); setError(''); setElapsed(0);
+      }
+    };
+    const off = onNativeRadio(adopt);
+    nativeRadioState().then(adopt);
+    return off;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = muted ? 0 : volume;

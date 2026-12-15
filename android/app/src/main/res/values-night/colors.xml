@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home-screen widgets in dark mode: the app's night green and gold (values/colors.xml: light) -->
+    <color name="nq_w_bg_top">#0E1C16</color>
+    <color name="nq_w_bg_bottom">#060D0A</color>
+    <color name="nq_w_stroke">#1F3A2E</color>
+    <color name="nq_w_text">#F1EBDC</color>
+    <color name="nq_w_muted">#A9B6AC</color>
+    <color name="nq_w_gold">#D6B267</color>
+    <color name="nq_w_emerald">#3AA57D</color>
+    <color name="nq_w_cell">#13251D</color>
+    <color name="nq_w_cell_hi">#2ED6B267</color>
+    <color name="nq_w_cell_on">#383AA57D</color>
+    <color name="nq_w_pill">#33D6B267</color>
+    <color name="nq_w_ring_track">#1F3A2E</color>
+    <color name="nq_w_circle_stroke">#1F3A2E</color>
+    <color name="nq_w_on_accent">#FFFFFF</color>
+</resources>

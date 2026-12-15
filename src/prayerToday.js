@@ -3,35 +3,21 @@
 // so both always agree. Cached per city/day in localStorage; falls back to the
 // local calculation (praytimes.js) when offline.
 import { calcPrayerTimes } from './praytimes';
+import { readPlace, currentMethod, readSchool, deviceTz } from './prayerPrefs';
 
 export const PRAYER_NAMES = { Fajr: 'الفجر', Sunrise: 'الشروق', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
 export const PRAYER_ORDER = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
 // aladhan method id → local calculation key (fallback only)
-const LOCAL_METHOD = { '1': 'Karachi', '2': 'ISNA', '3': 'MWL', '4': 'Makkah', '5': 'Egypt', '8': 'Gulf', '9': 'Kuwait', '10': 'Qatar', '12': 'France', '13': 'Turkey', '14': 'Russia', '16': 'Gulf', '21': 'Morocco' };
+// (the same table as src/native/adhan/times.js: closest published angles for the ids praytimes.js lacks)
+const LOCAL_METHOD = { '1': 'Karachi', '2': 'ISNA', '3': 'MWL', '4': 'Makkah', '5': 'Egypt', '8': 'Gulf', '9': 'Kuwait', '10': 'Qatar', '12': 'France', '13': 'Turkey', '14': 'Russia', '16': 'Karachi', '18': 'Karachi', '19': 'MWL', '21': 'Morocco', '23': 'Karachi' };
 
-function suggestMethod(tz) {
-  tz = tz || '';
-  if (tz.includes('Cairo')) return '5';
-  if (tz.includes('Riyadh')) return '4';
-  if (tz.includes('Kuwait')) return '9';
-  if (tz.includes('Qatar')) return '10';
-  if (tz.includes('Dubai')) return '16';
-  if (tz.includes('Bahrain') || tz.includes('Muscat')) return '8';
-  if (tz.includes('Istanbul')) return '13';
-  if (tz.includes('Amman')) return '23';
-  return '3';
-}
-
+// Same city / method / Asr school as the prayer page and the app's adhan (src/prayerPrefs.js)
 export function savedCity() {
-  try {
-    const lat = parseFloat(localStorage.getItem('nq_pray_lat'));
-    const lon = parseFloat(localStorage.getItem('nq_pray_lon'));
-    if (!isFinite(lat) || !isFinite(lon)) return null;
-    const tz = localStorage.getItem('nq_pray_tz') || Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-    const method = localStorage.getItem('nq_pray_method_v2') || suggestMethod(tz);
-    return { lat, lon, tz, method, name: localStorage.getItem('nq_pray_city') || '' };
-  } catch { return null; }
+  const p = readPlace();
+  if (!p) return null;
+  const tz = p.tz || deviceTz();
+  return { lat: p.lat, lon: p.lon, tz, method: currentMethod(deviceTz()), school: readSchool(), name: p.name, approx: p.source === 'tz' };
 }
 
 // Wall-clock now in the city's zone → { y, mo, d, secs }
@@ -58,13 +44,14 @@ const clean = t => String(t || '').slice(0, 5);
 
 export async function loadTodayTimes(city) {
   const n = cityNow(city.tz);
-  const key = `nq_pray_day_${n.y}-${n.mo}-${n.d}_${city.lat.toFixed(3)}_${city.lon.toFixed(3)}_${city.method}`;
+  const hanafi = +city.school === 1;
+  const key = `nq_pray_day_${n.y}-${n.mo}-${n.d}_${city.lat.toFixed(3)}_${city.lon.toFixed(3)}_${city.method}${hanafi ? '_h' : ''}`;
   try {
     const hit = JSON.parse(localStorage.getItem(key) || 'null');
     if (hit && hit.Fajr) return hit;
   } catch {}
   try {
-    const res = await fetch(`https://api.aladhan.com/v1/timings/${n.d}-${n.mo}-${n.y}?latitude=${city.lat}&longitude=${city.lon}&method=${city.method}`);
+    const res = await fetch(`https://api.aladhan.com/v1/timings/${n.d}-${n.mo}-${n.y}?latitude=${city.lat}&longitude=${city.lon}&method=${city.method}${hanafi ? '&school=1' : ''}`);
     const json = await res.json();
     if (json.code !== 200) throw new Error('bad');
     const t = json.data.timings;
@@ -75,7 +62,7 @@ export async function loadTodayTimes(city) {
     } catch {}
     return out;
   } catch {
-    return calcPrayerTimes(new Date(n.y, n.mo - 1, n.d), city.lat, city.lon, LOCAL_METHOD[city.method] || 'MWL', city.tz || undefined);
+    return calcPrayerTimes(new Date(n.y, n.mo - 1, n.d), city.lat, city.lon, LOCAL_METHOD[city.method] || 'MWL', city.tz || undefined, hanafi ? 2 : 1);
   }
 }
 

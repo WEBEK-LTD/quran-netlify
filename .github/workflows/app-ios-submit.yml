@@ -12,6 +12,10 @@ on:
       build:
         description: Build number (the App · iOS run number)
         required: true
+      replace:
+        description: The version is already waiting for review — take it out and submit it again with this build
+        type: boolean
+        default: false
 
 jobs:
   submit:
@@ -39,6 +43,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           APP_VERSION: ${{ inputs.version }}
           BUILD_NUMBER: ${{ inputs.build }}
+          REPLACE: ${{ inputs.replace && '1' || '' }}
         run: python3 scripts/asc-submit.py
       - if: always()
         run: rm -f "$RUNNER_TEMP/asc.p8"

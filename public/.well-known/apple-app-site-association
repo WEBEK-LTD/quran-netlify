@@ -52,10 +52,19 @@
             "/": "/adhkar*"
           },
           {
+            "/": "/hadith*"
+          },
+          {
             "/": "/tasbih*"
           },
           {
+            "/": "/quiz*"
+          },
+          {
             "/": "/radio*"
+          },
+          {
+            "/": "/prophets*"
           },
           {
             "/": "/daily-ayah*"

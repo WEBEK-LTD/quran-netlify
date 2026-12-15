@@ -32,7 +32,7 @@ req('GET', '/health');
 $cols = $db0->query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME LIKE 'apple%'")->fetchAll(PDO::FETCH_COLUMN);
 $idx = (int) $db0->query("SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND INDEX_NAME = 'uq_users_apple_sub' AND NON_UNIQUE = 0")->fetchColumn();
 check('Migrations v5 adds users.apple_sub (unique) + apple_refresh_token', count($cols) === 2 && $idx === 1
-    && (int) @file_get_contents((string) (glob($LOCAL . '/storage/schema-*.version')[0] ?? '')) === 5, json_encode($cols));
+    && (int) @file_get_contents((string) (glob($LOCAL . '/storage/schema-*.version')[0] ?? '')) === 7, json_encode($cols));
 
 $b64u = static fn (string $raw): string => rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');
 $unb64u = static fn (string $s): string => (string) base64_decode(strtr($s, '-_', '+/') . str_repeat('=', (4 - strlen($s) % 4) % 4));

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Page of adhkar -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M6.5,3.5H14.5L18.5,7.5V20.5H6.5Z" android:fillColor="#00000000" android:strokeColor="@color/nq_w_gold" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M14.5,3.5V7.5H18.5" android:fillColor="#00000000" android:strokeColor="@color/nq_w_gold" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M9.5,11.5H15.5M9.5,14.5H15.5M9.5,17.5H13" android:fillColor="#00000000" android:strokeColor="@color/nq_w_gold" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

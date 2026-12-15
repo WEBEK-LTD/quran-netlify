@@ -8,6 +8,12 @@ const ROWS = [
   ['حان الآن', 'It’s time now', 'Vakit girdi', 'C’est l’heure', 'وقت ہو گیا', 'Sudah masuk waktu'],
   ['افتح التطبيق مرة لتجهيز الويدجت', 'Open the app once to set up this widget', 'Bu widget’ı hazırlamak için uygulamayı bir kez açın', 'Ouvrez l’app une fois pour préparer ce widget', 'یہ وجیٹ تیار کرنے کے لیے ایپ ایک بار کھولیں', 'Buka aplikasi sekali untuk menyiapkan widget ini'],
   ['الإذاعة', 'Radio', 'Radyo', 'Radio', 'ریڈیو', 'Radio'],
+  // ── widgets: settings (long-press → Edit widget) and the radio played by the widget ──
+  ['مدينتي في التطبيق', 'My city in the app', 'Uygulamadaki şehrim', 'Ma ville dans l’app', 'ایپ میں میرا شہر', 'Kota saya di aplikasi'],
+  ['ذكر المسبحة الحالي', 'The tasbih’s current dhikr', 'Tesbihteki mevcut zikir', 'Le dhikr actuel du tasbih', 'تسبیح کا موجودہ ذکر', 'Zikir tasbih saat ini'],
+  ['المدينة', 'City', 'Şehir', 'Ville', 'شہر', 'Kota'],
+  ['الذكر', 'Dhikr', 'Zikir', 'Dhikr', 'ذکر', 'Zikir'],
+  ['يعمل الآن', 'Playing now', 'Şimdi çalıyor', 'En cours', 'اب چل رہا ہے', 'Sedang diputar'],
   ['المسبحة', 'Tasbih', 'Tesbih', 'Tasbih', 'تسبیح', 'Tasbih'],
   ['الختمة', 'Khatma', 'Hatim', 'Khatma', 'ختم', 'Khatam'],
   ['التقويم الهجري', 'Hijri calendar', 'Hicri takvim', 'Calendrier hégirien', 'ہجری کیلنڈر', 'Kalender Hijriah'],

@@ -1,14 +1,20 @@
 // ─── Adhan settings (device-only, localStorage) ─────────────────────────────
-// The prayer page owns the city/method/tz (nq_pray_*) and the per-prayer on/off
-// toggles (nq_pray_alarms); these settings add the native-only parts.
-import { normalizeSettings, PRAYERS } from './schedule';
+// The city, method, Asr school and per-prayer on/off toggles are shared with the
+// website's prayer page (src/prayerPrefs.js); these settings add the native-only parts.
+import { normalizeSettings } from './schedule';
+import { readAlarms as readPrayAlarms, readPlace, currentMethod, readSchool, deviceTz } from '../../prayerPrefs';
 
 const KEY = 'nq_adhan_settings';
 const listeners = new Set();
 
+/** The stored settings, or null when the visitor never changed any (the defaults apply). */
+export function storedSettings() {
+  try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && typeof v === 'object' ? v : null; }
+  catch { return null; }
+}
+
 export function readSettings() {
-  try { return normalizeSettings(JSON.parse(localStorage.getItem(KEY) || 'null')); }
-  catch { return normalizeSettings(null); }
+  return normalizeSettings(storedSettings());
 }
 
 export function writeSettings(patch) {
@@ -20,32 +26,16 @@ export function writeSettings(patch) {
 
 export function onSettings(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
+/** In the app every adhan is on until the visitor turns one off. */
 export function readAlarms() {
-  try {
-    const a = JSON.parse(localStorage.getItem('nq_pray_alarms') || '{}') || {};
-    return Object.fromEntries(PRAYERS.map(p => [p, !!a[p]]));
-  } catch { return {}; }
+  return readPrayAlarms(true);
 }
 
-// Same default as PrayerTimesPage.suggestMethod() (the page only stores the method
-// once the visitor changes it), so the adhan uses the method the page shows.
-function suggestMethod(tz) {
-  tz = tz || '';
-  const table = [['Cairo', '5'], ['Riyadh', '4'], ['Kuwait', '9'], ['Qatar', '10'], ['Dubai', '16'], ['Bahrain', '8'], ['Muscat', '8'],
-    ['Istanbul', '13'], ['Baghdad', '3'], ['Amman', '23'], ['Beirut', '3'], ['Damascus', '3'], ['Casablanca', '21'], ['Tunis', '18'],
-    ['Algiers', '19'], ['Gaza', '3'], ['Hebron', '3'], ['Paris', '12'], ['London', '3'], ['America/', '2']];
-  const hit = table.find(([k]) => tz.includes(k));
-  return hit ? hit[1] : '3';
-}
-
-/** The prayer page's saved city (nq_pray_*), or null when none was chosen yet. */
+/** The prayer page's saved city with its method and Asr school, or null when none was chosen yet. */
 export function readCity() {
-  try {
-    const lat = parseFloat(localStorage.getItem('nq_pray_lat'));
-    const lon = parseFloat(localStorage.getItem('nq_pray_lon'));
-    if (!isFinite(lat) || !isFinite(lon)) return null;
-    const tz = localStorage.getItem('nq_pray_tz') || Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-    const method = localStorage.getItem('nq_pray_method_v2') || suggestMethod(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
-    return { lat, lon, tz, method, name: localStorage.getItem('nq_pray_city') || '' };
-  } catch { return null; }
+  const p = readPlace();
+  if (!p) return null;
+  const tz = p.tz || deviceTz();
+  // the method the page shows: the visitor's choice, else the one used in the device's zone
+  return { lat: p.lat, lon: p.lon, tz, method: currentMethod(deviceTz()), school: readSchool(), name: p.name, approx: p.source === 'tz' };
 }

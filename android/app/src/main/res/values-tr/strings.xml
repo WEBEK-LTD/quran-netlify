@@ -41,4 +41,36 @@
     <string name="nq_w_radio_desc">En son dinlediğin istasyon</string>
     <string name="nq_w_qiyam">Gece Namazı ve Kuşluk</string>
     <string name="nq_w_qiyam_desc">Gecenin son üçte biri ve kuşluk vakti</string>
+    <!-- widget settings, the widget's radio, and the widget picker previews -->
+    <string name="nq_cfg_city">Şehir</string>
+    <string name="nq_cfg_my_city">Uygulamadaki şehrim</string>
+    <string name="nq_cfg_dhikr">Zikir</string>
+    <string name="nq_cfg_current_dhikr">Tesbihteki mevcut zikir</string>
+    <string name="nq_cfg_open_app">Seçenekleri görmek için uygulamayı bir kez açın</string>
+    <string name="nq_radio_playing">Şimdi çalıyor</string>
+    <string name="nq_radio_connecting">Bağlanıyor…</string>
+    <string name="nq_radio_stop">Durdur</string>
+    <string name="nq_radio_failed">İstasyon çalınamadı. Uygulamadan açın</string>
+    <string name="nq_pv_fajr">İmsak</string>
+    <string name="nq_pv_sunrise">Güneş</string>
+    <string name="nq_pv_dhuhr">Öğle</string>
+    <string name="nq_pv_asr">İkindi</string>
+    <string name="nq_pv_maghrib">Akşam</string>
+    <string name="nq_pv_isha">Yatsı</string>
+    <string name="nq_pv_morning">Sabah zikirleri</string>
+    <string name="nq_pv_start">Başla</string>
+    <string name="nq_pv_hday">12</string>
+    <string name="nq_pv_hmonth">Ramazan 1448</string>
+    <string name="nq_pv_duha">Kuşluk namazı</string>
+    <string name="nq_pv_rakat2">2 rekât</string>
+    <string name="nq_pv_surah">Mülk Suresi</string>
+    <string name="nq_pv_range">Ayetler 1–10</string>
+    <string name="nq_pv_station">Kur’an-ı Kerim Radyosu</string>
+    <string name="nq_pv_play">Oynat</string>
+    <string name="nq_pv_last_third">Gecenin son üçte biri</string>
+    <string name="nq_pv_ayah_ref">Fâtiha · 2</string>
+    <string name="nq_pv_resume">Devam: Bakara 255</string>
+    <string name="nq_pv_pct">%42</string>
+    <string name="nq_pv_rakat_of">12 rekâtın 6 tanesi</string>
+    <string name="nq_pv_of_five">5’te 3</string>
 </resources>

@@ -52,7 +52,7 @@ npm run app:adhan      # (re)process the adhan recordings (scripts/fetch-adhan.s
 | `src/pages/AppHome.jsx` | the app's home screen (the website keeps `WelcomePage`) |
 | `src/pages/qibla/compass.js`, `wmm.js`, `useCompass.js` | Qibla: bearing, sensor heading, smoothing, declination (WMM2025) — §2 "Qibla compass" |
 | `src/native/adhan/*` | schedule (pure, tested), times (aladhan cache + local calc), notifications, adhan screen, player, settings, recordings |
-| `src/native/NativeAdhanSettings.jsx` | the app-only section inside the prayer page's «تنبيه الأذان» row |
+| `src/native/NativeAdhanSettings.jsx` | the app-only adhan section: inside the prayer page's «تنبيه الأذان» row and in Settings → «الصلاة والأذان» |
 | `src/native/mediaShim.js`, `mediaBridge.js` | Android lock-screen/notification media controls |
 | `src/native/push.js` | push registration → `POST /v1/me/devices`; tap → screen (`pushRoutes.js`) |
 | `src/community/**` | voice rooms & community screens (lazy chunk, app only; `livekit-client` loaded on first join); strings in `src/locales/rooms.js` |
@@ -159,8 +159,26 @@ paint) — the website is unchanged:
   are cached so the adhan matches the displayed times to the minute; any day without a cached
   month falls back to `src/praytimes.js` (works offline; ±1–2 min). aladhan method ids map to
   local parameters in `src/native/adhan/times.js` (all 15 methods the page offers).
-- **Re-planned** on launch, every resume, any settings/city/method/toggle change, and on a
-  language change (texts are localized at scheduling time).
+- **On by default.** With no saved choice the adhan is enabled and all five prayers are on
+  (`DEFAULT_SETTINGS.enabled`, `readAlarms(true)` in `src/prayerPrefs.js`); a stored choice
+  (e.g. «إيقاف الأذان على هذا الجهاز» → `enabled: false`) always wins. First run
+  (`src/native/adhan/firstRun.js`): with no city, the main city of the device's time zone is
+  saved as approximate (`nq_pray_src = 'tz'`, `tzCities.js`; never used for the Qibla), then —
+  a moment after the first screen, never over sign-in or a voice room — the **system prompts
+  directly** (no dialog of ours first): notifications, then the exact location; once granted,
+  the adhan is planned and push is registered too (`registerIfAllowed`, same OS permission).
+  Android «Alarms & reminders» has no system dialog: one short explanation → its settings page,
+  asked at most twice (first run, then once more after 3 days). An undecided notification
+  permission is asked once more after 3 days (`setup.js`, tested). If the phone blocks the adhan
+  (notifications denied, or exact alarms off on Android), the app home shows a notice with the
+  button that fixes it (`src/native/adhan/AdhanOffBanner.jsx`; «لاحقاً» hides it 3 days).
+  iOS: the adhan is a time-sensitive notification by default (`breakthrough: true`).
+- **Shared preferences** (`src/prayerPrefs.js`): city, method, **Asr school** (`nq_pray_school`,
+  aladhan `school=1` / local factor 2) and the per-prayer toggles, used by the prayer page, the
+  settings page, the home card, the widgets and the adhan; every change fires `nq-pray-change`.
+- **Re-planned** on launch, every resume, any settings/city/method/school/toggle change
+  (`nq-pray-change`), a daily-ward change (`nq-hifz-change`), and on a language change (texts
+  are localized at scheduling time).
 - **Per prayer**: «أذان كامل» / «إشعار فقط» / «صامت». The page's existing on/off toggles stay
   the source of truth for on/off (`nq_pray_alarms`), the native section adds the style.
 - **Reminder** before the adhan: off / 10 / 15 / 30 min.
@@ -172,13 +190,18 @@ paint) — the website is unchanged:
   `/daily-ayah` (`dailyIndexFor` = the page's `getDailyIndex` formula for any date). The
   Arabic text (and the meaning in the UI language) is fetched from alquran.cloud ahead of
   time and cached; offline the notification shows the ayah's theme line instead.
+- **Daily-ward reminder** at a chosen time (default 20:00, device clock, slot 11): on by default
+  only when the visitor has set a daily ward on the Hifz page (`wird: null` = follow that), skipped
+  on a day the ward is already done; opens the reader at the ward.
+- **Test notification** (settings): a real local notification 5 s later (`TEST_ID`), shown even
+  with the app open.
 
 ### The 64-notification budget (iOS)
 
 iOS keeps only the soonest 64 pending local notifications. `buildPlan()` sorts everything
 chronologically and cuts at **60** (4 slots spare for the snooze, a test, future room
-reminders). With everything on (5 adhans + 5 reminders + daily ayah = 11/day) that is
-5½ days ahead; without reminders 10 days (5 + 1 = 6/day). Because the plan is rebuilt on
+reminders). With everything on (5 adhans + 5 reminders + daily ayah + daily ward = 12/day) that is
+5 days ahead; without reminders 10 days (5 + 1 = 6/day, or 7 with the ward reminder → 8½). Because the plan is rebuilt on
 every app open/resume, the window slides forward; someone who never opens the app for
 over 5 days with reminders on stops getting adhans after the last planned one — the
 settings line says «يُجدَّد الجدول تلقائياً كلما فتحت التطبيق». Android has no such limit
@@ -273,6 +296,46 @@ every bundled file**: the Fajr wording of `khalaf_fajr` was not checked by ear h
 Verify on devices: lock the screen during a long surah (gapless ayah changes keep going),
 use the lock-screen controls, Bluetooth headset buttons, phone call interruption.
 
+### Home-screen widgets (Android)
+
+`android/app/src/main/java/net/nuralquran/app/widgets/` (15 widgets; data from
+`src/native/widgets.js` through the `NQWidgets` plugin):
+- **Days past the snapshot**: when the app's 31 days run out (or for a prayer widget set to
+  another city) `NQCalc` works the days out itself: a line-by-line port of `src/praytimes.js`
+  (Asr factor from `m.asr`), the Hijri date from the system's ICU Umm al-Qura calendar
+  (`NQHijriIcu`, + the member's adjustment), the simple Hijri notes, and the verse from `ayahs`.
+  `android/widgets-check/run.sh` (JDK only) checks it against `scripts/fixtures/widget-calc.json`
+  and rebuilds the sample snapshot's days to the millisecond.
+- **Settings** (long-press → Edit on Android 12+, `NQWidgetConfigActivity`): the tasbih widget's
+  dhikr («the tasbih's current dhikr» or any dhikr, the member's own included; counts per dhikr,
+  `state.tasbihs`), and the prayer widgets' city («my city in the app» or a recent / major city).
+  Placing a widget needs no setup.
+- **Radio**: ▶ starts `NQRadioService` (a `mediaPlayback` foreground service with the framework
+  `MediaPlayer`, MediaSession and a notification with ■) without opening the app; it stops on
+  audio-focus loss, unplugged headphones, ■, or when the app plays anything (`radioStop`). A
+  stream the system player cannot open (e.g. fMP4 HLS) is then opened in the app's player.
+- Light / dark from `res/values(-night)/colors.xml`, picker previews (`layout/nq_preview_*`),
+  layouts chosen per size on resize (`NQWidgets.build`).
+
+Verify on devices: resize each widget, switch the launcher's dark mode, set a tasbih widget to
+another dhikr and a prayer widget to another city, play the radio from the widget with the app
+closed (lock screen, unplug headphones, a phone call), then open the radio page.
+
+### Prophets' stories (`/prophets`)
+
+- Page code: `src/pages/ProphetsPage.jsx`, `src/pages/ProphetStoryPage.jsx`, `src/pages/prophets/*`; bundled texts and
+  links: `src/data/prophets/` (merged with the admins' edits from `GET /v1/content/{stories,story_media}` by
+  `src/content/remoteContent.js`; works offline with the bundled copy). Feature flag `prophets` (default on).
+- The story player (`src/pages/prophets/storyAudio.js`) is its own `<audio>`: it claims `navigator.mediaSession`
+  (so the iOS lock screen and the Android `NQMediaService` notification show the episode, with ±15 s seek), pauses the
+  Mushaf recitation and the radio when it starts and is paused by them, and refuses to play while a voice room is open.
+  The audio is streamed from the narrators' hosts (archive.org, islamweb.net); nothing is copied into the app.
+- Downloads (app only): `src/pages/prophets/storyDownloads.js` keeps episodes in `LibraryNoCloud/stories/<hash>.mp3`
+  (not backed up to iCloud), exactly like the Mushaf downloads; the player prefers the kept file.
+- Universal / App Links: `/prophets*` is in the AASA file; `src/native/links.js` needs no change (it opens any site path).
+- Verify on devices: play an episode, lock the screen, use the lock-screen ±15 s and pause; start a recitation (the story
+  stops); download an episode, go offline, play it.
+
 ---
 
 ## 5. Push notifications (groundwork for rooms)
@@ -316,6 +379,26 @@ when `google-services.json` is provided).
   `friend_request`/`friend_accept` → `/people/{user_id}`, `join_request` → `/groups/{group_id}`,
   `suspension`/`reminder_cancelled`/unknown → `/notifications`. FCM data (flat strings) and the
   APNs payload (top-level `type` + nested `data`) are both understood.
+
+### Live Activity started by the server (iOS 17.2+ push-to-start)
+
+The lock-screen / Dynamic Island countdown starts by itself ~30 min before each adhan and is
+ended ~15 min after it, even if the app was not opened. **Owner: after deploying the API zip
+and re-running `schema.sql` (the tables are also created automatically on the first request),
+nothing else is needed** — it uses the same APNs key (`.p8`, Key ID, Team ID, Bundle ID,
+environment) already saved in the admin dashboard → Integrations, and the existing
+every-minute `push-worker.php` cron job. Without an APNs key the server simply does nothing.
+
+App side (contract in `api/README.md`, server code in `api/app/Core/LiveActivity.php`; all
+calls are plain JSON POSTs with `X-NQ-Client: app`, no account needed, answers wrapped as
+`{ok, data}` like every endpoint):
+- `POST /v1/live-activity/register {install, token, items[]}` with the push-to-start token and
+  the next ~7 days (item id `"<adhan unix seconds>_<prayer key>"`, `start`/`at`/`end`, `attrs`,
+  `state` = `NQPrayerAttributes.ContentState`, `alert`). Upsert by item id: progress is kept.
+- `POST /v1/live-activity/activity {install, item, token}` with the update token of every
+  countdown that runs — one the server started, and one the app started itself (that item is
+  then never pushed-to-start, and the server still ends it).
+- `POST /v1/live-activity/unregister {install}` when the member turns the countdown off.
 
 ---
 

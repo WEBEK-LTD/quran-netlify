@@ -659,6 +659,65 @@ CREATE TABLE IF NOT EXISTS push_queue (
   CONSTRAINT fk_push_queue_device FOREIGN KEY (device_id) REFERENCES devices (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- iOS Live Activity (adhan countdown started by the server with ActivityKit push-to-start, app/Core/LiveActivity.php).
+-- One row per app install that turned the countdown on (a random UUID, no account). token = push-to-start token,
+-- NULL once APNs reports it dead. Removed 30 days after the last register.
+CREATE TABLE IF NOT EXISTS live_installs (
+  install    CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  token      VARCHAR(400) CHARACTER SET ascii COLLATE ascii_bin NULL,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL,
+  PRIMARY KEY (install),
+  KEY ix_live_installs_token (token),
+  KEY ix_live_installs_updated (updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- The next days of adhans of an install (upserted by item_id on every register). start_at / adhan_at / end_at / next_try_at are
+-- unix seconds (as sent to APNs). attrs / state / alert are JSON. activity_token = update token of the running
+-- countdown (sent by the app), used to end it. Deleted a day after end_at.
+CREATE TABLE IF NOT EXISTS live_items (
+  install        CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  item_id        VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  start_at       INT UNSIGNED NOT NULL,
+  adhan_at       INT UNSIGNED NOT NULL,
+  end_at         INT UNSIGNED NOT NULL,
+  attrs          TEXT NOT NULL,
+  state          TEXT NOT NULL,
+  alert          TEXT NOT NULL,
+  status         ENUM('pending','started','ended','skipped','failed') NOT NULL DEFAULT 'pending',
+  activity_token VARCHAR(400) CHARACTER SET ascii COLLATE ascii_bin NULL,
+  attempts       TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  next_try_at    INT UNSIGNED NOT NULL DEFAULT 0,
+  started_at     DATETIME NULL,
+  ended_at       DATETIME NULL,
+  last_error     VARCHAR(255) NULL,
+  created_at     DATETIME NOT NULL,
+  PRIMARY KEY (install, item_id),
+  KEY ix_live_items_start (status, start_at),
+  KEY ix_live_items_end (status, end_at),
+  KEY ix_live_items_purge (end_at),
+  CONSTRAINT fk_live_items_install FOREIGN KEY (install) REFERENCES live_installs (install) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ── Editable content (app/Core/Content.php) ─────────────────────────────────
+-- The admins' changes to content the app also ships with: an edited item (full JSON), an added item,
+-- or a deletion marker (deleted = 1) hiding a bundled item. kind: stories | story_media | quiz_kids | quiz_adults
+CREATE TABLE IF NOT EXISTS content_items (
+  kind        VARCHAR(32) NOT NULL,
+  item_id     VARCHAR(64) NOT NULL,
+  data        MEDIUMTEXT NOT NULL,
+  deleted     TINYINT(1) NOT NULL DEFAULT 0,
+  reviewed    TINYINT(1) NOT NULL DEFAULT 0,
+  reviewed_by INT UNSIGNED NULL,
+  reviewed_at DATETIME NULL,
+  updated_by  INT UNSIGNED NULL,
+  updated_at  DATETIME NOT NULL,
+  PRIMARY KEY (kind, item_id),
+  KEY ix_content_items_updated (kind, updated_at),
+  CONSTRAINT fk_content_items_reviewer FOREIGN KEY (reviewed_by) REFERENCES users (id) ON DELETE SET NULL,
+  CONSTRAINT fk_content_items_editor FOREIGN KEY (updated_by) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ── Upgrades for databases created by an older version of this file ─────────
 -- Portable "ADD COLUMN IF NOT EXISTS" (works on MySQL 8 and MariaDB). The API also applies these
 -- automatically at runtime (app/Core/Migrations.php), so importing this file again is optional.

@@ -5,7 +5,7 @@
 // of the day. The website keeps its own home (WelcomePage). Light by design: it is
 // on screen while the app starts, so it renders from local data first and fills
 // the network parts (ayah text, aladhan times) after the first paint.
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import styles from './AppHome.module.css';
 import { Icon, Badge8, Pattern, Corners, AyahMark, toAr } from '../components/ornaments/Ornaments';
@@ -17,10 +17,16 @@ import { useTr, num, surahName, intlLocale, isRtl } from '../l10n';
 import { formatHijri, hijriAdjustment } from '../hijri';
 import { coreTr } from '../locales/core';
 import { SURAHS_META } from '../data';
+import { onPrayChange } from '../prayerPrefs';
 import { savedCity, loadTodayTimes, cityNow, nextPrayer, fmt12, PRAYER_NAMES, PRAYER_ORDER } from '../prayerToday';
 import { getDailyAyah } from './DailyAyahPage';
 import { tadTr } from '../locales/tadhkira';
+import { isNative } from '../native/platform';
+
+// app only: «the adhan cannot sound» notice (notifications or exact alarms blocked by the phone)
+const AdhanOffBanner = lazy(() => import('../native/adhan/AdhanOffBanner'));
 import Gift from '../tadhkira/Gift';
+import DailyHadithCard from '../hadith/DailyHadithCard';
 import { useTadhkira, useTadhkiraEntry, refLabel } from '../tadhkira/useTadhkira';
 
 // Sections grid. `flag` = admin feature switch (settings.features).
@@ -31,12 +37,15 @@ const TILES = [
   { path: '/prayer-times', icon: 'mosque', label: 'مواقيت الصلاة' },
   { path: '/qibla', icon: 'compass', label: 'القبلة' },
   { path: '/adhkar', icon: 'moon', label: 'الأذكار' },
+  { path: '/hadith', icon: 'scroll', label: 'الأحاديث' },
   { path: '/tasbih', icon: 'beads', label: 'التسبيح' },
   { path: '/radio', icon: 'radio', label: 'الإذاعة' },
+  { path: '/prophets', icon: 'doc', label: 'قصص الأنبياء', flag: 'prophets' },
   { path: '/rooms', icon: 'live', label: 'الغرف', flag: 'rooms' },
   { path: '/hifz', icon: 'grid', label: 'الحفظ', flag: 'hifz' },
   { path: '/khatma-group', icon: 'users', label: 'الختمة الجماعية', flag: 'khatma_group' },
   { path: '/search', icon: 'search', label: 'البحث', flag: 'search' },
+  { path: '/quiz', icon: 'quiz', label: 'مسابقات', flag: 'quiz' },
 ];
 
 // Today's dates. The first Islamic-calendar formatter of a launch loads ICU data
@@ -97,6 +106,7 @@ export default function AppHome() {
 
       <div className={styles.body}>
         <NextPrayer tr={tr} />
+        {isNative() && <Suspense fallback={null}><AdhanOffBanner /></Suspense>}
         <ContinueReading tr={tr} />
 
         {/* ── sections ── */}
@@ -114,6 +124,7 @@ export default function AppHome() {
 
         <Tadhkira />
         <DailyAyah tr={tr} />
+        <DailyHadithCard compact />
       </div>
     </div>
   );
@@ -121,7 +132,10 @@ export default function AppHome() {
 
 // ── next prayer + countdown ─────────────────────────────────────────────────
 function NextPrayer({ tr }) {
-  const city = useMemo(savedCity, []);
+  // follows a city picked later (prayer page, settings, the app's first run)
+  const [cityKey, setCityKey] = useState(0);
+  useEffect(() => onPrayChange(({ what }) => { if (what !== 'alarms') setCityKey(k => k + 1); }), []);
+  const city = useMemo(savedCity, [cityKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [times, setTimes] = useState(null);
   const [now, setNow] = useState(() => cityNow(city?.tz).secs);
   useEffect(() => {
@@ -154,7 +168,7 @@ function NextPrayer({ tr }) {
       <Pattern />
       <div className={styles.prayerTop}>
         <span className={styles.prayerLabel}>
-          <small><Icon name="pin" />{city.name || tr('مدينتك')}</small>
+          <small><Icon name="pin" />{city.name === 'موقعك' ? tr('موقعك') : city.name || tr('مدينتك')}</small>
           <b>{tr('الصلاة القادمة: {name}', { name: nx ? tr(PRAYER_NAMES[nx.key]) : '…' })}</b>
           {at && <span className={styles.prayerAt}><span className="nq-num">{toAr(at.t)}</span> {tr(at.ap)}</span>}
         </span>

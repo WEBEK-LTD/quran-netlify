@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		09E57728BA2B4448AC4D9DB8 /* NQIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BE6996C3564F67BEC710841 /* NQIntents.swift */; };
+		1F2EDA93FF70DDC4C089FC43 /* NQRadioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 766E30DD38C2F5447B4675AC /* NQRadioPlayer.swift */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		49A7B7D80BCAC53341FC5EDC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 05BEDC6AD7B3275BDEF3A45D /* PrivacyInfo.xcprivacy */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
@@ -18,13 +19,17 @@
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		5EDCB35533C3A8499378F7C2 /* NQAstro.swift in Sources */ = {isa = PBXBuildFile; fileRef = F812B9AF2E2D7F97FF943BC0 /* NQAstro.swift */; };
+		69F22B05D915712BC385011F /* NQRadioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 766E30DD38C2F5447B4675AC /* NQRadioPlayer.swift */; };
 		9497915489D91A79D3DA5F15 /* NQShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4DAEC554CE42377D5B10E3 /* NQShared.swift */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		9A14AF718145C5BD98DEF257 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1F90C5314731F5564922914 /* Localizable.strings */; };
+		A19A093041DA8A9F961AE49B /* NQConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F38CC14BDC2F96DECBE4119 /* NQConfig.swift */; };
 		B230108FCA1AF02C354FEB17 /* NQShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4DAEC554CE42377D5B10E3 /* NQShared.swift */; };
 		B72351A044C92EF1F264C633 /* NQHomeWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16C10A3204A91BCBB403896C /* NQHomeWidgets.swift */; };
 		B7C452CB7EF1A97AEDBBF7E8 /* NQWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B483540FBBA301C7C2B8B63 /* NQWidgetsBundle.swift */; };
 		C828B4FF9B66273F89017824 /* NQTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 050E1F7690B4DDDDD3E0159D /* NQTheme.swift */; };
+		F1BE0DAFB0C0306D02849FF3 /* NQAstro.swift in Sources */ = {isa = PBXBuildFile; fileRef = F812B9AF2E2D7F97FF943BC0 /* NQAstro.swift */; };
 		FC8D723040C98B22C2F59D85 /* NQWidgetsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 784200BAF21D295C6486BC44 /* NQWidgetsPlugin.swift */; };
 		FD32BBD4141094137B7F2EFE /* NQPrayerWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DDC74010426AC997487DD2C /* NQPrayerWidget.swift */; };
 		NQ40DE9101BF0EE8C95ECFD1 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = NQ451EDE44ED105556A9EABC /* InfoPlist.strings */; };
@@ -74,8 +79,10 @@
 		5B8472480A0DBA6A246B154B /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		672FFDF47EC9878661208319 /* ur */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = ur; path = ur.lproj/Localizable.strings; sourceTree = "<group>"; };
 		7240E0840948BCB8B565CDA5 /* NQWidgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = NQWidgets.entitlements; sourceTree = "<group>"; };
+		766E30DD38C2F5447B4675AC /* NQRadioPlayer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NQRadioPlayer.swift; sourceTree = "<group>"; };
 		784200BAF21D295C6486BC44 /* NQWidgetsPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NQWidgetsPlugin.swift; sourceTree = "<group>"; };
 		7BE6996C3564F67BEC710841 /* NQIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NQIntents.swift; sourceTree = "<group>"; };
+		7F38CC14BDC2F96DECBE4119 /* NQConfig.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NQConfig.swift; sourceTree = "<group>"; };
 		7FA7E836EF0F05109760CF06 /* id */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/Localizable.strings; sourceTree = "<group>"; };
 		86421103DC22EA1EE386D59A /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		8F4DAEC554CE42377D5B10E3 /* NQShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NQShared.swift; sourceTree = "<group>"; };
@@ -83,6 +90,7 @@
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		B0D97E18A5335069503C096D /* fr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C270A29D81B665A61FFA5033 /* NQWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NQWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F812B9AF2E2D7F97FF943BC0 /* NQAstro.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NQAstro.swift; sourceTree = "<group>"; };
 		NQ151D2B049AB3F13EFEEB26 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		NQ26BD0D8C77A47F25F7A81A /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		NQ441B1F2A1CFE7A0EA24441 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -163,6 +171,9 @@
 				7240E0840948BCB8B565CDA5 /* NQWidgets.entitlements */,
 				05BEDC6AD7B3275BDEF3A45D /* PrivacyInfo.xcprivacy */,
 				A1F90C5314731F5564922914 /* Localizable.strings */,
+				F812B9AF2E2D7F97FF943BC0 /* NQAstro.swift */,
+				766E30DD38C2F5447B4675AC /* NQRadioPlayer.swift */,
+				7F38CC14BDC2F96DECBE4119 /* NQConfig.swift */,
 			);
 			name = NQWidgets;
 			path = NQWidgets;
@@ -289,6 +300,8 @@
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				9497915489D91A79D3DA5F15 /* NQShared.swift in Sources */,
 				FC8D723040C98B22C2F59D85 /* NQWidgetsPlugin.swift in Sources */,
+				F1BE0DAFB0C0306D02849FF3 /* NQAstro.swift in Sources */,
+				1F2EDA93FF70DDC4C089FC43 /* NQRadioPlayer.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -302,6 +315,9 @@
 				B72351A044C92EF1F264C633 /* NQHomeWidgets.swift in Sources */,
 				09E57728BA2B4448AC4D9DB8 /* NQIntents.swift in Sources */,
 				B7C452CB7EF1A97AEDBBF7E8 /* NQWidgetsBundle.swift in Sources */,
+				5EDCB35533C3A8499378F7C2 /* NQAstro.swift in Sources */,
+				69F22B05D915712BC385011F /* NQRadioPlayer.swift in Sources */,
+				A19A093041DA8A9F961AE49B /* NQConfig.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -376,7 +392,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = net.nuralquran.app.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -404,7 +420,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = net.nuralquran.app.widgets;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -538,7 +554,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.0.3;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = net.nuralquran.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -561,7 +577,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = net.nuralquran.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";

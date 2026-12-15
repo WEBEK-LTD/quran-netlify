@@ -64,6 +64,12 @@ download() {   # id url sha1 → path of the cached original (empty on failure)
     url="https://archive.org/download/$item/$(node -e 'console.log(encodeURIComponent(process.argv[1]))' "$name")"
   fi
   out="$SRC_DIR/$id.orig"
+  if [[ "$url" == local:* ]] && [ ! -s "$out" ]; then
+    # a file in the repository (e.g. store-assets/adhan/incoming/<file>)
+    local lp="$ROOT/${url#local:}"
+    [ -s "$lp" ] || { echo "   ✗ $id: $lp not found" >&2; return 0; }
+    cp "$lp" "$out"
+  fi
   if [ ! -s "$out" ]; then
     if ! curl -fsSL -A "NoorQuranAdhanFetch/1.0 (https://nuralquran.net)" --retry 2 --max-time 600 -o "$out.part" "$url"; then
       rm -f "$out.part"; echo "   ✗ $id: download failed ($url)" >&2; return 0

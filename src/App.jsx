@@ -40,6 +40,8 @@ import DeleteDataPage  from './pages/DeleteDataPage';
 const ChildSafetyPage = lazy(() => import('./pages/ChildSafetyPage'));
 import NotFoundPage    from './pages/NotFoundPage';
 const RadioPage = lazy(() => import('./pages/RadioPage'));
+const ProphetsPage = lazy(() => import('./pages/ProphetsPage'));
+const ProphetStoryPage = lazy(() => import('./pages/ProphetStoryPage'));
 const TasbihPage = lazy(() => import('./pages/TasbihPage'));
 const DailyAyahPage = lazy(() => import('./pages/DailyAyahPage'));
 const TadhkiraPage = lazy(() => import('./pages/TadhkiraPage'));
@@ -50,6 +52,8 @@ const QiblaPage = lazy(() => import('./pages/QiblaPage'));
 const AdhkarPage = lazy(() => import('./pages/AdhkarPage'));
 const ListenPage = lazy(() => import('./pages/ListenPage'));
 const TafsirPage = lazy(() => import('./pages/TafsirPage'));
+const HadithPage = lazy(() => import('./pages/HadithPage'));
+const QuizPage = lazy(() => import('./pages/QuizPage'));
 import styles from './App.module.css';
 import { pingPresence } from './backend';
 import { useAuth } from './hooks/useAuth';
@@ -161,6 +165,8 @@ function AnnouncementBanner({ text }) {
 const ROUTE_FEATURES = {
   '/hifz': 'hifz', '/khatma': 'khatma', '/khatma-group': 'khatma_group',
   '/leaderboard': 'leaderboard', '/ijaza': 'ijaza', '/notes': 'notes', '/search': 'search',
+  '/prophets': 'prophets',
+  '/quiz': 'quiz',
 };
 
 export default function App() {
@@ -263,10 +269,14 @@ export default function App() {
         <Route path="/qibla"        element={<FullLayout><QiblaPage /></FullLayout>} />
         <Route path="/adhkar"       element={<FullLayout><AdhkarPage /></FullLayout>} />
         <Route path="/radio"        element={<FullLayout><RadioPage /></FullLayout>} />
+        <Route path="/prophets"     element={gate('/prophets', <FullLayout><ProphetsPage /></FullLayout>)} />
+        <Route path="/prophets/:id" element={gate('/prophets', <FullLayout><ProphetStoryPage /></FullLayout>)} />
         <Route path="/tasbih"       element={<FullLayout><TasbihPage /></FullLayout>} />
+        <Route path="/quiz"         element={gate('/quiz', <FullLayout><QuizPage /></FullLayout>)} />
         <Route path="/daily-ayah"   element={<FullLayout><DailyAyahPage /></FullLayout>} />
         <Route path="/tadhkira"     element={<FullLayout><TadhkiraPage /></FullLayout>} />
         <Route path="/report"       element={<FullLayout><ReportPage /></FullLayout>} />
+        <Route path="/hadith/*"     element={<FullLayout><HadithPage /></FullLayout>} />
         {NATIVE && COMMUNITY_ROUTES.map(p => (
           <Route key={p} path={p} element={featureOn(settings, 'rooms') ? <CommunityApp /> : <FullLayout><FeatureOff /></FullLayout>} />
         ))}
@@ -285,10 +295,12 @@ export default function App() {
         <>
           {featureOn(settings, 'ai_assistant') && <ExtraBoundary><AIAssistant /></ExtraBoundary>}
           <ExtraBoundary><QuickNoteWidget /></ExtraBoundary>
-          <ExtraBoundary><ShareCard /></ExtraBoundary>
           <ExtraBoundary><Toast /></ExtraBoundary>
         </>
       )}
+      {/* the share dialog opens only on request, so it is there on the home page too
+          (its «شارك كصورة» on آية اليوم); not in the admin or the sign-in return */}
+      {!path.startsWith('/admin') && path !== '/auth/callback' && <ExtraBoundary><ShareCard /></ExtraBoundary>}
     </>
   );
 }

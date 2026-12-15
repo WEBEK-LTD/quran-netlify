@@ -27,6 +27,9 @@ final class RateLimit
         'room_create' => [10, 3600],
         'group_create' => [5, 3600],
         'search' => [60, 60],
+        // iOS Live Activity (no account), per IP
+        'live_register' => [60, 3600],   // register + unregister
+        'live_activity' => [300, 3600],  // update tokens of running countdowns
     ];
 
     /**

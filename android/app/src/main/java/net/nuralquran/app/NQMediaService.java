@@ -71,6 +71,15 @@ public class NQMediaService extends Service {
         else ctx.startService(intent);
     }
 
+    /**
+     * The home-screen radio (widgets/NQRadioService) is about to play: the page's own audio
+     * (recitation, the radio page) pauses first, so the two never play together.
+     */
+    public static void pauseForNativeRadio() {
+        NQMediaService svc = running;
+        if (svc != null && svc.state.playing) NQNativePlugin.dispatchMediaAction("pause", -1);
+    }
+
     static void clear(Context ctx) {
         NQMediaService svc = running;
         pending = null;

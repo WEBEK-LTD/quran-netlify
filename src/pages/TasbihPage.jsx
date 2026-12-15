@@ -20,8 +20,22 @@ const CIRC = 2 * Math.PI * R;
 function loadState() {
   try { return JSON.parse(localStorage.getItem('nq_tasbih') || '{}'); } catch { return {}; }
 }
-// nq_tasbih_at: when the counts last changed here (the app's tasbih widget keeps its own count; the newer one wins)
-function saveState(s) { try { localStorage.setItem('nq_tasbih', JSON.stringify(s)); localStorage.setItem('nq_tasbih_at', String(Date.now())); } catch {} }
+// nq_tasbih_at / nq_tasbih_ats[id]: when the counts last changed here (the app's tasbih widgets keep
+// their own counts per dhikr; per dhikr the newer one wins — src/native/widgets.js)
+function saveState(s, id) {
+  try {
+    const now = Date.now();
+    localStorage.setItem('nq_tasbih', JSON.stringify(s));
+    localStorage.setItem('nq_tasbih_at', String(now));
+    if (id) {
+      let ats = {};
+      try { ats = JSON.parse(localStorage.getItem('nq_tasbih_ats') || '{}') || {}; } catch {}
+      ats[id] = now;
+      localStorage.setItem('nq_tasbih_ats', JSON.stringify(ats));
+    }
+  } catch {}
+  try { window.dispatchEvent(new CustomEvent('nq-widgets-refresh')); } catch {}
+}
 
 // تاريخ اليوم بالتوقيت المحلي (وليس UTC)
 function localDay(d = new Date()) {
@@ -83,7 +97,7 @@ export default function TasbihPage() {
     const next = { ...prev, [activeId]: newCount };
     countsRef.current = next;
     setCounts(next);
-    saveState(next);
+    saveState(next, activeId);
 
     // كل ضغطة تُحسب في "تسبيحات اليوم"
     const today = localDay();
@@ -134,7 +148,7 @@ export default function TasbihPage() {
     const next = { ...countsRef.current, [activeId]: 0 };
     countsRef.current = next;
     setCounts(next);
-    saveState(next);
+    saveState(next, activeId);
     setRings(0);
   }
 
@@ -149,6 +163,7 @@ export default function TasbihPage() {
   function updateCustomText(v) {
     setCustomText(v);
     try { localStorage.setItem('nq_tasbih_custom', v); } catch {}
+    try { window.dispatchEvent(new CustomEvent('nq-widgets-refresh')); } catch {}
   }
 
   function switchPreset(id) {

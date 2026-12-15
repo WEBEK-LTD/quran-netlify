@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- hijri: drawn by NQWidgets.java (sizes adapt on resize: NQWidgets.build) -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="110dp"
     android:minHeight="110dp"
     android:targetCellWidth="2"
     android:targetCellHeight="2"
-    android:minResizeWidth="110dp"
-    android:minResizeHeight="110dp"
+    android:minResizeWidth="100dp"
+    android:minResizeHeight="100dp"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/nq_widget_card"
+    android:previewLayout="@layout/nq_preview_hijri"
+    android:previewImage="@drawable/nq_pv_img_hijri"
     android:description="@string/nq_w_hijri_desc" />

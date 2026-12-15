@@ -97,6 +97,17 @@ export async function initPush() {
   } catch {}
 }
 
+/** The adhan's notification permission was just granted (the same OS permission on iOS and
+ *  Android 13+): register for push too, without asking again. */
+export async function registerIfAllowed() {
+  if (!PUSH_ENABLED) return;
+  await initPush();
+  try {
+    const p = await PushNotifications.checkPermissions();
+    if (p.receive === 'granted') await PushNotifications.register();
+  } catch {}
+}
+
 /** Ask for push permission with a clear explanation first. Returns true when granted. */
 export async function askForPush() {
   if (!PUSH_ENABLED) return false;
