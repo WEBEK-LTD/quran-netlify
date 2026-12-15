@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget picker preview (Android 12+): static sample content; follows the device's language direction -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="@drawable/nq_widget_bg"
+    android:padding="12dp">
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="14dp" android:layout_height="14dp" android:src="@drawable/nq_ic_khatma" android:importantForAccessibility="no" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:text="@string/nq_w_khatma" android:textSize="12sp" android:textColor="@color/nq_w_gold" android:textStyle="bold" android:maxLines="1" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="72dp" android:layout_height="72dp" android:layout_marginTop="4dp">
+        <ProgressBar style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="match_parent" android:indeterminate="false" android:max="100" android:progress="42" android:progressDrawable="@drawable/nq_ring" />
+        <TextView android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="@string/nq_pv_pct" android:textSize="16sp" android:textStyle="bold" android:textColor="@color/nq_w_text" />
+    </FrameLayout>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nq_pv_resume" android:textSize="11sp" android:textColor="@color/nq_w_muted" android:maxLines="2" android:gravity="center" android:layout_marginTop="4dp" />
+</LinearLayout>

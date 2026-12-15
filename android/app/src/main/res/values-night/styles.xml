@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widget settings screen in dark mode: the app's night green and gold -->
+    <style name="NQWidgetConfig" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/nq_w_bg_bottom</item>
+        <item name="colorAccent">@color/nq_w_gold</item>
+        <item name="android:statusBarColor">@color/nq_w_bg_bottom</item>
+        <item name="android:navigationBarColor">@color/nq_w_bg_bottom</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

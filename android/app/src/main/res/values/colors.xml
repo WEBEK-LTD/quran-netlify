@@ -6,4 +6,20 @@
     <color name="nq_gold">#C9A84C</color>
     <!-- Android 12+ system splash: close to the opening screen (index.html, nq-launch) so the hand-off is seamless -->
     <color name="nq_splash">#0B2A1E</color>
+    <!-- Home-screen widgets and their settings screen: light here, dark (the app's night green and
+         gold) in values-night. RemoteViews resolve these with the launcher's night mode. -->
+    <color name="nq_w_bg_top">#FBFAF5</color>
+    <color name="nq_w_bg_bottom">#ECEFE8</color>
+    <color name="nq_w_stroke">#D6DDD0</color>
+    <color name="nq_w_text">#13261C</color>
+    <color name="nq_w_muted">#5B6B61</color>
+    <color name="nq_w_gold">#946F1F</color>
+    <color name="nq_w_emerald">#237A58</color>
+    <color name="nq_w_cell">#E5EAE1</color>
+    <color name="nq_w_cell_hi">#33946F1F</color>
+    <color name="nq_w_cell_on">#33237A58</color>
+    <color name="nq_w_pill">#24946F1F</color>
+    <color name="nq_w_ring_track">#DAE1D5</color>
+    <color name="nq_w_circle_stroke">#C5CFC0</color>
+    <color name="nq_w_on_accent">#FFFFFF</color>
 </resources>

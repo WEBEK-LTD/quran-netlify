@@ -42,4 +42,36 @@
     <string name="nq_w_radio_desc">The last station you listened to</string>
     <string name="nq_w_qiyam">Night Prayer and Duha</string>
     <string name="nq_w_qiyam_desc">The last third of the night and the Duha time</string>
+    <!-- widget settings, the widget's radio, and the widget picker previews -->
+    <string name="nq_cfg_city">City</string>
+    <string name="nq_cfg_my_city">My city in the app</string>
+    <string name="nq_cfg_dhikr">Dhikr</string>
+    <string name="nq_cfg_current_dhikr">The tasbih’s current dhikr</string>
+    <string name="nq_cfg_open_app">Open the app once to see the choices</string>
+    <string name="nq_radio_playing">Playing now</string>
+    <string name="nq_radio_connecting">Connecting…</string>
+    <string name="nq_radio_stop">Stop</string>
+    <string name="nq_radio_failed">Couldn’t play the station. Open it in the app</string>
+    <string name="nq_pv_fajr">Fajr</string>
+    <string name="nq_pv_sunrise">Sunrise</string>
+    <string name="nq_pv_dhuhr">Dhuhr</string>
+    <string name="nq_pv_asr">Asr</string>
+    <string name="nq_pv_maghrib">Maghrib</string>
+    <string name="nq_pv_isha">Isha</string>
+    <string name="nq_pv_morning">Morning adhkar</string>
+    <string name="nq_pv_start">Start</string>
+    <string name="nq_pv_hday">12</string>
+    <string name="nq_pv_hmonth">Ramadan 1448</string>
+    <string name="nq_pv_duha">Duha prayer</string>
+    <string name="nq_pv_rakat2">2 rak‘ahs</string>
+    <string name="nq_pv_surah">Surah Al-Mulk</string>
+    <string name="nq_pv_range">Ayahs 1–10</string>
+    <string name="nq_pv_station">Holy Quran Radio</string>
+    <string name="nq_pv_play">Play</string>
+    <string name="nq_pv_last_third">Last third of the night</string>
+    <string name="nq_pv_ayah_ref">Al-Fatiha · 2</string>
+    <string name="nq_pv_resume">Continue: Al-Baqara 255</string>
+    <string name="nq_pv_pct">42%</string>
+    <string name="nq_pv_rakat_of">6 of 12 rak‘ahs</string>
+    <string name="nq_pv_of_five">3 of 5</string>
 </resources>

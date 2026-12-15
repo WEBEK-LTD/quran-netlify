@@ -3,13 +3,13 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="ring" android:innerRadiusRatio="2.7" android:thicknessRatio="13" android:useLevel="false">
-            <solid android:color="#1F3A2E" />
+            <solid android:color="@color/nq_w_ring_track" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
         <rotate android:fromDegrees="270" android:toDegrees="270" android:pivotX="50%" android:pivotY="50%">
             <shape android:shape="ring" android:innerRadiusRatio="2.7" android:thicknessRatio="13" android:useLevel="true">
-                <solid android:color="#D6B267" />
+                <solid android:color="@color/nq_w_gold" />
             </shape>
         </rotate>
     </item>

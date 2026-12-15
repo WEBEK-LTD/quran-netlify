@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget picker preview (Android 12+): static sample content; follows the device's language direction -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="top"
+    android:background="@drawable/nq_widget_bg"
+    android:padding="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/nq_ic_tracker" android:importantForAccessibility="no" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:gravity="start" android:text="@string/nq_w_tracker" android:textSize="12sp" android:textColor="@color/nq_w_gold" android:textStyle="bold" android:maxLines="1" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nq_pv_of_five" android:textSize="12sp" android:textColor="@color/nq_w_muted" android:textStyle="bold" android:maxLines="1" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center">
+            <TextView android:layout_width="34dp" android:layout_height="34dp" android:gravity="center" android:background="@drawable/nq_circle_on" android:text="✓" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/nq_w_on_accent" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/nq_pv_fajr" android:textSize="11sp" android:textColor="@color/nq_w_text" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center">
+            <TextView android:layout_width="34dp" android:layout_height="34dp" android:gravity="center" android:background="@drawable/nq_circle_on" android:text="✓" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/nq_w_on_accent" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/nq_pv_dhuhr" android:textSize="11sp" android:textColor="@color/nq_w_text" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center">
+            <TextView android:layout_width="34dp" android:layout_height="34dp" android:gravity="center" android:background="@drawable/nq_circle_on" android:text="✓" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/nq_w_on_accent" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/nq_pv_asr" android:textSize="11sp" android:textColor="@color/nq_w_text" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center">
+            <TextView android:layout_width="34dp" android:layout_height="34dp" android:gravity="center" android:background="@drawable/nq_circle_off" android:text="" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/nq_w_on_accent" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/nq_pv_maghrib" android:textSize="11sp" android:textColor="@color/nq_w_text" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center">
+            <TextView android:layout_width="34dp" android:layout_height="34dp" android:gravity="center" android:background="@drawable/nq_circle_off" android:text="" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/nq_w_on_accent" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/nq_pv_isha" android:textSize="11sp" android:textColor="@color/nq_w_text" android:maxLines="1" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget picker preview (Android 12+): static sample content; follows the device's language direction -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="@drawable/nq_widget_bg"
+    android:padding="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="3dp" android:layout_marginRight="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/nq_cell">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/nq_ic_mushaf" android:importantForAccessibility="no" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/nq_w_mushaf" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/nq_w_gold" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="3dp" android:layout_marginRight="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/nq_cell">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/nq_ic_qibla" android:importantForAccessibility="no" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/nq_w_qibla" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/nq_w_gold" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="3dp" android:layout_marginRight="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/nq_cell">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/nq_ic_radio" android:importantForAccessibility="no" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/nq_w_radio" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/nq_w_gold" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginLeft="3dp" android:layout_marginRight="3dp" android:orientation="vertical" android:gravity="center" android:background="@drawable/nq_cell">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/nq_ic_adhkar" android:importantForAccessibility="no" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/nq_w_adhkar" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/nq_w_gold" android:maxLines="1" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

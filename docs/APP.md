@@ -290,6 +290,31 @@ every bundled file**: the Fajr wording of `khalaf_fajr` was not checked by ear h
 Verify on devices: lock the screen during a long surah (gapless ayah changes keep going),
 use the lock-screen controls, Bluetooth headset buttons, phone call interruption.
 
+### Home-screen widgets (Android)
+
+`android/app/src/main/java/net/nuralquran/app/widgets/` (15 widgets; data from
+`src/native/widgets.js` through the `NQWidgets` plugin):
+- **Days past the snapshot**: when the app's 31 days run out (or for a prayer widget set to
+  another city) `NQCalc` works the days out itself: a line-by-line port of `src/praytimes.js`
+  (Asr factor from `m.asr`), the Hijri date from the system's ICU Umm al-Qura calendar
+  (`NQHijriIcu`, + the member's adjustment), the simple Hijri notes, and the verse from `ayahs`.
+  `android/widgets-check/run.sh` (JDK only) checks it against `scripts/fixtures/widget-calc.json`
+  and rebuilds the sample snapshot's days to the millisecond.
+- **Settings** (long-press → Edit on Android 12+, `NQWidgetConfigActivity`): the tasbih widget's
+  dhikr («the tasbih's current dhikr» or any dhikr, the member's own included; counts per dhikr,
+  `state.tasbihs`), and the prayer widgets' city («my city in the app» or a recent / major city).
+  Placing a widget needs no setup.
+- **Radio**: ▶ starts `NQRadioService` (a `mediaPlayback` foreground service with the framework
+  `MediaPlayer`, MediaSession and a notification with ■) without opening the app; it stops on
+  audio-focus loss, unplugged headphones, ■, or when the app plays anything (`radioStop`). A
+  stream the system player cannot open (e.g. fMP4 HLS) is then opened in the app's player.
+- Light / dark from `res/values(-night)/colors.xml`, picker previews (`layout/nq_preview_*`),
+  layouts chosen per size on resize (`NQWidgets.build`).
+
+Verify on devices: resize each widget, switch the launcher's dark mode, set a tasbih widget to
+another dhikr and a prayer widget to another city, play the radio from the widget with the app
+closed (lock screen, unplug headphones, a phone call), then open the radio page.
+
 ---
 
 ## 5. Push notifications (groundwork for rooms)

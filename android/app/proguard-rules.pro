@@ -19,3 +19,6 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# The widgets load the system Hijri calendar by name (widgets/NQCalc → NQHijriIcu)
+-keep class net.nuralquran.app.widgets.NQHijriIcu { public <init>(); }

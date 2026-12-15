@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget picker image before Android 12 (12+ shows layout/nq_preview_hifz) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="110dp" android:height="110dp" android:drawable="@drawable/nq_widget_bg" />
+    <item android:width="40dp" android:height="40dp" android:gravity="center" android:drawable="@drawable/nq_ic_hifz" />
+</layer-list>
