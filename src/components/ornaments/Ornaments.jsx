@@ -25,6 +25,8 @@ function girihPath() {
   return d + 'M48 14L48 0M48 82L48 96M14 48L0 48M82 48L96 48';
 }
 const GIRIH = girihPath();
+// the same lattice, for drawings made outside the DOM (the share image)
+export const GIRIH_PATH = GIRIH;
 
 // name → inner SVG (24×24 line icons)
 const ICONS = {

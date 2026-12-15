@@ -1,229 +1,160 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+// Share an ayah (or a short passage) as an image or as text.
+// Every page opens this card the same way:
+//   window.dispatchEvent(new CustomEvent('shareAyah', { detail: { surah, ayah, to?, text, segs? } }))
+//     ayah/to — the ayah, or the first and last of a passage («3-5» is accepted too)
+//     text    — the Arabic text (copied / sent as text)
+//     segs    — [[ayahNumber, text], …] for a passage, so the image marks each ayah
+// The preview is the PNG itself (src/share/ayahImage.js), so what you see is what is sent.
+import { useState, useEffect, useRef } from 'react';
 import { SURAHS_META } from '../data';
 import { useTr, num, surahName } from '../l10n';
 import { coreTr, coreTrNow } from '../locales/core';
+import { Icon } from './ornaments/Ornaments';
+import { renderAyahImage } from '../share/ayahImage';
+import { shareBlob, downloadBlob, shareText, canShareText } from '../share/shareFile';
+import { isNative } from '../native/platform';
+import { setGlobal } from '../store';
 import styles from './ShareCard.module.css';
 
-const THEMES = [
-  { id: 'dark',   bg: '#0f1a12', text: '#e8e8e8', accent: '#c9a84c' },
-  { id: 'gold',   bg: '#1a1200', text: '#f5e6c0', accent: '#e8c97a' },
-  { id: 'green',  bg: '#0a1f14', text: '#d4edda', accent: '#52b788' },
-  { id: 'blue',   bg: '#0d1b2a', text: '#dce8f5', accent: '#60a5fa' },
-  { id: 'cream',  bg: '#faf7f0', text: '#2d2d2d', accent: '#8b6914' },
-];
-
+function normalize(d) {
+  if (!d) return null;
+  let from = d.ayah, to = d.to;
+  if (typeof from === 'string' && /^\d+\s*[-–]\s*\d+$/.test(from)) { const m = from.split(/[-–]/); from = +m[0]; to = +m[1]; }
+  from = +from || 1; to = +to || from;
+  const text = String(d.text || '').replace(/^﻿/, '');
+  return { surah: +d.surah, from, to, text, segs: Array.isArray(d.segs) && d.segs.length ? d.segs : null };
+}
 
 export default function ShareCard() {
   const tr = coreTr(useTr());
-  const [ayahData, setAyahData] = useState(null); // { surah, ayah, text }
-  const [open, setOpen]         = useState(false);
-  const [copied, setCopied]     = useState(false);
-  const [theme, setTheme]       = useState('dark');
-  const cardRef = useRef(null);
+  const [data, setData]     = useState(null);
+  const [open, setOpen]     = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [img, setImg]       = useState({ state: 'idle', blob: null, url: '' });
+  const [busy, setBusy]     = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const urlRef = useRef('');
 
-  // Listen for share events from Reader
   useEffect(() => {
     function handler(e) {
-      setAyahData(e.detail);
-      setOpen(true);
-      setCopied(false);
+      const d = normalize(e.detail);
+      if (!d || !d.surah || !(d.text || d.segs)) return;
+      setData(d); setOpen(true); setCopied(false);
     }
     window.addEventListener('shareAyah', handler);
     return () => window.removeEventListener('shareAyah', handler);
   }, []);
 
-  const t = THEMES.find(x => x.id === theme) || THEMES[0];
+  useEffect(() => {
+    if (!open) return;
+    const onKey = e => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
-  // ── Generate image with Canvas ─────────────────────────────────────────────
-  const generateImage = useCallback(async () => {
-    if (!ayahData) return null;
-    const canvas = document.createElement('canvas');
-    const W = 1080, H = 1080;
-    canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext('2d');
+  const lang = tr.lang;
+  const range = data ? (data.from === data.to ? num(data.from) : `${num(data.from)}–${num(data.to)}`) : '';
+  const localRef = data && lang !== 'ar'
+    ? tr('{name} {s}:{a}', { name: surahName(data.surah), s: num(data.surah), a: range })
+    : '';
 
-    // Background
-    ctx.fillStyle = t.bg;
-    ctx.fillRect(0, 0, W, H);
+  // Draw the image as soon as the card opens, so «share» can run inside the tap
+  useEffect(() => {
+    if (!open || !data) return undefined;
+    let live = true;
+    setImg({ state: 'busy', blob: null, url: '' });
+    renderAyahImage({ surah: data.surah, ayah: data.from, to: data.to, text: data.text, segs: data.segs, localRef, localDir: tr.dir })
+      .then(blob => {
+        if (!live) return;
+        const url = URL.createObjectURL(blob);
+        if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+        urlRef.current = url;
+        setImg({ state: 'ready', blob, url });
+      })
+      .catch(() => { if (live) setImg({ state: 'error', blob: null, url: '' }); });
+    return () => { live = false; };
+  }, [open, data, localRef, tr.dir, attempt]);
 
-    // Border frame
-    ctx.strokeStyle = t.accent + '55';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(32, 32, W - 64, H - 64);
-    ctx.strokeStyle = t.accent + '33';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(44, 44, W - 88, H - 88);
+  useEffect(() => () => { if (urlRef.current) URL.revokeObjectURL(urlRef.current); }, []);
 
-    // Corner stars
-    ctx.fillStyle = t.accent + '88';
-    ctx.font = '36px serif';
-    ctx.fillText('✦', 55, 90);
-    ctx.fillText('✦', W - 90, 90);
+  if (!open || !data) return null;
 
-    // Brand top
-    ctx.fillStyle = t.accent + '66';
-    ctx.font = 'bold 28px Cairo, Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('نور القرآن', W / 2, 90);
+  const meta = SURAHS_META[data.surah - 1];
+  const ref  = data.from === data.to
+    ? `سورة ${meta?.[0]} — الآية ${num(data.from, 'ar')}`
+    : `سورة ${meta?.[0]} — الآيات ${num(data.from, 'ar')}–${num(data.to, 'ar')}`;
+  const full = `${data.text}\n\n﴿ ${ref} ﴾${localRef ? `\n${localRef}` : ''}\n\n${tr('نور القرآن')} — nuralquran.net`;
+  const filename = `nur-alquran-${data.surah}-${data.from}${data.to !== data.from ? '-' + data.to : ''}.png`;
+  const native = isNative();
 
-    // Ayah text — wrap long text
-    ctx.fillStyle = t.text;
-    ctx.font = `bold ${ayahData.text.length > 100 ? 48 : 56}px 'Amiri Quran', serif`;
-    ctx.textAlign = 'center';
-    ctx.direction = 'rtl';
-
-    const words = ayahData.text.split(' ');
-    const maxW = W - 140;
-    let lines = [], line = '';
-    for (const word of words) {
-      const test = line ? line + ' ' + word : word;
-      if (ctx.measureText(test).width > maxW && line) {
-        lines.push(line); line = word;
-      } else { line = test; }
-    }
-    if (line) lines.push(line);
-
-    const lineH = ayahData.text.length > 100 ? 72 : 84;
-    const totalH = lines.length * lineH;
-    let y = H / 2 - totalH / 2 + 20;
-    lines.forEach(l => { ctx.fillText(l, W / 2, y); y += lineH; });
-
-    // Reference
-    ctx.fillStyle = t.accent;
-    ctx.font = 'bold 34px Cairo, Arial';
-    ctx.fillText(`﴾ سورة ${SURAHS_META[ayahData.surah-1]?.[0]} — الآية ${ayahData.ayah} ﴿`, W/2, H - 130);
-    // the reference in the visitor's language, under the Arabic one
-    if (tr.lang !== 'ar') {
-      ctx.fillStyle = t.accent + 'aa';
-      ctx.font = '26px Cairo, Arial';
-      ctx.direction = tr.dir;
-      ctx.fillText(coreTrNow('{name} {s}:{a}', { name: surahName(ayahData.surah), s: num(ayahData.surah), a: num(ayahData.ayah) }), W / 2, H - 98);
-      ctx.direction = 'rtl';
-    }
-
-    // Brand bottom
-    ctx.fillStyle = t.accent + '55';
-    ctx.font = '24px Cairo, Arial';
-    ctx.fillText('nuralquran.net', W / 2, H - 75);
-
-    return canvas.toDataURL('image/png');
-  }, [ayahData, t, tr.lang]);
-
-  // Early return only AFTER all hooks (rules of hooks)
-  if (!open || !ayahData) return null;
-
-  const meta = SURAHS_META[ayahData.surah - 1];
-  const ref  = `سورة ${meta?.[0]} — الآية ${ayahData.ayah}`;
-  const localRef = tr.lang !== 'ar' ? tr('{name} {s}:{a}', { name: surahName(ayahData.surah), s: num(ayahData.surah), a: num(ayahData.ayah) }) : '';
-  const full  = `${ayahData.text}\n\n﴾ ${ref} ﴿${localRef ? `\n${localRef}` : ''}\n\n${tr('نور القرآن')}`;
-
-  async function downloadImage() {
-    const dataUrl = await generateImage();
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = `ayah-${ayahData.surah}-${ayahData.ayah}.png`;
-    a.click();
-  }
-
-  async function shareAsImage() {
+  async function shareImage(download = false) {
+    if (!img.blob || busy) return;
+    setBusy(true);
     try {
-      const dataUrl = await generateImage();
-      const blob = await (await fetch(dataUrl)).blob();
-      const file = new File([blob], 'ayah.png', { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: coreTrNow('آية قرآنية') });
-      } else {
-        downloadImage();
-      }
-    } catch { downloadImage(); }
+      const r = await shareBlob(img.blob, { filename, title: coreTrNow('آية قرآنية'), download });
+      if (r === 'downloaded') setGlobal({ toast: coreTrNow('حُفظت الصورة على جهازك') });
+    } catch {
+      setGlobal({ toast: coreTrNow('تعذّرت مشاركة الصورة') });
+    } finally { setBusy(false); }
   }
 
   function copyText() {
-    navigator.clipboard.writeText(full).then(() => {
+    navigator.clipboard?.writeText(full).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    });
+    }).catch(() => {});
   }
-
-  function shareWhatsApp() {
-    window.open(`https://wa.me/?text=${encodeURIComponent(full)}`, '_blank');
-  }
-
-  function shareTwitter() {
-    const tweet = `${ayahData.text}\n\n﴾ ${ref} ﴿${localRef ? `\n${localRef}` : ''}`;
-    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(tweet)}`, '_blank');
-  }
-
-  function shareTelegram() {
-    window.open(`https://t.me/share/url?text=${encodeURIComponent(full)}`, '_blank');
-  }
+  const openUrl = u => window.open(u, '_blank', 'noopener');
+  const shareWhatsApp = () => openUrl(`https://wa.me/?text=${encodeURIComponent(full)}`);
+  const shareTwitter = () => openUrl(`https://twitter.com/intent/tweet?text=${encodeURIComponent(`${data.text}\n\n﴿ ${ref} ﴾${localRef ? `\n${localRef}` : ''}`)}`);
+  const shareTelegram = () => openUrl(`https://t.me/share/url?url=${encodeURIComponent('https://nuralquran.net')}&text=${encodeURIComponent(full)}`);
 
   return (
     <div className={styles.backdrop} onClick={e => e.target === e.currentTarget && setOpen(false)}>
-      <div className={styles.panel}>
+      <div className={styles.panel} role="dialog" aria-modal="true" aria-labelledby="share-card-title">
         <div className={styles.panelHeader}>
-          <h3>{tr('مشاركة الآية')}</h3>
-          <button className={styles.closeBtn} onClick={() => setOpen(false)} aria-label={tr('إغلاق')}>✕</button>
+          <h3 id="share-card-title">{tr('مشاركة الآية')}</h3>
+          <button className={styles.closeBtn} onClick={() => setOpen(false)} aria-label={tr('إغلاق')}><Icon name="x" /></button>
         </div>
 
-        {/* Preview card */}
-        <div ref={cardRef} className={styles.card}
-          style={{ background: t.bg, color: t.text }}>
-          <div className={styles.cardDecor} style={{ borderColor: t.accent + '44' }}>
-            <div className={styles.cardCorner} style={{ color: t.accent }}>✦</div>
-            <div className={styles.cardCornerBr} style={{ color: t.accent }}>✦</div>
-          </div>
-          <p className={styles.cardText} lang="ar" style={{ color: t.text, fontFamily: 'Amiri Quran, serif' }}>
-            {ayahData.text}
-          </p>
-          <div className={styles.cardRef} style={{ color: t.accent }} lang="ar">
-            ﴾ {ref} ﴿
-          </div>
-          {localRef && <div className={styles.cardBrand} style={{ color: t.accent }} dir={tr.dir}>{localRef}</div>}
-          <div className={styles.cardBrand} style={{ color: t.accent + '88' }}>نور القرآن</div>
+        {/* The PNG itself */}
+        <div className={styles.preview} aria-busy={img.state === 'busy' || img.state === 'idle'}>
+          {img.state === 'ready' && (
+            <img src={img.url} alt={`${ref}${localRef ? ` — ${localRef}` : ''}`} className={styles.previewImg} />
+          )}
+          {(img.state === 'busy' || img.state === 'idle') && <div className={styles.previewWait}><span className={styles.spinner} />{tr('جارٍ تجهيز الصورة…')}</div>}
+          {img.state === 'error' && (
+            <div className={styles.previewWait}>
+              {tr('تعذّر تجهيز الصورة')}
+              <button type="button" className="nq-btn ghost sm" onClick={() => setAttempt(a => a + 1)}>{tr('إعادة المحاولة')}</button>
+            </div>
+          )}
         </div>
 
-        {/* Theme picker */}
-        <div className={styles.themeRow}>
-          <span className={styles.themeLabel}>{tr('اللون:')}</span>
-          {THEMES.map(th => (
-            <button key={th.id}
-              className={`${styles.themeDot} ${theme === th.id ? styles.themeActive : ''}`}
-              style={{ background: th.bg, border: `2px solid ${theme === th.id ? th.accent : 'transparent'}` }}
-              onClick={() => setTheme(th.id)} aria-pressed={theme === th.id} />
-          ))}
-        </div>
-
-        {/* Share buttons */}
-        <div className={styles.shareRow}>
-          <button className={`${styles.shareBtn} ${styles.whatsapp}`} onClick={shareWhatsApp}>
-            <span>💬</span> {tr('واتساب')}
-          </button>
-          <button className={`${styles.shareBtn} ${styles.twitter}`} onClick={shareTwitter}>
-            <span>𝕏</span> {tr('تويتر')}
-          </button>
-          <button className={`${styles.shareBtn} ${styles.telegram}`} onClick={shareTelegram}>
-            <span>✈️</span> {tr('تيليجرام')}
-          </button>
-          <button className={`${styles.shareBtn} ${styles.copy} ${copied ? styles.copied : ''}`} onClick={copyText}>
-            <span>{copied ? '✅' : '📋'}</span> {copied ? tr('تم') : tr('نسخ')}
-          </button>
-        </div>
-
-        {/* Image share */}
         <div className={styles.imgRow}>
-          <button className={styles.imgBtn} onClick={shareAsImage}>
-            🖼️ {tr('مشاركة كصورة')}
+          <button type="button" className={`nq-btn gold ${styles.grow}`} onClick={() => shareImage(false)} disabled={img.state !== 'ready' || busy}>
+            <Icon name="share" />{tr('مشاركة كصورة')}
           </button>
-          <button className={styles.imgBtn} onClick={downloadImage}>
-            ⬇️ {tr('تحميل الصورة')}
-          </button>
-          {navigator.share && (
-            <button className={styles.imgBtn} onClick={() => navigator.share({ text: full })}>
-              ↗ {tr('مشاركة نص')}
+          {!native && (
+            <button type="button" className={`nq-btn ghost ${styles.grow}`} onClick={() => shareImage(true)} disabled={img.state !== 'ready' || busy}>
+              <Icon name="download" />{tr('تحميل الصورة')}
             </button>
           )}
         </div>
+
+        <div className={styles.shareRow}>
+          <button type="button" className={`${styles.shareBtn} ${styles.whatsapp}`} onClick={shareWhatsApp}>{tr('واتساب')}</button>
+          <button type="button" className={`${styles.shareBtn} ${styles.twitter}`} onClick={shareTwitter}>{tr('تويتر')}</button>
+          <button type="button" className={`${styles.shareBtn} ${styles.telegram}`} onClick={shareTelegram}>{tr('تيليجرام')}</button>
+          <button type="button" className={`${styles.shareBtn} ${styles.copy} ${copied ? styles.copied : ''}`} onClick={copyText}>
+            <Icon name={copied ? 'check' : 'copy'} />{copied ? tr('تم') : tr('نسخ')}
+          </button>
+        </div>
+        {canShareText() && (
+          <button type="button" className={styles.nativeShare} onClick={() => shareText(full, coreTrNow('آية قرآنية'))}>
+            {tr('مشاركة نص')}
+          </button>
+        )}
       </div>
     </div>
   );

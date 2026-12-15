@@ -285,10 +285,12 @@ export default function App() {
         <>
           {featureOn(settings, 'ai_assistant') && <ExtraBoundary><AIAssistant /></ExtraBoundary>}
           <ExtraBoundary><QuickNoteWidget /></ExtraBoundary>
-          <ExtraBoundary><ShareCard /></ExtraBoundary>
           <ExtraBoundary><Toast /></ExtraBoundary>
         </>
       )}
+      {/* the share dialog opens only on request, so it is there on the home page too
+          (its «شارك كصورة» on آية اليوم); not in the admin or the sign-in return */}
+      {!path.startsWith('/admin') && path !== '/auth/callback' && <ExtraBoundary><ShareCard /></ExtraBoundary>}
     </>
   );
 }
