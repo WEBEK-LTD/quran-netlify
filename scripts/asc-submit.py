@@ -21,48 +21,12 @@ VERSION, BUILD = os.environ['APP_VERSION'], os.environ['BUILD_NUMBER']
 REPLACE = os.environ.get('REPLACE') == '1'   # swap the build of a version that is waiting for review
 
 WHATS_NEW = {
-    'ar': "• جديد: قصص الأنبياء مسموعة ومقروءة، ومسابقات إسلامية للأطفال والكبار على شكل ألعاب، والأحاديث النبوية بدرجة كل حديث.\n"
-          "• الأذان بصوت الشيخ عمر هشام العربي، ويعمل تلقائيًا من أول فتح.\n"
-          "• ويدجت للشاشة الرئيسية وشاشة القفل: مواقيت الصلاة مع العد التنازلي، آية اليوم، الختمة، المسبحة، الأذكار، التقويم الهجري، تذكير بالسنن، وصلواتي اليوم.\n"
-          "• عدّاد الأذان على شاشة القفل والجزيرة التفاعلية.\n"
-          "• متابعة الصلوات الخمس والسنن الرواتب داخل صفحة المواقيت.\n"
-          "• أزرار القبلة والإذاعة والمصحف في مركز التحكم.\n"
-          "• تحسينات وإصلاحات.",
-    'en': "• New: Stories of the Prophets to read and listen to, Islamic quizzes for kids and adults as games, and Hadith collections with each hadith's grade.\n"
-          "• The adhan in the voice of Sheikh Omar Hisham Al-Arabi, on from the first launch.\n"
-          "• Home Screen and Lock Screen widgets: prayer times with a countdown, verse of the day, khatma, tasbih, adhkar, Hijri calendar, sunnah reminders and my prayers today.\n"
-          "• Adhan countdown on the Lock Screen and in the Dynamic Island.\n"
-          "• Track the five prayers and the regular sunnah prayers on the prayer times page.\n"
-          "• Qibla, Radio and Mushaf buttons for Control Center.\n"
-          "• Improvements and fixes.",
-    'tr': "• Yeni: Peygamber kıssaları (sesli ve yazılı), çocuklar ve yetişkinler için oyun şeklinde İslami bilgi yarışmaları ve derecesiyle hadis koleksiyonları.\n"
-          "• Şeyh Ömer Hişam el-Arabi'nin sesiyle ezan, ilk açılıştan itibaren açık.\n"
-          "• Ana ekran ve kilit ekranı widget'ları: geri sayımlı namaz vakitleri, günün ayeti, hatim, tesbih, zikirler, Hicri takvim, sünnet hatırlatıcı ve bugünkü namazlarım.\n"
-          "• Kilit ekranında ve Dynamic Island'da ezan geri sayımı.\n"
-          "• Namaz vakitleri sayfasında beş vakit ve revatib sünnetleri takibi.\n"
-          "• Denetim Merkezi için Kıble, Radyo ve Mushaf düğmeleri.\n"
-          "• İyileştirmeler ve düzeltmeler.",
-    'fr': "• Nouveau : les histoires des prophètes à lire et à écouter, des quiz islamiques pour enfants et adultes sous forme de jeux, et les recueils de hadiths avec le degré de chaque hadith.\n"
-          "• L'adhan par la voix de cheikh Omar Hisham Al-Arabi, actif dès le premier lancement.\n"
-          "• Widgets pour l'écran d'accueil et l'écran verrouillé : heures de prière avec compte à rebours, verset du jour, khatma, tasbih, adhkar, calendrier hégirien, rappels de la Sunna et mes prières du jour.\n"
-          "• Compte à rebours de l'adhan sur l'écran verrouillé et dans la Dynamic Island.\n"
-          "• Suivi des cinq prières et des sunnas rawatib sur la page des horaires.\n"
-          "• Boutons Qibla, Radio et Mushaf pour le centre de contrôle.\n"
-          "• Améliorations et corrections.",
-    'ur': "• نیا: انبیاء کے قصے پڑھیں اور سنیں، بچوں اور بڑوں کے لیے کھیل کی صورت میں اسلامی سوالات، اور ہر حدیث کے درجے کے ساتھ احادیث۔\n"
-          "• شیخ عمر ہشام العربی کی آواز میں اذان، پہلی بار کھولتے ہی فعال۔\n"
-          "• ہوم اسکرین اور لاک اسکرین ویجیٹس: الٹی گنتی کے ساتھ نماز کے اوقات، آج کی آیت، ختم، تسبیح، اذکار، ہجری کیلنڈر، سنتوں کی یاد دہانی اور آج کی میری نمازیں۔\n"
-          "• لاک اسکرین اور ڈائنامک آئی لینڈ پر اذان کی الٹی گنتی۔\n"
-          "• اوقات کے صفحے پر پانچ نمازوں اور سنن مؤکدہ کا ریکارڈ۔\n"
-          "• کنٹرول سینٹر کے لیے قبلہ، ریڈیو اور مصحف کے بٹن۔\n"
-          "• بہتریاں اور اصلاحات۔",
-    'id': "• Baru: kisah para nabi untuk dibaca dan didengar, kuis Islami untuk anak dan dewasa dalam bentuk permainan, dan kumpulan hadis dengan derajat setiap hadis.\n"
-          "• Azan dengan suara Syekh Omar Hisham Al-Arabi, aktif sejak pertama dibuka.\n"
-          "• Widget Layar Utama dan Layar Terkunci: waktu salat dengan hitung mundur, ayat hari ini, khatam, tasbih, zikir, kalender Hijriah, pengingat sunnah, dan salatku hari ini.\n"
-          "• Hitung mundur azan di Layar Terkunci dan Dynamic Island.\n"
-          "• Catat lima salat dan salat rawatib di halaman waktu salat.\n"
-          "• Tombol Kiblat, Radio, dan Mushaf untuk Pusat Kontrol.\n"
-          "• Peningkatan dan perbaikan.",
+    'ar': '• فيديوهات قصص الأنبياء تعمل الآن داخل صفحة القصة مباشرة.\n• تحسينات وإصلاحات.',
+    'en': '• Stories of the Prophets videos now play right inside the story page.\n• Improvements and fixes.',
+    'tr': '• Peygamber kıssaları videoları artık doğrudan kıssa sayfasında oynatılıyor.\n• İyileştirmeler ve düzeltmeler.',
+    'fr': "• Les vidéos des histoires des prophètes se lisent désormais directement dans la page de l'histoire.\n• Améliorations et corrections.",
+    'ur': '• انبیاء کے قصوں کی ویڈیوز اب قصے کے صفحے کے اندر ہی چلتی ہیں۔\n• بہتریاں اور اصلاحات۔',
+    'id': '• Video kisah para nabi kini diputar langsung di halaman kisah.\n• Peningkatan dan perbaikan.',
 }
 
 

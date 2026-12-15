@@ -20,12 +20,12 @@ UPLOAD = f'https://androidpublisher.googleapis.com/upload/androidpublisher/v3/ap
 
 # Play's "What's new" (500 characters at most per language)
 NOTES = {
-    'ar': '• جديد: قصص الأنبياء مسموعة ومقروءة، ومسابقات إسلامية للأطفال والكبار على شكل ألعاب، والأحاديث النبوية بدرجة كل حديث.\n• الأذان بصوت الشيخ عمر هشام العربي، ويعمل تلقائيًا من أول فتح.\n• ويدجت للشاشة الرئيسية: المواقيت مع العد التنازلي، آية اليوم، الختمة، المسبحة، الأذكار، التقويم الهجري، والإذاعة.\n• صور مشاركة الآيات بتصميم جديد، وتحسينات وإصلاحات.',
-    'en-US': "• New: Stories of the Prophets to read and listen to, Islamic quizzes for kids and adults as games, and Hadith collections with each hadith's grade.\n• The adhan in the voice of Sheikh Omar Hisham Al-Arabi, on from the first launch.\n• Home screen widgets: prayer times with a countdown, verse of the day, khatma, tasbih, adhkar, Hijri calendar and radio.\n• New verse share images, improvements and fixes.",
-    'tr-TR': "• Yeni: Peygamber kıssaları (sesli ve yazılı), çocuklar ve yetişkinler için oyun şeklinde İslami bilgi yarışmaları ve derecesiyle hadis koleksiyonları.\n• Şeyh Ömer Hişam el-Arabi'nin sesiyle ezan, ilk açılıştan itibaren açık.\n• Ana ekran widget'ları: geri sayımlı namaz vakitleri, günün ayeti, hatim, tesbih, zikirler, Hicri takvim ve radyo.\n• Yeni ayet paylaşım görselleri, iyileştirmeler.",
-    'fr-FR': "• Nouveau : les histoires des prophètes à lire et à écouter, des quiz islamiques pour enfants et adultes sous forme de jeux, et les recueils de hadiths avec le degré de chaque hadith.\n• L'adhan par la voix de cheikh Omar Hisham Al-Arabi, actif dès le premier lancement.\n• Widgets : horaires avec compte à rebours, verset du jour, khatma, tasbih, adhkar, calendrier hégirien et radio.\n• Améliorations et corrections.",
-    'ur': '• نیا: انبیاء کے قصے پڑھیں اور سنیں، بچوں اور بڑوں کے لیے کھیل کی صورت میں اسلامی سوالات، اور ہر حدیث کے درجے کے ساتھ احادیث۔\n• شیخ عمر ہشام العربی کی آواز میں اذان، پہلی بار کھولتے ہی فعال۔\n• ہوم اسکرین وجیٹس: الٹی گنتی کے ساتھ اوقاتِ نماز، آج کی آیت، ختم، تسبیح، اذکار، ہجری کیلنڈر اور ریڈیو۔\n• آیات شیئر کرنے کی نئی تصاویر، بہتریاں اور اصلاحات۔',
-    'id': '• Baru: kisah para nabi untuk dibaca dan didengar, kuis Islami untuk anak dan dewasa dalam bentuk permainan, dan kumpulan hadis dengan derajat setiap hadis.\n• Azan dengan suara Syekh Omar Hisham Al-Arabi, aktif sejak pertama dibuka.\n• Widget layar utama: jadwal salat dengan hitung mundur, ayat hari ini, khatam, tasbih, zikir, kalender Hijriah dan radio.\n• Gambar berbagi ayat baru, peningkatan dan perbaikan.',
+    'ar': '• فيديوهات قصص الأنبياء تعمل الآن داخل صفحة القصة مباشرة.\n• تحسينات وإصلاحات.',
+    'en-US': '• Stories of the Prophets videos now play right inside the story page.\n• Improvements and fixes.',
+    'tr-TR': '• Peygamber kıssaları videoları artık doğrudan kıssa sayfasında oynatılıyor.\n• İyileştirmeler ve düzeltmeler.',
+    'fr-FR': "• Les vidéos des histoires des prophètes se lisent désormais directement dans la page de l'histoire.\n• Améliorations et corrections.",
+    'ur': '• انبیاء کے قصوں کی ویڈیوز اب قصے کے صفحے کے اندر ہی چلتی ہیں۔\n• بہتریاں اور اصلاحات۔',
+    'id': '• Video kisah para nabi kini diputar langsung di halaman kisah.\n• Peningkatan dan perbaikan.',
 }
 
 
