@@ -4,7 +4,7 @@
 // what needs the Mushaf text: every surah:ayah's words and every ﴿quote﴾ are matched
 // against the ayah itself.
 import { SURAHS_META } from '../../data.js';
-import { LANGS, BOOKS, REFS, PROPHETS } from './common.js';
+import { LANGS, BOOKS, REFS, PROPHETS, COMPANIONS } from './common.js';
 
 export const AUDIENCES = ['kids', 'adults'];
 export const CATEGORIES = {
@@ -35,6 +35,7 @@ export function optionKey(o, li = 0) {
     if ('n' in o) return 'n:' + o.n;
     if ('s' in o) return 's:' + o.s;
     if ('p' in o) return 'p:' + o.p;
+    if ('c' in o) return 'c:' + o.c;
     if ('tf' in o) return 'tf:' + o.tf;
   }
   return Array.isArray(o) ? 't:' + String(o[li] || '').trim() : '?';
@@ -78,6 +79,7 @@ export function validateQuestion(q, audience) {
       else if ('n' in o) { if (!Number.isFinite(o.n)) errs.push(`option ${i + 1}: not a number`); }
       else if ('s' in o) { if (!SURAHS_META[o.s - 1]) errs.push(`option ${i + 1}: surah ${o.s} does not exist`); }
       else if ('p' in o) { if (!PROPHETS[o.p]) errs.push(`option ${i + 1}: unknown prophet "${o.p}"`); }
+      else if ('c' in o) { if (!COMPANIONS[o.c]) errs.push(`option ${i + 1}: unknown name "${o.c}"`); }
       else if (!('tf' in o)) errs.push(`option ${i + 1} is not valid`);
     });
     for (let li = 0; li < LANGS.length; li++) {
