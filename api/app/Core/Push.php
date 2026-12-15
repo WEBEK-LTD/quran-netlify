@@ -295,16 +295,6 @@ final class Push
     /** @param array<string,mixed> $p @return array{result:string, error?:string} */
     public static function sendApns(string $deviceToken, array $p): array
     {
-        if (!self::apnsConfigured()) {
-            return ['result' => 'fail', 'error' => 'apns not configured'];
-        }
-        if (!preg_match('/^[A-Fa-f0-9]{32,200}$/', $deviceToken)) {
-            return ['result' => 'drop', 'error' => 'bad token'];
-        }
-        $host = rtrim((string) (Config::get('push_apns_endpoint') ?: (Integrations::get('apns_environment') === 'sandbox'
-            ? 'https://api.sandbox.push.apple.com' : 'https://api.push.apple.com')), '/');
-        $url = $host . '/3/device/' . strtolower($deviceToken);
-        $local = Http::isLocalHttp($url);
         $body = ['aps' => ['alert' => ['title' => (string) ($p['title'] ?? ''), 'body' => (string) ($p['body'] ?? '')], 'sound' => 'default']];
         if (!empty($p['collapse'])) {
             $body['aps']['thread-id'] = (string) $p['collapse'];
@@ -312,17 +302,42 @@ final class Push
         $body['type'] = (string) ($p['type'] ?? '');
         $body['data'] = (array) ($p['data'] ?? []);
         $headers = [
-            'authorization' => 'bearer ' . self::apnsJwt(),
-            'apns-topic' => Integrations::get('apns_bundle_id'),
             'apns-push-type' => 'alert',
-            'apns-priority' => '10',
             'apns-expiration' => (string) (time() + 86400),
-            'content-type' => 'application/json',
         ];
         if (!empty($p['collapse'])) {
             $headers['apns-collapse-id'] = substr((string) $p['collapse'], 0, 64);
         }
-        $res = Http::request('POST', $url, $headers, (string) json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 10, $local, 0,
+        return self::apnsPost($deviceToken, (string) json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $headers);
+    }
+
+    /**
+     * POST one JSON payload to APNs (production or sandbox host per Integrations, provider JWT, HTTP/2).
+     * $headers are added to / override the defaults (authorization, apns-topic = bundle id, apns-priority 10,
+     * content-type). Results: ok · drop (dead token: 410, BadDeviceToken, Unregistered, DeviceTokenNotForTopic) ·
+     * retry (network, 429, 5xx, expired provider token) · fail (anything else).
+     * @param array<string,string> $headers
+     * @return array{result:string, error?:string}
+     */
+    public static function apnsPost(string $deviceToken, string $json, array $headers = []): array
+    {
+        if (!self::apnsConfigured()) {
+            return ['result' => 'fail', 'error' => 'apns not configured'];
+        }
+        if (!preg_match('/^[A-Fa-f0-9]{32,400}$/', $deviceToken)) {
+            return ['result' => 'drop', 'error' => 'bad token'];
+        }
+        $host = rtrim((string) (Config::get('push_apns_endpoint') ?: (Integrations::get('apns_environment') === 'sandbox'
+            ? 'https://api.sandbox.push.apple.com' : 'https://api.push.apple.com')), '/');
+        $url = $host . '/3/device/' . strtolower($deviceToken);
+        $local = Http::isLocalHttp($url);
+        $headers = array_merge([
+            'authorization' => 'bearer ' . self::apnsJwt(),
+            'apns-topic' => Integrations::get('apns_bundle_id'),
+            'apns-priority' => '10',
+            'content-type' => 'application/json',
+        ], $headers);
+        $res = Http::request('POST', $url, $headers, $json, 10, $local, 0,
             $local ? [] : [CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_2_0]);
         $s = $res['status'];
         $reason = is_array($res['json']) ? (string) ($res['json']['reason'] ?? '') : '';

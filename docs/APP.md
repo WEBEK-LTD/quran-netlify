@@ -317,6 +317,26 @@ when `google-services.json` is provided).
   `suspension`/`reminder_cancelled`/unknown → `/notifications`. FCM data (flat strings) and the
   APNs payload (top-level `type` + nested `data`) are both understood.
 
+### Live Activity started by the server (iOS 17.2+ push-to-start)
+
+The lock-screen / Dynamic Island countdown starts by itself ~30 min before each adhan and is
+ended ~15 min after it, even if the app was not opened. **Owner: after deploying the API zip
+and re-running `schema.sql` (the tables are also created automatically on the first request),
+nothing else is needed** — it uses the same APNs key (`.p8`, Key ID, Team ID, Bundle ID,
+environment) already saved in the admin dashboard → Integrations, and the existing
+every-minute `push-worker.php` cron job. Without an APNs key the server simply does nothing.
+
+App side (contract in `api/README.md`, server code in `api/app/Core/LiveActivity.php`; all
+calls are plain JSON POSTs with `X-NQ-Client: app`, no account needed, answers wrapped as
+`{ok, data}` like every endpoint):
+- `POST /v1/live-activity/register {install, token, items[]}` with the push-to-start token and
+  the next ~7 days (item id `"<adhan unix seconds>_<prayer key>"`, `start`/`at`/`end`, `attrs`,
+  `state` = `NQPrayerAttributes.ContentState`, `alert`). Upsert by item id: progress is kept.
+- `POST /v1/live-activity/activity {install, item, token}` with the update token of every
+  countdown that runs — one the server started, and one the app started itself (that item is
+  then never pushed-to-start, and the server still ends it).
+- `POST /v1/live-activity/unregister {install}` when the member turns the countdown off.
+
 ---
 
 ## 6. Universal links / App Links

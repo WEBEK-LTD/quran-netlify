@@ -69,8 +69,33 @@
 - ارفع `api/tools/push-worker.php` إلى `/home/nuralqur/nuralquran-api/tools/`، وأضف في cPanel ← *Cron Jobs* (كل دقيقة):
   `/opt/cpanel/ea-php82/root/usr/bin/php /home/nuralqur/nuralquran-api/tools/push-worker.php --loop=55 --quiet >/dev/null 2>&1`
   — يرسل الإشعارات، ويغلق الغرف التي بقيت 10 دقائق بلا متحدث، ويرسل تذكير «ذكّرني». (الخادم يفعل ذلك أيضاً بعد الطلبات،
-  لكن المهمة المجدولة تجعله لا يعتمد على الزيارات.)
+  لكن المهمة المجدولة تجعله لا يعتمد على الزيارات.) ويبدأ ويُغلق العدّ التنازلي للأذان على شاشة قفل iPhone (هذا الجزء في المهمة المجدولة فقط).
 - حدود الغرف (500 مستمع، 20 غرفة مفتوحة، 3 غرف لكل شخص، الإغلاق بعد 10 دقائق) والقاموس والبلاغات من لوحة الإدارة.
+
+### العدّ التنازلي للأذان على شاشة القفل في iPhone (Live Activity)
+
+- يبدأ العدّ التنازلي وحده قبل كل أذان بنحو 30 دقيقة ويُغلق بعده بنحو 15 دقيقة، حتى لو لم يُفتح التطبيق (iOS 17.2 أو أحدث).
+  يستخدم **نفس مفتاح APNs** المحفوظ في التكاملات، ونفس المهمة المجدولة `push-worker.php`. بعد رفع التحديث وتشغيل `schema.sql`
+  لا يلزم أي شيء آخر (والجدولان `live_installs` و `live_items` يُنشآن تلقائياً أيضاً عند أول طلب). بدون مفتاح APNs لا يُرسل شيء.
+- المسارات (بلا تسجيل دخول، مع `X-NQ-Client: app`، والردّ داخل `{"ok":true,"data":…}` كباقي المسارات؛ الأخطاء 422 مع `fields`):
+
+| المسار | الجسم | الردّ | الحد لكل IP |
+|---|---|---|---|
+| `POST /v1/live-activity/register` | `{install, token, items[]}` | `{ok: true, items: <العدد>}` | 60/ساعة (مع unregister) |
+| `POST /v1/live-activity/activity` | `{install, item, token}` | `{ok: true}` — 404 لعنصر غير معروف | 300/ساعة |
+| `POST /v1/live-activity/unregister` | `{install}` | `{ok: true}` | 60/ساعة |
+
+  - `install`: UUID v4 يولّده التطبيق مرة واحدة. `token`: رمز push-to-start (hex من 32 إلى 400 حرف).
+  - كل عنصر: `id` (`[A-Za-z0-9_-]{1,40}`، مثل `1803006720_fajr`)، `start` < `at` < `end` بثواني يونكس
+    (`at` بين الآن − يوم والآن + 16 يوماً، `at − start` ≤ 3 ساعات، `end − at` ≤ ساعتان)،
+    `attrs: {lang: ar|en|tr|fr|ur|id, rtl}`، `state: {key, name, label, time (ميلي ثانية), title, nowText, city}`،
+    `alert: {title, body}`. النصوص تُقصّ إلى 120 حرفاً، والمفاتيح غير المعروفة تُحذف، والحد الأقصى 60 عنصراً.
+  - `register` يحدّث العناصر حسب `id` ويحتفظ بحالة ما بدأ منها؛ ويحذف العناصر غير المرسلة إلا عدّاً ظاهراً الآن (ليُغلق في وقته).
+    نفس الرمز تحت `install` جديد يُلغي الرمز من القديم حتى لا يبدأ العدّ مرتين.
+  - `activity`: رمز التحديث (update token) لعدّ يعمل الآن — سواء بدأه الخادم أو التطبيق نفسه — حتى يُغلقه الخادم في وقته.
+- في كل دورة للمهمة المجدولة: يرسل `event: start` للعناصر التي حان `start` لها (ما لم يكن الأذان بعد أقل من دقيقة)،
+  و `event: end` للعناصر التي انتهى `end` لها ولها رمز تحديث؛ ويحذف العناصر بعد يوم من نهايتها، والأجهزة التي لم تُسجَّل منذ 30 يوماً.
+  الرمز الميت (410 / BadDeviceToken / Unregistered) يُحذف تلقائياً.
 - الجداول الجديدة تُنشأ تلقائياً عند أول طلب بعد التحديث (`Migrations.php` يقرأ `schema.sql`، فارفعه مع `app`).
 
 ## التحديث لاحقاً
@@ -128,6 +153,7 @@ DB_NAME=nq_test DB_USER=nq DB_PASS=nqpass123 api/tests/run-local.sh
   يمكن أيضاً تشغيل `php api/tests/smoke.php --base=https://api.example.com` على خادم قائم (بدون `--local`).
   يشغّل السكربت أيضاً `api/tests/fake-upstream.php` على المنفذ `PORT+1` (أو `FAKE_PORT`) بديلاً محلياً لـ jsDelivr/GitHub/mp3quran
   ببيانات حقيقية من `api/tests/fixtures/`، فتُختبر مسارات `/v1/riwayat/*` وأداة `tools/check-riwayat.php` دون إنترنت.
+  وهناك اختبار سريع بلا قاعدة بيانات للتحقق من مدخلات Live Activity وحمولات APNs: `php api/tests/live-activity.php`.
 
 - **تصميم الرسائل**: كل الرسائل تُبنى من قالب واحد في `app/Core/Mailer.php` (`Mailer::render()`). لمعاينتها دون إرسال:
 
