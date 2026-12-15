@@ -5,7 +5,7 @@
 // of the day. The website keeps its own home (WelcomePage). Light by design: it is
 // on screen while the app starts, so it renders from local data first and fills
 // the network parts (ayah text, aladhan times) after the first paint.
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import styles from './AppHome.module.css';
 import { Icon, Badge8, Pattern, Corners, AyahMark, toAr } from '../components/ornaments/Ornaments';
@@ -21,6 +21,10 @@ import { onPrayChange } from '../prayerPrefs';
 import { savedCity, loadTodayTimes, cityNow, nextPrayer, fmt12, PRAYER_NAMES, PRAYER_ORDER } from '../prayerToday';
 import { getDailyAyah } from './DailyAyahPage';
 import { tadTr } from '../locales/tadhkira';
+import { isNative } from '../native/platform';
+
+// app only: «the adhan cannot sound» notice (notifications or exact alarms blocked by the phone)
+const AdhanOffBanner = lazy(() => import('../native/adhan/AdhanOffBanner'));
 import Gift from '../tadhkira/Gift';
 import { useTadhkira, useTadhkiraEntry, refLabel } from '../tadhkira/useTadhkira';
 
@@ -98,6 +102,7 @@ export default function AppHome() {
 
       <div className={styles.body}>
         <NextPrayer tr={tr} />
+        {isNative() && <Suspense fallback={null}><AdhanOffBanner /></Suspense>}
         <ContinueReading tr={tr} />
 
         {/* ── sections ── */}

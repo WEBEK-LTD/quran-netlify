@@ -93,7 +93,7 @@ export const DEFAULT_SETTINGS = {
   fajrMuezzin: '',                      // '' = first available Fajr recording
   dailyAyah: true,
   dailyAyahTime: '07:00',               // device wall clock
-  breakthrough: false,                  // user opted in: time-sensitive on iOS (DND/Focus is still the user's call)
+  breakthrough: true,                   // iOS: time-sensitive, so the adhan is not held back by a notification summary; the user can turn it off here or in iOS settings
   wird: null,                           // daily-ward reminder: null = on when a daily ward is set (Hifz page), else the choice
   wirdTime: '20:00',                    // device wall clock
   days: DEFAULT_DAYS,

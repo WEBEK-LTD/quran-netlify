@@ -164,9 +164,15 @@ paint) — the website is unchanged:
   (e.g. «إيقاف الأذان على هذا الجهاز» → `enabled: false`) always wins. First run
   (`src/native/adhan/firstRun.js`): with no city, the main city of the device's time zone is
   saved as approximate (`nq_pray_src = 'tz'`, `tzCities.js`; never used for the Qibla), then —
-  a moment after the first screen, never over sign-in or a voice room — one explained dialog
-  asks for the exact location and the notification permission (Android: then «Alarms &
-  reminders»). «ليس الآن» → asked once more after 3 days, notifications only (`setup.js`, tested).
+  a moment after the first screen, never over sign-in or a voice room — the **system prompts
+  directly** (no dialog of ours first): notifications, then the exact location; once granted,
+  the adhan is planned and push is registered too (`registerIfAllowed`, same OS permission).
+  Android «Alarms & reminders» has no system dialog: one short explanation → its settings page,
+  asked at most twice (first run, then once more after 3 days). An undecided notification
+  permission is asked once more after 3 days (`setup.js`, tested). If the phone blocks the adhan
+  (notifications denied, or exact alarms off on Android), the app home shows a notice with the
+  button that fixes it (`src/native/adhan/AdhanOffBanner.jsx`; «لاحقاً» hides it 3 days).
+  iOS: the adhan is a time-sensitive notification by default (`breakthrough: true`).
 - **Shared preferences** (`src/prayerPrefs.js`): city, method, **Asr school** (`nq_pray_school`,
   aladhan `school=1` / local factor 2) and the per-prayer toggles, used by the prayer page, the
   settings page, the home card, the widgets and the adhan; every change fires `nq-pray-change`.

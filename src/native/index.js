@@ -11,7 +11,7 @@ import { initTokenStore } from './tokenStore';
 import { initMediaBridge } from './mediaBridge';
 import { trackMedia } from './adhan/player';
 import { initAdhan } from './adhan/notifications';
-import { ensureApproxCity, runFirstRunSetup } from './adhan/firstRun';
+import { ensureApproxCity, runFirstRunSetup, checkExactAlarmLater } from './adhan/firstRun';
 import { initPush } from './push';
 import { initKeyboard } from './keyboard';
 import { initWidgets } from './widgets';
@@ -58,7 +58,7 @@ export async function initNative() {
   // (approximate), and a moment later the first run asks — once, explained — for the exact
   // location and the notification permission (src/native/adhan/firstRun.js).
   step('adhan', async () => { ensureApproxCity(); await initAdhan(); });
-  setTimeout(() => step('adhan-setup', runFirstRunSetup), 1500);
+  setTimeout(() => step('adhan-setup', async () => { await runFirstRunSetup(); await checkExactAlarmLater(); }), 1500);
   afterIdle(() => {
     step('sw', unregisterServiceWorkers);
     step('push', initPush);

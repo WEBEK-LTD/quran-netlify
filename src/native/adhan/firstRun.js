@@ -1,10 +1,10 @@
 // ─── App first run: the adhan works without visiting the settings ───────────
 // 1. No city yet → the main city of the phone's time zone (tzCities.js), marked
 //    approximate, so prayers are planned at once (and the home card has times).
-// 2. Once, a moment after the first screen: one explained step that asks for the
-//    exact location (replaces the approximate city) and the notification
-//    permission; on Android also the «Alarms & reminders» page, as the prayer
-//    page's «تفعيل الأذان» does. setup.js decides what may be asked and when.
+// 2. A moment after the first screen, the system prompts themselves (no extra step
+//    of ours before them): the notification permission, then the exact location
+//    (replaces the approximate city); on Android also the «Alarms & reminders»
+//    page, which has no system dialog. setup.js decides what may be asked and when.
 // A visitor who turned the adhan off (stored `enabled: false`) is never asked.
 import { trNow } from '../../l10n';
 import { getLang } from '../../i18n';
@@ -110,29 +110,42 @@ async function setup() {
   }
   writeState({ count: ((state && +state.count) || 0) + 1, at: Date.now() });
 
-  const body = d.askNotif && d.askPlace
-    ? trNow('ليُرفع الأذان في وقت كل صلاة حتى والتطبيق مغلق، نحتاج موقعك لحساب مواقيت مدينتك، وإذنك بالإشعارات. تُحسب المواقيت على جهازك، ولا يُرسل موقعك إلى خادمنا.')
-    : d.askNotif
-      ? trNow('ليصلك الأذان في وقته حتى والتطبيق مغلق، نحتاج إذنك بالإشعارات. تُحسب المواقيت على جهازك، ولا يُرسل موقعك إلى خادمنا.')
-      : trNow('نحتاج موقعك لحساب مواقيت الصلاة والأذان لمدينتك بدقة. تُحسب المواقيت على جهازك، ولا يُرسل موقعك إلى خادمنا.');
-  const ok = await confirmDialog({
-    title: trNow('الأذان ومواقيت الصلاة'), body,
-    confirm: trNow('متابعة'), cancel: trNow('ليس الآن'),
-  });
-  if (!ok) { reschedule('setup-later'); return; }
-
-  if (d.askPlace) await useDeviceLocation();
+  // Straight to the system prompts: the adhan is on by default, so there is nothing for the
+  // visitor to choose first. Notifications before the location: the adhan already works with
+  // the time-zone city, and the system dialog explains itself (Info.plist / Android rationale).
   let p = notif;
   if (d.askNotif) p = await requestNotificationPermission();
-  if (p === 'granted' && isAndroid() && (await exactAlarmStatus()) !== 'granted') {
-    const go = await confirmDialog({
-      title: trNow('الأذان في وقته بالدقيقة'),
-      body: trNow('يحتاج Android إذن «المنبّهات والتذكيرات» ليُرفع الأذان في وقته تماماً وليس متأخراً بضع دقائق. سنفتح لك صفحة الإذن، فعّله ثم عُد إلى التطبيق.'),
-      confirm: trNow('فتح الإعدادات'), cancel: trNow('لاحقاً'),
-    });
-    if (go) await openExactAlarmSettings();
+  if (p === 'granted') {
+    reschedule('setup-granted');
+    import('../push').then(m => m.registerIfAllowed && m.registerIfAllowed()).catch(() => {});
   }
+  if (d.askPlace) await useDeviceLocation();
+  if (p === 'granted') await askExactAlarm();
   const after = readPlace();
   if (p !== 'prompt' && p !== 'prompt-with-rationale' && after && after.source !== 'tz') writeState({ ...readState(), done: true });
   reschedule('setup');
+}
+
+// Android 12+: «Alarms & reminders» has no system dialog, only a settings page, so one short
+// explanation first; asked at most twice (first run, then once more a few days later).
+const EXACT_KEY = 'nq_adhan_exact_asks';    // { count, at }
+async function askExactAlarm() {
+  if (!isAndroid() || (await exactAlarmStatus()) === 'granted') return;
+  let st; try { st = JSON.parse(localStorage.getItem(EXACT_KEY) || 'null') || {}; } catch { st = {}; }
+  const count = +st.count || 0;
+  if (count >= 2 || (count === 1 && Date.now() - (+st.at || 0) < 3 * 86400000)) return;
+  try { localStorage.setItem(EXACT_KEY, JSON.stringify({ count: count + 1, at: Date.now() })); } catch {}
+  const go = await confirmDialog({
+    title: trNow('الأذان في وقته بالدقيقة'),
+    body: trNow('يحتاج Android إذن «المنبّهات والتذكيرات» ليُرفع الأذان في وقته تماماً وليس متأخراً بضع دقائق. سنفتح لك صفحة الإذن، فعّله ثم عُد إلى التطبيق.'),
+    confirm: trNow('فتح الإعدادات'), cancel: trNow('لاحقاً'),
+  });
+  if (go) await openExactAlarmSettings();
+}
+
+/** On every launch after the first run: notifications allowed but exact alarms still off → ask (max twice). */
+export async function checkExactAlarmLater() {
+  if (!isAndroid() || busy()) return;
+  if ((await notificationPermission()) !== 'granted') return;
+  await askExactAlarm();
 }
