@@ -26,9 +26,10 @@ const ALL = [...BANKS.kids.map(q => ['kids', q]), ...BANKS.adults.map(q => ['adu
 const label = q => `${q._file} ${q.id}`;
 
 // Normalised text of an ayah range.
-function ayahText(s, a, b = a) {
+function ayahText(s, a, b = a, also) {
   const list = MUSHAF[s - 1];
-  return normAr(list.slice(a - 1, b).join(' '));
+  const t = normAr(list.slice(a - 1, b || a).join(' '));
+  return also ? t + ' | ' + ayahText(also[0], also[1]) : t;
 }
 
 test('the Mushaf text and SURAHS_META agree (114 surahs, 6236 ayahs)', () => {
@@ -82,7 +83,7 @@ test('every surah:ayah exists and contains the words it is cited for', () => {
     const meta = SURAHS_META[s.s - 1];
     if (!meta || s.a < 1 || s.a > meta[2] || (s.b && s.b > meta[2])) { errs.push(`${label(q)}: ${s.s}:${s.a} out of range`); continue; }
     if (s.gen) continue;
-    const text = ayahText(s.s, s.a, s.b);
+    const text = ayahText(s.s, s.a, s.b, s.also);
     if (!text.includes(normAr(s.v))) errs.push(`${label(q)}: «${s.v}» not in ${s.s}:${s.a}${s.b ? '-' + s.b : ''}`);
   }
   assert.deepEqual(errs, []);
@@ -94,7 +95,7 @@ test('every ﴿quote﴾ is found word for word in the cited ayah(s)', () => {
     const quotes = quotesOf(q);
     if (!quotes.length) continue;
     if (q.src.k !== 'q') { errs.push(`${label(q)}: quotes the Quran without a Quran source`); continue; }
-    const text = ayahText(q.src.s, q.src.a, q.src.b);
+    const text = ayahText(q.src.s, q.src.a, q.src.b, q.src.also);
     for (const qt of quotes) if (!text.includes(normAr(qt))) errs.push(`${label(q)}: ﴿${qt}﴾ not in ${q.src.s}:${q.src.a}`);
     // the same quote must also appear in every translated explanation/question
     for (const field of ['q', 'x']) {

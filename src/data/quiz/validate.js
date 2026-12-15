@@ -96,11 +96,15 @@ export function validateQuestion(q, audience) {
 export function normAr(s) {
   return String(s || '').normalize('NFC')
     .replace(/[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿـ]/g, '')
-    .replace(/[ٱأإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و')
+    .replace(/[ٱأإآ]/g, 'ا').replace(/ى/g, '').replace(/ة/g, 'ه').replace(/ؤ/g, 'و')
     .replace(/[ءئ]/g, '').replace(/ا/g, '')
     // Uthmani spellings: الصلوة / الزكوة / الحيوة, and الّيل / الّذي written with one lam
     .replace(/(صل|زك|حي|نج|مشك)وه/g, '$1ه').replace(/لل/g, 'ل')
-    .replace(/[^ء-ي ]/g, ' ').replace(/\s+/g, ' ').trim();
+    // يا موسى → يموسى, إبرٰهم, النبيّن, داود
+    .replace(/برهيم/g, 'برهم').replace(/يي/g, 'ي').replace(/وو/g, 'و')
+    .replace(/[^ء-ي ]/g, ' ').replace(/\s+/g, ' ').trim()
+    // vocative يا is joined to the name in the Uthmani script
+    .replace(/(^| )ي (?=\S)/g, '$1ي');
 }
 
 // The Arabic text a duplicate check compares (the prompt, or the true statement of a pick).
