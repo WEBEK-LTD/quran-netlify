@@ -11,6 +11,7 @@ import { initTokenStore } from './tokenStore';
 import { initMediaBridge } from './mediaBridge';
 import { trackMedia } from './adhan/player';
 import { initAdhan } from './adhan/notifications';
+import { ensureApproxCity, runFirstRunSetup } from './adhan/firstRun';
 import { initPush } from './push';
 import { initKeyboard } from './keyboard';
 import { initWidgets } from './widgets';
@@ -53,7 +54,11 @@ export async function initNative() {
   }
   // after the first screen: the adhan listeners (a tapped notification is retained
   // until they attach) and re-planning, then the rest when the main thread is idle
-  step('adhan', initAdhan);
+  // The adhan is on by default: with no city yet, the phone's time-zone city is used at once
+  // (approximate), and a moment later the first run asks — once, explained — for the exact
+  // location and the notification permission (src/native/adhan/firstRun.js).
+  step('adhan', async () => { ensureApproxCity(); await initAdhan(); });
+  setTimeout(() => step('adhan-setup', runFirstRunSetup), 1500);
   afterIdle(() => {
     step('sw', unregisterServiceWorkers);
     step('push', initPush);

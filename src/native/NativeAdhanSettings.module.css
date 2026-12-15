@@ -28,3 +28,4 @@
 .foot { display: grid; gap: 8px; }
 .status { margin: 0; display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: .9rem; line-height: 1.7; }
 .link { background: none; border: 0; padding: 0; color: var(--gold); text-decoration: underline; font: inherit; cursor: pointer; }
+.small { display: block; color: var(--muted); font-size: .8rem; margin-top: 4px; line-height: 1.6; }

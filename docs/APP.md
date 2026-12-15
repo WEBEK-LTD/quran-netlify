@@ -52,7 +52,7 @@ npm run app:adhan      # (re)process the adhan recordings (scripts/fetch-adhan.s
 | `src/pages/AppHome.jsx` | the app's home screen (the website keeps `WelcomePage`) |
 | `src/pages/qibla/compass.js`, `wmm.js`, `useCompass.js` | Qibla: bearing, sensor heading, smoothing, declination (WMM2025) — §2 "Qibla compass" |
 | `src/native/adhan/*` | schedule (pure, tested), times (aladhan cache + local calc), notifications, adhan screen, player, settings, recordings |
-| `src/native/NativeAdhanSettings.jsx` | the app-only section inside the prayer page's «تنبيه الأذان» row |
+| `src/native/NativeAdhanSettings.jsx` | the app-only adhan section: inside the prayer page's «تنبيه الأذان» row and in Settings → «الصلاة والأذان» |
 | `src/native/mediaShim.js`, `mediaBridge.js` | Android lock-screen/notification media controls |
 | `src/native/push.js` | push registration → `POST /v1/me/devices`; tap → screen (`pushRoutes.js`) |
 | `src/community/**` | voice rooms & community screens (lazy chunk, app only; `livekit-client` loaded on first join); strings in `src/locales/rooms.js` |
@@ -159,8 +159,20 @@ paint) — the website is unchanged:
   are cached so the adhan matches the displayed times to the minute; any day without a cached
   month falls back to `src/praytimes.js` (works offline; ±1–2 min). aladhan method ids map to
   local parameters in `src/native/adhan/times.js` (all 15 methods the page offers).
-- **Re-planned** on launch, every resume, any settings/city/method/toggle change, and on a
-  language change (texts are localized at scheduling time).
+- **On by default.** With no saved choice the adhan is enabled and all five prayers are on
+  (`DEFAULT_SETTINGS.enabled`, `readAlarms(true)` in `src/prayerPrefs.js`); a stored choice
+  (e.g. «إيقاف الأذان على هذا الجهاز» → `enabled: false`) always wins. First run
+  (`src/native/adhan/firstRun.js`): with no city, the main city of the device's time zone is
+  saved as approximate (`nq_pray_src = 'tz'`, `tzCities.js`; never used for the Qibla), then —
+  a moment after the first screen, never over sign-in or a voice room — one explained dialog
+  asks for the exact location and the notification permission (Android: then «Alarms &
+  reminders»). «ليس الآن» → asked once more after 3 days, notifications only (`setup.js`, tested).
+- **Shared preferences** (`src/prayerPrefs.js`): city, method, **Asr school** (`nq_pray_school`,
+  aladhan `school=1` / local factor 2) and the per-prayer toggles, used by the prayer page, the
+  settings page, the home card, the widgets and the adhan; every change fires `nq-pray-change`.
+- **Re-planned** on launch, every resume, any settings/city/method/school/toggle change
+  (`nq-pray-change`), a daily-ward change (`nq-hifz-change`), and on a language change (texts
+  are localized at scheduling time).
 - **Per prayer**: «أذان كامل» / «إشعار فقط» / «صامت». The page's existing on/off toggles stay
   the source of truth for on/off (`nq_pray_alarms`), the native section adds the style.
 - **Reminder** before the adhan: off / 10 / 15 / 30 min.
@@ -172,13 +184,18 @@ paint) — the website is unchanged:
   `/daily-ayah` (`dailyIndexFor` = the page's `getDailyIndex` formula for any date). The
   Arabic text (and the meaning in the UI language) is fetched from alquran.cloud ahead of
   time and cached; offline the notification shows the ayah's theme line instead.
+- **Daily-ward reminder** at a chosen time (default 20:00, device clock, slot 11): on by default
+  only when the visitor has set a daily ward on the Hifz page (`wird: null` = follow that), skipped
+  on a day the ward is already done; opens the reader at the ward.
+- **Test notification** (settings): a real local notification 5 s later (`TEST_ID`), shown even
+  with the app open.
 
 ### The 64-notification budget (iOS)
 
 iOS keeps only the soonest 64 pending local notifications. `buildPlan()` sorts everything
 chronologically and cuts at **60** (4 slots spare for the snooze, a test, future room
-reminders). With everything on (5 adhans + 5 reminders + daily ayah = 11/day) that is
-5½ days ahead; without reminders 10 days (5 + 1 = 6/day). Because the plan is rebuilt on
+reminders). With everything on (5 adhans + 5 reminders + daily ayah + daily ward = 12/day) that is
+5 days ahead; without reminders 10 days (5 + 1 = 6/day, or 7 with the ward reminder → 8½). Because the plan is rebuilt on
 every app open/resume, the window slides forward; someone who never opens the app for
 over 5 days with reminders on stops getting adhans after the last planned one — the
 settings line says «يُجدَّد الجدول تلقائياً كلما فتحت التطبيق». Android has no such limit

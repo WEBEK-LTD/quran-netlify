@@ -55,13 +55,18 @@ export function loadHifz() {
   } catch { return getDefault(); }
 }
 
+// The app's daily-ward reminder follows the ward (src/native/adhan/notifications.js)
+function changed() { try { window.dispatchEvent(new Event('nq-hifz-change')); } catch {} }
+
 export function saveHifz(data) {
   localStorage.setItem(KEY, JSON.stringify(data));
+  changed();
 }
 // Internal: debounce timer ref (module level)
 let _syncTimer = null;
 export function saveHifzAndSync(data, userId) {
   localStorage.setItem(KEY, JSON.stringify(data));
+  changed();
   if (!userId) return;
   // Debounce: sync to cloud 3 seconds after last change
   clearTimeout(_syncTimer);

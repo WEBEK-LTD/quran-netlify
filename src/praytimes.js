@@ -104,8 +104,9 @@ export function tzOffsetHours(timeZone, date = new Date()) {
  * @param {string} methodKey key of METHODS
  * @param {number|string} [timezone] UTC offset in hours (e.g. 2) or an IANA zone
  *                                    name (e.g. 'Africa/Cairo'). Defaults to the device zone.
+ * @param {number} [asrFactor]  shadow factor for Asr: 1 = the majority (default), 2 = Hanafi
  */
-export function calcPrayerTimes(date, lat, lon, methodKey = 'Egypt', timezone) {
+export function calcPrayerTimes(date, lat, lon, methodKey = 'Egypt', timezone, asrFactor = 1) {
   const m = METHODS[methodKey] || METHODS.Egypt;
   if (typeof timezone === 'string') {
     // offset at local noon of that day (avoids DST edge at midnight)
@@ -123,7 +124,7 @@ export function calcPrayerTimes(date, lat, lon, methodKey = 'Egypt', timezone) {
     times.Fajr   = sunAngleTime(jd, lat, m.fajrAngle, times.Fajr, 'ccw');
     times.Sunrise = sunAngleTime(jd, lat, 0.833, times.Sunrise, 'ccw');
     times.Dhuhr  = computeMidDay(times.Dhuhr, jd);
-    times.Asr    = asrTime(jd, lat, 1, times.Asr); // Shafi'i = 1
+    times.Asr    = asrTime(jd, lat, asrFactor === 2 ? 2 : 1, times.Asr); // Shafi'i = 1, Hanafi = 2
     times.Sunset = sunAngleTime(jd, lat, 0.833, times.Sunset, 'cw');
     times.Maghrib = m.maghribAngle
       ? sunAngleTime(jd, lat, m.maghribAngle, times.Maghrib, 'cw')

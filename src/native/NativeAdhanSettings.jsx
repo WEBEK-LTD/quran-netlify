@@ -1,16 +1,20 @@
-// ─── App-only adhan settings (mounted in the prayer page's «تنبيه الأذان» row) ─
-// The page keeps its per-prayer on/off toggles (nq_pray_alarms); this adds the
-// style per prayer (adhan / notification / silent), muezzins, the reminder, the
-// daily ayah, Do-Not-Disturb opt-in and the OS permissions.
+// ─── App-only adhan & reminder settings ─────────────────────────────────────
+// Mounted in the prayer page's «تنبيه الأذان» row (with the page's own toggles as
+// props) and in the settings page (standalone: the toggles come from src/prayerPrefs.js).
+// Adds the style per prayer (adhan / notification / silent), muezzins, the reminder
+// before the adhan, the daily ayah, the daily-ward reminder, Do-Not-Disturb opt-in,
+// a real test notification and the OS permissions. The adhan is on by default
+// (first run: src/native/adhan/firstRun.js); «إيقاف الأذان» stores the choice.
 // Recording sources are listed on the privacy page. Every change re-plans the notifications (adhan/notifications.js).
 import { useEffect, useState, useCallback } from 'react';
 import { useTr, num } from '../l10n';
 import { Icon } from '../components/ornaments/Ornaments';
 import { isIOS, isAndroid } from './platform';
-import { readSettings, writeSettings, onSettings } from './adhan/settings';
-import { PRAYERS, REMINDER_CHOICES } from './adhan/schedule';
+import { readSettings, writeSettings, onSettings, readAlarms } from './adhan/settings';
+import { PRAYERS, REMINDER_CHOICES, wirdOn } from './adhan/schedule';
 import {
   reschedule, notificationPermission, requestNotificationPermission, exactAlarmStatus, openExactAlarmSettings,
+  sendTestNotification,
 } from './adhan/notifications';
 import { regularRecordings, fajrRecordings, recordingName, recordingFor, channelIdFor } from './adhan/muezzins';
 import { playAdhan, stopAdhan } from './adhan/player';
@@ -19,6 +23,7 @@ import { fmtPrayerTime } from './adhan/format';
 import { NQNative } from './nqNative';
 import { confirmDialog } from './ui';
 import { liveActivityEnabled, setLiveActivityEnabled } from './widgets';
+import { writeAlarms, onPrayChange, readPlace } from '../prayerPrefs';
 import styles from './NativeAdhanSettings.module.css';
 
 const PRAYER_AR = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
@@ -28,16 +33,40 @@ function openAppSettings() {
   else window.location.href = 'app-settings:';
 }
 
-export default function NativeAdhanSettings({ alarms, onToggle, coords, method, tz, city }) {
+const wardIsSet = () => { try { return !!((JSON.parse(localStorage.getItem('nq_hifz') || 'null') || {}).dailyWard); } catch { return false; } };
+
+// Standalone (settings page): the per-prayer toggles and the city come from the shared store
+function useSharedPrayer() {
+  const [alarms, setAlarms] = useState(readAlarms);
+  const [place, setPlace] = useState(readPlace);
+  useEffect(() => onPrayChange(() => { setAlarms(readAlarms()); setPlace(readPlace()); }), []);
+  const onToggle = useCallback((p) => { writeAlarms({ ...readAlarms(), [p]: !readAlarms()[p] }); }, []);
+  return { alarms, onToggle, city: place ? place.name : '', key: place ? `${place.lat},${place.lon},${place.tz}` : '' };
+}
+
+export default function NativeAdhanSettings(props) {
   const tr = useTr();
+  const shared = useSharedPrayer();
+  const standalone = !props.onToggle;
+  const alarms = standalone ? shared.alarms : props.alarms;
+  const onToggle = standalone ? shared.onToggle : props.onToggle;
+  const city = standalone ? shared.city : props.city;
+  const { coords, method, tz } = props;
   const [s, setS] = useState(readSettings);
   const [liveOn, setLiveOn] = useState(liveActivityEnabled);
-  const [perm, setPerm] = useState('prompt');
+  const [perm, setPerm] = useState('');
   const [exact, setExact] = useState('granted');
   const [status, setStatus] = useState(null);
   const [preview, setPreview] = useState('');
+  const [testMsg, setTestMsg] = useState('');
+  const [wardSet, setWardSet] = useState(wardIsSet);
 
   useEffect(() => onSettings(setS), []);
+  useEffect(() => {
+    const f = () => setWardSet(wardIsSet());
+    window.addEventListener('nq-hifz-change', f);
+    return () => window.removeEventListener('nq-hifz-change', f);
+  }, []);
 
   const refresh = useCallback(async () => {
     setPerm(await notificationPermission());
@@ -46,26 +75,39 @@ export default function NativeAdhanSettings({ alarms, onToggle, coords, method, 
     if (r) setStatus(r);
   }, []);
 
-  // City, method, zone or the page's toggles changed → re-plan
+  // City, method, zone or the toggles changed → re-plan (and the permission may have changed in the OS)
   const alarmKey = PRAYERS.map(p => (alarms && alarms[p] ? 1 : 0)).join('');
-  useEffect(() => { refresh(); }, [alarmKey, coords && coords.lat, coords && coords.lon, method, tz, city, refresh]);
+  useEffect(() => { refresh(); }, [alarmKey, coords && coords.lat, coords && coords.lon, method, tz, city, shared.key, s, refresh]);
   useEffect(() => () => stopAdhan(), []);
+  // back from the system settings (permission, exact alarms) → read them again
+  useEffect(() => {
+    const f = () => { if (document.visibilityState === 'visible') refresh(); };
+    document.addEventListener('visibilitychange', f);
+    return () => document.removeEventListener('visibilitychange', f);
+  }, [refresh]);
+
+  async function askPermission() {
+    let p = await notificationPermission();
+    if (p === 'granted') return p;
+    const ok = await confirmDialog({
+      title: tr('تنبيه الأذان'),
+      body: tr('ليصلك الأذان في وقته حتى والتطبيق مغلق، نحتاج إذنك بالإشعارات. تُحسب المواقيت على جهازك، ولا يُرسل موقعك إلى خادمنا.'),
+      confirm: tr('متابعة'), cancel: tr('ليس الآن'),
+    });
+    if (!ok) return p;
+    p = await requestNotificationPermission();
+    setPerm(p);
+    return p;
+  }
 
   async function enable() {
-    let p = await notificationPermission();
-    if (p !== 'granted') {
-      const ok = await confirmDialog({
-        title: tr('تنبيه الأذان'),
-        body: tr('ليصلك الأذان في وقته حتى والتطبيق مغلق، نحتاج إذنك بالإشعارات. تُحسب المواقيت على جهازك، ولا يُرسل موقعك إلى خادمنا.'),
-        confirm: tr('متابعة'), cancel: tr('ليس الآن'),
-      });
-      if (!ok) return;
-      p = await requestNotificationPermission();
-      setPerm(p);
-      if (p !== 'granted') return;
-    }
+    const p = await askPermission();
+    if (p !== 'granted') { refresh(); return; }
     writeSettings({ enabled: true });
-    if (!PRAYERS.some(k => alarms && alarms[k])) PRAYERS.forEach(k => onToggle(k));   // first time: all five on
+    if (!PRAYERS.some(k => alarms && alarms[k])) {
+      if (standalone) writeAlarms(Object.fromEntries(PRAYERS.map(k => [k, true])));
+      else PRAYERS.forEach(k => onToggle(k));   // all five on
+    }
     if (isAndroid() && (await exactAlarmStatus()) !== 'granted') {
       const ok = await confirmDialog({
         title: tr('الأذان في وقته بالدقيقة'),
@@ -75,6 +117,15 @@ export default function NativeAdhanSettings({ alarms, onToggle, coords, method, 
       if (ok) await openExactAlarmSettings();
     }
     refresh();
+  }
+
+  async function disable() {
+    const ok = await confirmDialog({
+      title: tr('إيقاف الأذان على هذا الجهاز'),
+      body: tr('لن يُرفع الأذان ولن تصلك تنبيهات الصلاة حتى تعيد تفعيله. آية اليوم وتذكير الورد يبقيان كما اخترت.'),
+      confirm: tr('إيقاف الأذان'), cancel: tr('إلغاء'),
+    });
+    if (ok) writeSettings({ enabled: false });
   }
 
   function setMode(prayer, mode) {
@@ -97,15 +148,27 @@ export default function NativeAdhanSettings({ alarms, onToggle, coords, method, 
     showAdhanMoment({ id: null, prayer: 'Dhuhr', time: '', city: city || '', recording: rec && rec.id, play: !!rec, offset: 0 });
   }
 
+  async function testNotification() {
+    setTestMsg('');
+    const r = await sendTestNotification();
+    setPerm(await notificationPermission());
+    setTestMsg(r === 'granted' ? tr('سيصلك إشعار تجريبي خلال ثوانٍ.') : r === 'error' ? tr('تعذّر إرسال الإشعار التجريبي.') : tr('الإشعارات متوقفة لهذا التطبيق. فعّلها من إعدادات الجهاز ليصلك الأذان في وقته.'));
+  }
+
   const regular = regularRecordings();
   const fajr = fajrRecordings();
   const curReg = recordingFor(s, 'Dhuhr');
   const curFajr = recordingFor(s, 'Fajr');
   const denied = perm === 'denied';
-  const active = s.enabled && perm === 'granted';
+  const granted = perm === 'granted';
+  const active = s.enabled && granted;
   const next = status && status.next;
+  const wird = wirdOn(s, wardSet);
+  const noCity = !city && !(coords && coords.lat);
 
-  if (!active) {
+  if (!perm) return null;   // first read of the permission
+
+  if (!granted) {
     return (
       <div className={styles.box}>
         <div className={styles.intro}>
@@ -121,6 +184,56 @@ export default function NativeAdhanSettings({ alarms, onToggle, coords, method, 
     );
   }
 
+  // daily ayah + daily-ward reminder: independent of the adhan switch
+  const daily = (
+    <>
+      <div className={styles.field}>
+        <span>{tr('آية اليوم كل صباح')}</span>
+        <span className={styles.inline}>
+          <button type="button" role="switch" className={styles.tog} aria-checked={s.dailyAyah}
+            aria-label={tr('آية اليوم كل صباح')} onClick={() => writeSettings({ dailyAyah: !s.dailyAyah })} />
+          <input type="time" value={s.dailyAyahTime} disabled={!s.dailyAyah} aria-label={tr('وقت آية اليوم')}
+            onChange={e => e.target.value && writeSettings({ dailyAyahTime: e.target.value })} />
+        </span>
+      </div>
+      <div className={styles.field}>
+        <span>{tr('تذكير الورد اليومي')}
+          <small className={styles.small}>{wardSet ? tr('لا يصلك في يوم أتممت فيه وردك.') : tr('حدّد وردك من صفحة الحفظ ليظهر في التذكير.')}</small>
+        </span>
+        <span className={styles.inline}>
+          <button type="button" role="switch" className={styles.tog} aria-checked={wird}
+            aria-label={tr('تذكير الورد اليومي')} onClick={() => writeSettings({ wird: !wird })} />
+          <input type="time" value={s.wirdTime} disabled={!wird} aria-label={tr('وقت تذكير الورد')}
+            onChange={e => e.target.value && writeSettings({ wirdTime: e.target.value })} />
+        </span>
+      </div>
+    </>
+  );
+
+  const testButtons = (
+    <>
+      <button type="button" className="nq-btn ghost sm" onClick={testNotification}><Icon name="bell" />{tr('إرسال إشعار تجريبي')}</button>
+      {active && <button type="button" className="nq-btn ghost sm" onClick={testNow}><Icon name="mosque" />{tr('جرّب شاشة الأذان')}</button>}
+    </>
+  );
+
+  if (!active) {
+    return (
+      <div className={styles.box}>
+        <div className={styles.warn} role="status">
+          <Icon name="bell" />
+          <span>{tr('الأذان متوقف على هذا الجهاز.')}</span>
+          <button type="button" className="nq-btn gold sm" onClick={enable}><Icon name="bell" />{tr('تفعيل الأذان')}</button>
+        </div>
+        <div className={styles.grid}>{daily}</div>
+        <div className={styles.foot}>
+          {testMsg && <p className={styles.status} role="status"><Icon name="check" />{testMsg}</p>}
+          <div className={styles.inline}>{testButtons}</div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.box}>
       {isAndroid() && exact !== 'granted' && (
@@ -128,6 +241,12 @@ export default function NativeAdhanSettings({ alarms, onToggle, coords, method, 
           <Icon name="timer" />
           <span>{tr('قد يتأخر الأذان بضع دقائق لأن إذن «المنبّهات والتذكيرات» غير مفعّل.')}</span>
           <button type="button" className="nq-btn ghost sm" onClick={async () => { await openExactAlarmSettings(); refresh(); }}>{tr('تفعيل')}</button>
+        </div>
+      )}
+      {noCity && (
+        <div className={styles.warn} role="status">
+          <Icon name="pin" />
+          <span>{tr('اختر مدينتك ليُرفع الأذان في مواقيتها.')}</span>
         </div>
       )}
 
@@ -176,15 +295,7 @@ export default function NativeAdhanSettings({ alarms, onToggle, coords, method, 
             {REMINDER_CHOICES.map(m => <option key={m} value={m}>{m ? tr('قبل {n} دقيقة', { n: num(m) }) : tr('بدون تذكير')}</option>)}
           </select>
         </label>
-        <div className={styles.field}>
-          <span>{tr('آية اليوم كل صباح')}</span>
-          <span className={styles.inline}>
-            <button type="button" role="switch" className={styles.tog} aria-checked={s.dailyAyah}
-              aria-label={tr('آية اليوم كل صباح')} onClick={() => writeSettings({ dailyAyah: !s.dailyAyah })} />
-            <input type="time" value={s.dailyAyahTime} disabled={!s.dailyAyah} aria-label={tr('وقت آية اليوم')}
-              onChange={e => e.target.value && writeSettings({ dailyAyahTime: e.target.value })} />
-          </span>
-        </div>
+        {daily}
         {isIOS() && (
           <div className={styles.field}>
             <span>{tr('عدّاد الأذان على شاشة القفل')}<small style={{ display: 'block', color: 'var(--muted)', fontSize: '.8rem', marginTop: 4 }}>{tr('يظهر قبل الأذان بساعة ونصف على الأكثر وفي الجزيرة الديناميكية، لما تكون فتحت التطبيق قبلها.')}</small></span>
@@ -221,9 +332,10 @@ export default function NativeAdhanSettings({ alarms, onToggle, coords, method, 
             : status ? tr('جُدول {n} تنبيهاً على هذا الجهاز.', { n: num(status.scheduled) }) : tr('جارٍ جدولة التنبيهات…')}
           {isIOS() && status && status.scheduled >= 60 ? ` ${tr('يُجدَّد الجدول تلقائياً كلما فتحت التطبيق.')}` : ''}
         </p>
+        {testMsg && <p className={styles.status} role="status"><Icon name="bell" />{testMsg}</p>}
         <div className={styles.inline}>
-          <button type="button" className="nq-btn ghost sm" onClick={testNow}><Icon name="mosque" />{tr('جرّب شاشة الأذان')}</button>
-          <button type="button" className="nq-btn ghost sm" onClick={() => writeSettings({ enabled: false })}>{tr('إيقاف الأذان على هذا الجهاز')}</button>
+          {testButtons}
+          <button type="button" className="nq-btn ghost sm" onClick={disable}>{tr('إيقاف الأذان على هذا الجهاز')}</button>
         </div>
       </div>
 
