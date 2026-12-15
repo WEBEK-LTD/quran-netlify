@@ -67,7 +67,7 @@
 - **الإشعارات:** في التكاملات الصق ملف حساب الخدمة من Firebase (JSON كاملاً) لأندرويد، ومفتاح Apple ‏`.p8` مع
   Key ID و Team ID و Bundle ID لـ iOS، واضغط «اختبار» لكل منهما.
 - ارفع `api/tools/push-worker.php` إلى `/home/nuralqur/nuralquran-api/tools/`، وأضف في cPanel ← *Cron Jobs* (كل دقيقة):
-  `/opt/cpanel/ea-php82/root/usr/bin/php /home/nuralqur/nuralquran-api/tools/push-worker.php --loop=55 --quiet >/dev/null 2>&1`
+  `/opt/cpanel/ea-php83/root/usr/bin/php /home/nuralqur/nuralquran-api/tools/push-worker.php --loop=55 --quiet >/dev/null 2>&1`
   — يرسل الإشعارات، ويغلق الغرف التي بقيت 10 دقائق بلا متحدث، ويرسل تذكير «ذكّرني». (الخادم يفعل ذلك أيضاً بعد الطلبات،
   لكن المهمة المجدولة تجعله لا يعتمد على الزيارات.) ويبدأ ويُغلق العدّ التنازلي للأذان على شاشة قفل iPhone (هذا الجزء في المهمة المجدولة فقط).
 - حدود الغرف (500 مستمع، 20 غرفة مفتوحة، 3 غرف لكل شخص، الإغلاق بعد 10 دقائق) والقاموس والبلاغات من لوحة الإدارة.
@@ -106,6 +106,15 @@
 3. إن احتوى التحديث على جداول جديدة: افتح phpMyAdmin ← اختر القاعدة ← *Import* ← اختر `schema.sql`.
    الملف آمن للتشغيل أكثر من مرة (يُنشئ الجداول والأعمدة الناقصة فقط ولا يمسّ البيانات).
    الأعمدة الجديدة تُضاف أيضاً تلقائياً عند أول طلب بعد التحديث (`app/Core/Migrations.php`)، فهذه الخطوة اختيارية لها.
+4. **تنبيهات من تحديث 2026-12-15 (حدثت فعلاً):**
+   - **لا تستبدل `.htaccess` في `public_html/api.nuralquran.net/`** إلا إن تغيّر في المستودع: cPanel يضيف في آخره سطور
+     `cPanel-generated handler` الخاصة بإصدار PHP للنطاق (**ea-php83**). إن ضاعت أعِدها من *MultiPHP Manager* ← PHP 8.3 ← *Apply*.
+   - إن فككت الملفات من الطرفية كـ root: أرجِع الملكية للملفات فقط (`chown -R nuralqur:nuralqur` لما **داخل** المجلد)، و**مجموعة مجلد
+     `api.nuralquran.net` نفسه يجب أن تبقى `nobody`** (`drwxr-x--- nuralqur nobody`) وإلا يعطي الخادم 404 لكل شيء.
+     الصلاحيات: ملفات 644 ومجلدات 755.
+   - المهمة المجدولة تعمل بحساب `nuralqur` (وليس root) وبنفس إصدار PHP للنطاق:
+     `/opt/cpanel/ea-php83/root/usr/bin/php /home/nuralqur/nuralquran-api/tools/push-worker.php --loop=55 --quiet`
+   - تحقّق بعد كل تحديث: `curl -s https://api.nuralquran.net/v1/health` → `"ok":true`.
 
 ### صور الملف الشخصي
 
