@@ -429,7 +429,10 @@ const ROWS = [
 
   // ── share card ──
   ['آية قرآنية', 'A Quranic ayah', "Kur'an'dan bir ayet", 'Un verset du Coran', 'قرآنی آیت', 'Ayat Al-Quran'],
-  ['اللون:', 'Colour:', 'Renk:', 'Couleur :', 'رنگ:', 'Warna:'],
+  ['جارٍ تجهيز الصورة…', 'Preparing the image…', 'Görsel hazırlanıyor…', 'Préparation de l’image…', 'تصویر تیار ہو رہی ہے…', 'Menyiapkan gambar…'],
+  ['تعذّر تجهيز الصورة', 'The image could not be prepared', 'Görsel hazırlanamadı', 'Impossible de préparer l’image', 'تصویر تیار نہیں ہو سکی', 'Gambar tidak dapat disiapkan'],
+  ['حُفظت الصورة على جهازك', 'The image was saved to your device', 'Görsel cihazınıza kaydedildi', 'L’image a été enregistrée sur votre appareil', 'تصویر آپ کے آلے پر محفوظ ہو گئی', 'Gambar tersimpan di perangkat Anda'],
+  ['تعذّرت مشاركة الصورة', 'The image could not be shared', 'Görsel paylaşılamadı', 'Impossible de partager l’image', 'تصویر شیئر نہیں ہو سکی', 'Gambar tidak dapat dibagikan'],
   ['واتساب', 'WhatsApp', 'WhatsApp', 'WhatsApp', 'واٹس ایپ', 'WhatsApp'],
   ['تويتر', 'X (Twitter)', 'X (Twitter)', 'X (Twitter)', 'ایکس (ٹوئٹر)', 'X (Twitter)'],
   ['تيليجرام', 'Telegram', 'Telegram', 'Telegram', 'ٹیلی گرام', 'Telegram'],

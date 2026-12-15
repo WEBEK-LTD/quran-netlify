@@ -65,6 +65,8 @@ ok((info.UIBackgroundModes || []).includes('audio'), 'UIBackgroundModes has audi
 ok((info.UIBackgroundModes || []).includes('remote-notification'), 'UIBackgroundModes has remote-notification (push)');
 ok(JSON.stringify(info.CFBundleURLTypes || []).includes('"nuralquran"'), 'custom URL scheme nuralquran://');
 ok(!!info.NSLocationWhenInUseUsageDescription && !!info.NSMicrophoneUsageDescription, 'location + microphone purpose strings');
+// «Save Image» in the share sheet (ayah image, @capacitor/share) writes to Photos
+ok(!!info.NSPhotoLibraryAddUsageDescription, 'photo-library-add purpose string (Save Image from the share sheet)');
 ok(JSON.stringify(info.UISupportedInterfaceOrientations) === '["UIInterfaceOrientationPortrait"]' && (info['UISupportedInterfaceOrientations~ipad'] || []).length === 4, 'iPhone portrait, iPad all orientations');
 const scene = readFileSync(R('ios/App/App/SceneDelegate.swift'), 'utf8');
 ok(/rootViewController = NQBridgeViewController\(\)/.test(scene) && /registerPluginInstance\(NQAudioPlugin\(\)\)/.test(scene) && /jsName = "NQAudio"/.test(scene), 'NQAudio plugin (voice-room audio session) registered by NQBridgeViewController');
@@ -88,7 +90,7 @@ const priv = parsePlist(readFileSync(R('ios/App/App/PrivacyInfo.xcprivacy'), 'ut
 ok(priv.NSPrivacyTracking === false && Array.isArray(priv.NSPrivacyAccessedAPITypes), 'PrivacyInfo.xcprivacy parses (no tracking, API reasons)');
 for (const l of ['en', 'tr', 'fr', 'ur', 'id']) {
   const s = readFileSync(R(`ios/App/App/${l}.lproj/InfoPlist.strings`), 'utf8');
-  ok(/"NSLocationWhenInUseUsageDescription"\s*=\s*".+";/.test(s) && /"NSMicrophoneUsageDescription"\s*=\s*".+";/.test(s), `${l}.lproj/InfoPlist.strings`);
+  ok(/"NSLocationWhenInUseUsageDescription"\s*=\s*".+";/.test(s) && /"NSMicrophoneUsageDescription"\s*=\s*".+";/.test(s) && /"NSPhotoLibraryAddUsageDescription"\s*=\s*".+";/.test(s), `${l}.lproj/InfoPlist.strings`);
 }
 const pbx = readFileSync(R('ios/App/App.xcodeproj/project.pbxproj'), 'utf8');
 ok(pbx.includes('CODE_SIGN_ENTITLEMENTS = App/App.entitlements;') && pbx.includes('PrivacyInfo.xcprivacy in Resources') && pbx.includes('InfoPlist.strings in Resources'), 'project.pbxproj: entitlements, privacy manifest, InfoPlist.strings wired');
