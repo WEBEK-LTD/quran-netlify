@@ -63,7 +63,7 @@ def ensure_bundle(identifier, name):
 
 def ensure_app_groups(b):
     ident = b['attributes']['identifier']
-    caps = call('GET', f"/v1/bundleIds/{b['id']}/bundleIdCapabilities?limit=200").get('data', [])
+    caps = call('GET', f"/v1/bundleIds/{b['id']}/bundleIdCapabilities").get('data', [])
     if any(c['attributes'].get('capabilityType') == 'APP_GROUPS' for c in caps):
         print(f'{ident}: App Groups on')
         return
