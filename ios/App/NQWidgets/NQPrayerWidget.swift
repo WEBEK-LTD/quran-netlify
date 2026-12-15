@@ -7,7 +7,8 @@ import WidgetKit
 // rectangular (next prayer / iftar).
 struct NQPrayerWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "NQPrayer", provider: NQProvider()) { e in
+        // long-press → Edit Widget → City (NQConfig.swift)
+        AppIntentConfiguration(kind: "NQPrayer", intent: NQPrayerConfig.self, provider: NQPrayerProvider()) { e in
             NQPrayerView(entry: e)
         }
         .configurationDisplayName("مواقيت الصلاة")

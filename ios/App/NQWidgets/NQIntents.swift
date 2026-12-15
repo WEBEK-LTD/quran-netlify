@@ -8,10 +8,15 @@ struct NQTasbihIntent: AppIntent {
     static let title: LocalizedStringResource = "تسبيحة"
     static let isDiscoverable = false
 
-    init() {}
+    /// "" = the tasbih's current dhikr
+    @Parameter(title: "الذكر")
+    var dhikr: String
+
+    init() { dhikr = "" }
+    init(dhikr: String) { self.dhikr = dhikr }
 
     func perform() async throws -> some IntentResult {
-        NQStore.tasbihIncrement()
+        NQStore.tasbihIncrement(id: dhikr)
         return .result()
     }
 }
