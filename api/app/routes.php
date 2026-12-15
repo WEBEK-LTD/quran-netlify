@@ -11,6 +11,7 @@ use NQ\Controllers\CommunityController as Community;
 use NQ\Controllers\CommunityGroupController as CGroup;
 use NQ\Controllers\GoogleController as Google;
 use NQ\Controllers\GroupController as Group;
+use NQ\Controllers\LiveActivityController as LiveAct;
 use NQ\Controllers\MeController as Me;
 use NQ\Controllers\MessagesController as Dm;
 use NQ\Controllers\PublicController as Pub;
@@ -31,6 +32,11 @@ return static function (Router $r): void {
     $r->get('/riwayat/text/{edition}/{surah}', [Riwayat::class, 'text']);
     $r->get('/riwayat/audio', [Riwayat::class, 'audio']);
     $r->get('/radio', [Radio::class, 'index']);
+
+    // iOS Live Activity: the adhan countdown started / ended by the server (no account needed)
+    $r->post('/live-activity/register', [LiveAct::class, 'register']);
+    $r->post('/live-activity/activity', [LiveAct::class, 'activity']);
+    $r->post('/live-activity/unregister', [LiveAct::class, 'unregister']);
 
     // Auth
     $r->post('/auth/signup', [AuthC::class, 'signup']);
