@@ -18,6 +18,7 @@ KEY_ID, ISSUER = os.environ['ASC_KEY_ID'], os.environ['ASC_ISSUER_ID']
 KEY = open(os.environ['ASC_KEY_FILE']).read()
 BUNDLE = os.environ.get('BUNDLE_ID', 'net.nuralquran.app')
 VERSION, BUILD = os.environ['APP_VERSION'], os.environ['BUILD_NUMBER']
+REPLACE = os.environ.get('REPLACE') == '1'   # swap the build of a version that is waiting for review
 
 WHATS_NEW = {
     'ar': "• جديد: قصص الأنبياء مسموعة ومقروءة، ومسابقات إسلامية للأطفال والكبار على شكل ألعاب، والأحاديث النبوية بدرجة كل حديث.\n"
@@ -126,6 +127,24 @@ def main():
     vers = call('GET', f'/v1/apps/{app}/appStoreVersions?filter[platform]=IOS&limit=50')['data']
     live = next((v for v in vers if v['attributes']['appStoreState'] in ('READY_FOR_SALE', 'READY_FOR_DISTRIBUTION')), None)
     ver = next((v for v in vers if v['attributes']['versionString'] == VERSION), None)
+    if ver and REPLACE and ver['attributes']['appStoreState'] in ('WAITING_FOR_REVIEW', 'IN_REVIEW'):
+        # REPLACE=1: take the waiting version out of review (it becomes DEVELOPER_REJECTED), then
+        # submit it again below with the new build
+        active = call('GET', f'/v1/reviewSubmissions?filter[app]={app}&filter[platform]=IOS'
+                             f'&filter[state]=WAITING_FOR_REVIEW,IN_REVIEW&limit=5')['data']
+        for sub in active:
+            call('PATCH', f"/v1/reviewSubmissions/{sub['id']}", {'data': {
+                'type': 'reviewSubmissions', 'id': sub['id'], 'attributes': {'canceled': True}}})
+            print(f"review submission {sub['id']} canceled (to replace the build)")
+        for _ in range(40):
+            time.sleep(15)
+            ver = call('GET', f"/v1/appStoreVersions/{ver['id']}")['data']
+            st = ver['attributes']['appStoreState']
+            print(f'version {VERSION}: {st}')
+            if st in ('DEVELOPER_REJECTED', 'PREPARE_FOR_SUBMISSION'):
+                break
+        else:
+            sys.exit('::error::the version did not leave review within 10 minutes')
     if ver and ver['attributes']['appStoreState'] not in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED',
                                                           'METADATA_REJECTED', 'INVALID_BINARY'):
         print(f"version {VERSION} is already {ver['attributes']['appStoreState']} — nothing to submit")

@@ -11,6 +11,7 @@ import { NARRATORS, videosOf } from '../data/prophets/media';
 import { storyPlayer } from './prophets/storyAudio';
 import StoryPlayer from './prophets/StoryPlayer';
 import { useProphets, pick, pickList, bodyLang, honorific, storyPath, stopWhenLeaving, SITE } from './prophets/shared';
+import { isNative } from '../native/platform';
 import styles from './ProphetStoryPage.module.css';
 
 const VIDEO_PREVIEW = 4;
@@ -44,6 +45,13 @@ function Videos({ videos, tr }) {
     setBlocked(false);
     storyPlayer.pause();
     try { if (engine.getSnapshot().playing) engine.pause(); } catch {}
+    if (isNative()) {
+      // In the app the page's origin (capacitor://localhost) is not a web address, so YouTube refuses
+      // the embedded player (error 153: no valid Referer). Play it in the in-app browser sheet
+      // (SFSafariViewController / Chrome Custom Tab) on youtube.com instead; the app stays underneath.
+      import('../native/browser').then(m => m.openExternal(`https://www.youtube.com/watch?v=${encodeURIComponent(id)}`)).catch(() => {});
+      return;
+    }
     setOpen(id);
   };
   return (
