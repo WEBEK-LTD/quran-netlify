@@ -50,6 +50,7 @@ const QiblaPage = lazy(() => import('./pages/QiblaPage'));
 const AdhkarPage = lazy(() => import('./pages/AdhkarPage'));
 const ListenPage = lazy(() => import('./pages/ListenPage'));
 const TafsirPage = lazy(() => import('./pages/TafsirPage'));
+const HadithPage = lazy(() => import('./pages/HadithPage'));
 import styles from './App.module.css';
 import { pingPresence } from './backend';
 import { useAuth } from './hooks/useAuth';
@@ -267,6 +268,7 @@ export default function App() {
         <Route path="/daily-ayah"   element={<FullLayout><DailyAyahPage /></FullLayout>} />
         <Route path="/tadhkira"     element={<FullLayout><TadhkiraPage /></FullLayout>} />
         <Route path="/report"       element={<FullLayout><ReportPage /></FullLayout>} />
+        <Route path="/hadith/*"     element={<FullLayout><HadithPage /></FullLayout>} />
         {NATIVE && COMMUNITY_ROUTES.map(p => (
           <Route key={p} path={p} element={featureOn(settings, 'rooms') ? <CommunityApp /> : <FullLayout><FeatureOff /></FullLayout>} />
         ))}

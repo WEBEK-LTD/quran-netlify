@@ -26,6 +26,7 @@ import { isNative } from '../native/platform';
 // app only: «the adhan cannot sound» notice (notifications or exact alarms blocked by the phone)
 const AdhanOffBanner = lazy(() => import('../native/adhan/AdhanOffBanner'));
 import Gift from '../tadhkira/Gift';
+import DailyHadithCard from '../hadith/DailyHadithCard';
 import { useTadhkira, useTadhkiraEntry, refLabel } from '../tadhkira/useTadhkira';
 
 // Sections grid. `flag` = admin feature switch (settings.features).
@@ -36,6 +37,7 @@ const TILES = [
   { path: '/prayer-times', icon: 'mosque', label: 'مواقيت الصلاة' },
   { path: '/qibla', icon: 'compass', label: 'القبلة' },
   { path: '/adhkar', icon: 'moon', label: 'الأذكار' },
+  { path: '/hadith', icon: 'scroll', label: 'الأحاديث' },
   { path: '/tasbih', icon: 'beads', label: 'التسبيح' },
   { path: '/radio', icon: 'radio', label: 'الإذاعة' },
   { path: '/rooms', icon: 'live', label: 'الغرف', flag: 'rooms' },
@@ -120,6 +122,7 @@ export default function AppHome() {
 
         <Tadhkira />
         <DailyAyah tr={tr} />
+        <DailyHadithCard compact />
       </div>
     </div>
   );

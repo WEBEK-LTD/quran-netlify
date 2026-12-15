@@ -31,3 +31,4 @@ ios/App/App/GoogleService-Info.plist
 *.p12
 *.mobileprovision
 .offline-data/
+.hadith-data/
