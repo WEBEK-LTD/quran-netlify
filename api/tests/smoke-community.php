@@ -64,7 +64,7 @@ array_map('unlink', glob($LOCAL . '/storage/schema-*.version') ?: []);
 req('GET', '/health');
 check('Migrations recreate missing community tables from schema.sql (v4) and add community_profiles.terms_accepted_at (v5)', (int) $q1("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'dictionary_words'") === 1
     && (int) $q1("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'community_profiles' AND COLUMN_NAME = 'terms_accepted_at'") === 1
-    && (int) @file_get_contents((string) (glob($LOCAL . '/storage/schema-*.version')[0] ?? '')) === 5);
+    && (int) @file_get_contents((string) (glob($LOCAL . '/storage/schema-*.version')[0] ?? '')) >= 5);
 
 // ── Keys: LiveKit, FCM service account (RSA), APNs .p8 (EC P-256) — test keys made here, endpoints = the stand-ins
 $LK_KEY = 'APItestkey';

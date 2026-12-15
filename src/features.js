@@ -17,6 +17,7 @@ export const FEATURE_GROUPS = [
     { key: 'daily', path: '/daily-ayah', icon: 'star', title: 'آية اليوم', desc: 'آية مختارة كل يوم مع تفسيرها' },
     { key: 'tadhkira', path: '/tadhkira', icon: 'heart', title: 'تذكرة لقلبك اليوم', desc: 'آية من كتاب الله تُفتح لك كل يوم' },
     { key: 'radio', path: '/radio', icon: 'radio', title: 'إذاعة القرآن', desc: 'بث مباشر من إذاعات القرآن الكريم' },
+    { key: 'prophets', path: '/prophets', icon: 'scroll', title: 'قصص الأنبياء', desc: 'قصص الأنبياء من القرآن، مسموعة ومقروءة', flag: 'prophets' },
     { key: 'ijaza', path: '/ijaza', icon: 'scroll', title: 'الإجازة والقراءات', desc: 'القراءات العشر وأسانيد الإجازة', flag: 'ijaza' },
   ]},
   { id: 'worship', title: 'الصلاة والعبادات', items: [

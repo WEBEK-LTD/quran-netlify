@@ -198,10 +198,14 @@ export function useRadioPlayer({ meta, neighbour }) {
     // a voice room started → stop the radio
     const onRoom = e => { if (e && e.detail && e.detail.active && phaseRef.current !== 'idle') stopRef.current(); };
     window.addEventListener('nq-room-session', onRoom);
+    // a prophets' story started (src/pages/prophets/storyPlayer.js) → stop the radio
+    const onStory = e => { if (e && e.detail && e.detail.playing && phaseRef.current !== 'idle') stopRef.current(); };
+    window.addEventListener('nq-story-state', onStory);
 
     return () => {
       unsub();
       window.removeEventListener('nq-room-session', onRoom);
+      window.removeEventListener('nq-story-state', onStory);
       tokenRef.current++;
       clearTimers();
       if (hlsRef.current) { try { hlsRef.current.destroy(); } catch {} hlsRef.current = null; }

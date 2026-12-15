@@ -15,6 +15,7 @@ import SettingsTab from './admin/SettingsTab';
 import IntegrationsTab from './admin/IntegrationsTab';
 import SupportTab from './admin/SupportTab';
 import LogTab from './admin/LogTab';
+import ProphetsTab from './admin/ProphetsTab';
 
 const TABS = [
   { id: 'overview',     icon: 'home',   label: 'الرئيسية' },
@@ -25,6 +26,7 @@ const TABS = [
   { id: 'settings',     icon: 'gear',   label: 'الإعدادات' },
   { id: 'integrations', icon: 'key',    label: 'التكاملات' },
   { id: 'support',      icon: 'chat',   label: 'الدعم' },
+  { id: 'prophets',     icon: 'book',   label: 'قصص الأنبياء' },
   { id: 'log',          icon: 'scroll', label: 'السجل' },
 ];
 
@@ -160,6 +162,7 @@ export default function AdminPage({ defaultTab }) {
         {tab === 'integrations' && <IntegrationsTab/>}
         {tab === 'support'      && <SupportTab onRead={refreshUnread} unread={unread}/>}
         {tab === 'log'          && <LogTab/>}
+        {tab === 'prophets'     && <ProphetsTab/>}
       </main>
     </div>
   );

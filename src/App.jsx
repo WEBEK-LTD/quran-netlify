@@ -40,6 +40,8 @@ import DeleteDataPage  from './pages/DeleteDataPage';
 const ChildSafetyPage = lazy(() => import('./pages/ChildSafetyPage'));
 import NotFoundPage    from './pages/NotFoundPage';
 const RadioPage = lazy(() => import('./pages/RadioPage'));
+const ProphetsPage = lazy(() => import('./pages/ProphetsPage'));
+const ProphetStoryPage = lazy(() => import('./pages/ProphetStoryPage'));
 const TasbihPage = lazy(() => import('./pages/TasbihPage'));
 const DailyAyahPage = lazy(() => import('./pages/DailyAyahPage'));
 const TadhkiraPage = lazy(() => import('./pages/TadhkiraPage'));
@@ -161,6 +163,7 @@ function AnnouncementBanner({ text }) {
 const ROUTE_FEATURES = {
   '/hifz': 'hifz', '/khatma': 'khatma', '/khatma-group': 'khatma_group',
   '/leaderboard': 'leaderboard', '/ijaza': 'ijaza', '/notes': 'notes', '/search': 'search',
+  '/prophets': 'prophets',
 };
 
 export default function App() {
@@ -263,6 +266,8 @@ export default function App() {
         <Route path="/qibla"        element={<FullLayout><QiblaPage /></FullLayout>} />
         <Route path="/adhkar"       element={<FullLayout><AdhkarPage /></FullLayout>} />
         <Route path="/radio"        element={<FullLayout><RadioPage /></FullLayout>} />
+        <Route path="/prophets"     element={gate('/prophets', <FullLayout><ProphetsPage /></FullLayout>)} />
+        <Route path="/prophets/:id" element={gate('/prophets', <FullLayout><ProphetStoryPage /></FullLayout>)} />
         <Route path="/tasbih"       element={<FullLayout><TasbihPage /></FullLayout>} />
         <Route path="/daily-ayah"   element={<FullLayout><DailyAyahPage /></FullLayout>} />
         <Route path="/tadhkira"     element={<FullLayout><TadhkiraPage /></FullLayout>} />
