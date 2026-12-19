@@ -43,6 +43,7 @@ const TILES = [
   { path: '/prophets', icon: 'doc', label: 'قصص الأنبياء', flag: 'prophets' },
   { path: '/rooms', icon: 'live', label: 'الغرف', flag: 'rooms' },
   { path: '/hifz', icon: 'grid', label: 'الحفظ', flag: 'hifz' },
+  { path: '/recite', icon: 'mic', label: 'سمّع لنفسك', flag: 'recite' },
   { path: '/khatma-group', icon: 'users', label: 'الختمة الجماعية', flag: 'khatma_group' },
   { path: '/search', icon: 'search', label: 'البحث', flag: 'search' },
   { path: '/quiz', icon: 'quiz', label: 'مسابقات', flag: 'quiz' },

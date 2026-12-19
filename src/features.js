@@ -29,6 +29,7 @@ export const FEATURE_GROUPS = [
   ]},
   { id: 'hifz', title: 'الحفظ والختمات', items: [
     { key: 'hifz', path: '/hifz', icon: 'grid', title: 'الحفظ والمراجعة', desc: 'خريطة حفظك، وورد يومي، ومراجعة منتظمة', flag: 'hifz' },
+    { key: 'recite', path: '/recite', icon: 'mic', title: 'سمّع لنفسك', desc: 'اقرأ من حفظك ونتابعك كلمة كلمة', flag: 'recite' },
     { key: 'khatma', path: '/khatma', icon: 'check', title: 'ختماتي', desc: 'سجلّ ختماتك ووردك اليومي', flag: 'khatma' },
     { key: 'group', path: '/khatma-group', icon: 'users', title: 'الختمة الجماعية', desc: 'ختمة يجتمع عليها الأهل، وتُهدى لروح من تحب', flag: 'khatma_group' },
     { key: 'report', path: '/report', icon: 'chart', title: 'التقرير الشهري', desc: 'نشاط قراءتك شهراً بشهر' },

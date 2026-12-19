@@ -1,22 +1,19 @@
 // The listening pack for the recitation check without internet (app only).
-// ~130 MB, downloaded once on request into the app's own storage, next to the kept recitations
-// (src/audio/nativeDownloads.js):  <LibraryNoCloud>/recite/v1/{base,ort}/…
-// Files come from our server (api.nuralquran.net/recite-pack/v1/…); if it does not answer, from
-// the project's GitHub release (same files, flat names). Each file's size is checked; a file
-// that is cut short is removed and fetched again next time.
-import manifest from './pack-manifest.json';
+// ~130 MB, downloaded once on request from our server into the app's own storage, next to the
+// kept recitations (src/audio/nativeDownloads.js):  <LibraryNoCloud>/recite/v1/{base,ort}/…
+// The server builds the pack itself (api/tools/recite-pack/build.sh) and publishes the phone's
+// part with its list of files (phone.json: path + size). The list is fetched first and kept with
+// the files; each file's size is checked, and a file cut short is fetched again next time.
 
 const cap = () => (typeof window !== 'undefined' && window.Capacitor) || null;
 export const isNativeApp = () => { try { return !!(cap() && cap().isNativePlatform()); } catch { return false; } };
 
-export const PACK_VERSION = manifest.version;
-export const PACK_BYTES = manifest.files.reduce((a, f) => a + f.size, 0);
+export const PACK_VERSION = 'v1';
+/** About the size of the phone's pack, for the screen before the list is known. */
+export const PACK_APPROX_BYTES = 131e6;
+const ORIGIN = `https://api.nuralquran.net/recite-pack/${PACK_VERSION}/`;
 const DIR = `recite/${PACK_VERSION}`;
-const LS = `nq_recite_pack_${PACK_VERSION}`;   // { path: size } of the files kept
-const MIRRORS = [
-  (p) => `https://api.nuralquran.net/recite-pack/${PACK_VERSION}/${p}`,
-  (p) => `https://github.com/WEBEK-LTD/quran-netlify/releases/download/recite-pack-${PACK_VERSION}/${p.replace(/\//g, '__')}`,
-];
+const LS = `nq_recite_pack_${PACK_VERSION}`;   // { files: [{path,size}], have: { path: size } }
 
 let fsMod = null, ftMod = null;
 async function plugins() {
@@ -25,21 +22,42 @@ async function plugins() {
   return { Filesystem: fsMod.Filesystem, Directory: fsMod.Directory, FileTransfer: ftMod.FileTransfer };
 }
 
-function kept() { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch { return {}; } }
-function keep(map) { try { localStorage.setItem(LS, JSON.stringify(map)); } catch {} }
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(LS) || 'null');
+    if (s && Array.isArray(s.files) && s.have && typeof s.have === 'object') return s;
+  } catch {}
+  return { files: [], have: {} };
+}
+function save(s) { try { localStorage.setItem(LS, JSON.stringify(s)); } catch {} }
 
-/** 'ready' | 'partial' | 'none' (from the list kept with the app; checked again before use). */
+const isReady = (s) => s.files.length > 0 && s.files.every((f) => s.have[f.path] === f.size);
+
+/** 'ready' | 'partial' | 'none' (from what the app noted; checked against the files before use). */
 export function packState() {
   if (!isNativeApp()) return 'none';
-  const k = kept();
-  const have = manifest.files.filter((f) => k[f.path] === f.size).length;
-  return have === manifest.files.length ? 'ready' : have ? 'partial' : 'none';
+  const s = load();
+  if (isReady(s)) return 'ready';
+  return Object.keys(s.have).length ? 'partial' : 'none';
 }
 
-/** Bytes already on the phone. */
-export function packHave() {
-  const k = kept();
-  return manifest.files.reduce((a, f) => a + (k[f.path] === f.size ? f.size : 0), 0);
+/** { have, total } in bytes (total is approximate until the list was fetched). */
+export function packBytes() {
+  const s = load();
+  const total = s.files.reduce((a, f) => a + f.size, 0) || PACK_APPROX_BYTES;
+  const have = s.files.reduce((a, f) => a + (s.have[f.path] === f.size ? f.size : 0), 0);
+  return { have, total };
+}
+
+async function fetchList() {
+  const res = await fetch(ORIGIN + 'phone.json', { cache: 'no-store' });
+  if (!res.ok) throw new Error(`list ${res.status}`);
+  const j = await res.json();
+  const files = (j && Array.isArray(j.files) ? j.files : [])
+    .filter((f) => f && typeof f.path === 'string' && /^[a-z0-9_./-]+$/i.test(f.path) && !f.path.includes('..') && f.size > 0)
+    .map((f) => ({ path: f.path, size: +f.size }));
+  if (!files.some((f) => f.path.startsWith('base/onnx/'))) throw new Error('list incomplete');
+  return files;
 }
 
 /**
@@ -50,42 +68,44 @@ export function downloadPack(onProgress) {
   let cancelled = false;
   const promise = (async () => {
     const { Filesystem, Directory, FileTransfer } = await plugins();
-    const k = kept();
-    let bytes = packHave();
-    const report = (extra = 0) => { try { onProgress && onProgress({ bytes: bytes + extra, total: PACK_BYTES }); } catch {} };
+    const s = load();
+    const files = await fetchList();
+    // a new list (the server rebuilt the pack): files whose size changed are fetched again
+    s.files = files;
+    for (const p of Object.keys(s.have)) {
+      const f = files.find((x) => x.path === p);
+      if (!f || f.size !== s.have[p]) delete s.have[p];
+    }
+    save(s);
+    const total = files.reduce((a, f) => a + f.size, 0);
+    let bytes = files.reduce((a, f) => a + (s.have[f.path] === f.size ? f.size : 0), 0);
+    const report = (extra = 0) => { try { onProgress && onProgress({ bytes: bytes + extra, total }); } catch {} };
     report();
-    // a file that is too short (an interrupted download) is fetched again
-    for (const f of manifest.files) {
+    for (const f of files) {
       if (cancelled) return 'cancelled';
-      if (k[f.path] === f.size) continue;
+      if (s.have[f.path] === f.size) continue;
       const path = `${DIR}/${f.path}`;
       const folder = path.slice(0, path.lastIndexOf('/'));
       try { await Filesystem.mkdir({ directory: Directory.LibraryNoCloud, path: folder, recursive: true }); } catch {}
       const { uri } = await Filesystem.getUri({ directory: Directory.LibraryNoCloud, path });
-      let ok = false, lastErr = null;
-      for (const mirror of MIRRORS) {
-        if (cancelled) return 'cancelled';
-        let listener = null;
+      const url = ORIGIN + f.path;
+      let listener = null;
+      try {
         try {
-          try {
-            listener = await FileTransfer.addListener('progress', (p) => {
-              if (p && p.url && p.url.indexOf(f.path.split('/').pop()) >= 0) report(Math.min(f.size, p.bytes || 0));
-            });
-          } catch {}
-          await FileTransfer.downloadFile({ url: mirror(f.path), path: uri, progress: true });
-          const st = await Filesystem.stat({ directory: Directory.LibraryNoCloud, path });
-          if (st.size !== f.size) throw new Error(`size ${st.size} ≠ ${f.size}`);
-          ok = true;
-        } catch (e) {
-          lastErr = e;
-          try { await Filesystem.deleteFile({ directory: Directory.LibraryNoCloud, path }); } catch {}
-        } finally {
-          try { listener && listener.remove(); } catch {}
-        }
-        if (ok) break;
+          listener = await FileTransfer.addListener('progress', (p) => {
+            if (p && p.url === url) report(Math.min(f.size, p.bytes || 0));
+          });
+        } catch {}
+        await FileTransfer.downloadFile({ url, path: uri, progress: true });
+        const st = await Filesystem.stat({ directory: Directory.LibraryNoCloud, path });
+        if (st.size !== f.size) throw new Error(`size ${st.size} ≠ ${f.size}`);
+      } catch (e) {
+        try { await Filesystem.deleteFile({ directory: Directory.LibraryNoCloud, path }); } catch {}
+        throw e;
+      } finally {
+        try { listener && listener.remove(); } catch {}
       }
-      if (!ok) throw lastErr || new Error('download failed');
-      k[f.path] = f.size; keep(k);
+      s.have[f.path] = f.size; save(s);
       bytes += f.size; report();
     }
     return 'ready';
@@ -95,7 +115,7 @@ export function downloadPack(onProgress) {
 
 /** Remove the pack from the phone. */
 export async function removePack() {
-  keep({});
+  save({ files: [], have: {} });
   if (!isNativeApp()) return;
   try {
     const { Filesystem, Directory } = await plugins();
@@ -106,10 +126,12 @@ export async function removePack() {
 /** Web addresses of the kept pack for the worker: { base, wasm }. Checks the files are there. */
 export async function packUrls() {
   const { Filesystem, Directory } = await plugins();
-  for (const f of manifest.files) {
+  const s = load();
+  if (!isReady(s)) throw new Error('pack incomplete');
+  for (const f of s.files) {
     const st = await Filesystem.stat({ directory: Directory.LibraryNoCloud, path: `${DIR}/${f.path}` }).catch(() => null);
     if (!st || st.size !== f.size) {
-      const k = kept(); delete k[f.path]; keep(k);
+      delete s.have[f.path]; save(s);
       throw new Error('pack incomplete');
     }
   }

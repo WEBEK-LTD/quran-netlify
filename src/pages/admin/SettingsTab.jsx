@@ -17,6 +17,7 @@ const FEATURES = [
   { key: 'search',       icon: 'search', label: 'البحث' },
   { key: 'prophets',     icon: 'scroll', label: 'قصص الأنبياء' },
   { key: 'quiz',         icon: 'quiz',   label: 'المسابقات' },
+  { key: 'recite',       icon: 'mic',    label: 'التسميع (سمّع لنفسك)' },
 ];
 
 const SETTING_TEXT_KEYS = ['app_name', 'description', 'announcement'];
