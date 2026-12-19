@@ -9,7 +9,8 @@
 # (taken from the listening service's node_modules: run `npm ci` there first).
 # Output: <out>/v1/{base,small,ort}/…, manifest.json (all files), phone.json (what the app downloads)
 # Needs Python 3.11+ (python3.12 by default, PYTHON=… to change), ~6 GB of free disk while it runs,
-# internet access to huggingface.co, pypi.org and download.pytorch.org. Takes 10–20 minutes.
+# internet access to huggingface.co and pypi.org (download.pytorch.org if allowed: a smaller torch).
+# Takes 10–20 minutes.
 set -euo pipefail
 OUT=${1:?usage: build.sh <output folder>}
 PY=${PYTHON:-python3.12}
@@ -34,8 +35,7 @@ declare -A SRC=([base]=tarteel-ai/whisper-base-ar-quran [small]=deepdml/whisper-
 declare -A REV=([base]=fa07a8388b0a3969473357a48146320dd8cfbd36 [small]=2d0929ee4d62cf3642e4184c16e9cb939d86ea78)
 for m in base small; do
   echo "== $m: ${SRC[$m]}@${REV[$m]:0:10}"
-  python -I -c "import sys; from huggingface_hub import snapshot_download as s; s(sys.argv[1], revision=sys.argv[2], local_dir=sys.argv[3])" \
-    "${SRC[$m]}" "${REV[$m]}" "$WORK/src-$m"
+  python -I "$HERE/fetch.py" "${SRC[$m]}" "${REV[$m]}" "$WORK/src-$m"
   optimum-cli export onnx --model "$WORK/src-$m" --task automatic-speech-recognition-with-past "$WORK/$m"
   mkdir -p "$OUT/v1/$m/onnx"
   python -I "$HERE/quantize.py" "$WORK/$m" "$OUT/v1/$m/onnx"

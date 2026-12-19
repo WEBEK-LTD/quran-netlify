@@ -1,3 +1,3 @@
 "NSLocationWhenInUseUsageDescription" = "Nur Al-Quran menggunakan lokasi Anda untuk menghitung waktu salat dan arah kiblat di kota Anda. Waktu dihitung di perangkat Anda; lokasi Anda tidak disimpan di server kami.";
-"NSMicrophoneUsageDescription" = "Nur Al-Quran menggunakan mikrofon hanya saat Anda ingin berbicara di ruang suara, agar peserta lain dapat mendengar Anda. Suara Anda tidak direkam dan mikrofon tidak pernah digunakan di waktu lain.";
+"NSMicrophoneUsageDescription" = "Nur Al-Quran menggunakan mikrofon hanya saat Anda ingin berbicara di ruang suara, agar peserta lain dapat mendengar Anda, atau saat Anda memulai «Setor hafalan sendiri», untuk mengikuti bacaan Anda kata demi kata. Suara Anda tidak disimpan dan mikrofon tidak pernah digunakan di waktu lain.";
 "NSPhotoLibraryAddUsageDescription" = "Nur Al-Quran menyimpan gambar ayat ke foto Anda hanya saat Anda memilih “Simpan Gambar” dari menu berbagi.";

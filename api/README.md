@@ -151,6 +151,39 @@
   `php ~/nuralquran-api/tools/check-stories.php --bundled=/home/nuralqur/nuralquran-api/tools/media.json`
   — يفحص كل حلقة (المضمّنة وما عُدّل من اللوحة) ويطبع الروابط المعطّلة. أضف `--all` لطباعة الروابط السليمة، و`--only=nuh,musa` لأنبياء محددين.
 
+### «سمّع لنفسك» (التسميع)
+
+يقرأ المستخدم من حفظه، ويُرسل التطبيق أو الموقع مقاطع قراءته إلى `POST /v1/recite/transcribe`، فيمرّرها الخادم إلى «خدمة
+الاستماع» على نفس الجهاز (`127.0.0.1:8765`، لا يصل إليها أحد من الخارج) فتعيد الكلمات. **الصوت لا يُكتب على القرص ولا يُحفظ.**
+وفي التطبيق يمكن تنزيل ملفات الاستماع (نحو 131 ميغابايت) ليعمل التسميع على الهاتف نفسه بلا إنترنت؛ تُنزَّل من
+`https://api.nuralquran.net/recite-pack/v1/`.
+
+التثبيت مرة واحدة (حوالي 20–30 دقيقة، معظمها تلقائي):
+
+1. ارفع المجلد `app` المحدّث كالمعتاد، وارفع `api/tools/recite-service/` (بدون `node_modules`) و`api/tools/recite-pack/`
+   إلى `/home/nuralqur/nuralquran-api/tools/`.
+2. من الطرفية كـ root:
+   ```
+   bash /home/nuralqur/nuralquran-api/tools/recite-service/install.sh
+   ```
+   السكربت: يثبّت Node.js 22 (`ea-nodejs22`) و Python 3.12 إن لم يكونا موجودين، ثم مكتبات الخدمة، ثم يبني ملفات الاستماع
+   في `/home/nuralqur/recite-pack` (ينزّل النموذجين من huggingface.co بإصدار ثابت ويحوّلهما؛ يحتاج ~6 جيجا مساحة أثناء البناء)،
+   ثم ينشر جزء الهاتف في `public_html/api.nuralquran.net/recite-pack/` (مع `.htaccess` خاص به، ولا يمسّ `.htaccess` الأصلي
+   ولا مجموعة المجلد)، ثم يشغّل الخدمة `nq-recite` (systemd، تعمل بحساب `nuralqur` وتعيد التشغيل تلقائياً)، ثم يختبرها.
+   تشغيله مرة ثانية آمن (لا يعيد بناء الملفات إن كانت موجودة).
+3. تحقّق: `systemctl status nq-recite` و`curl -s http://127.0.0.1:8765/health` →
+   `{"ok":true,"model":"small","workers":6,...}`.
+
+- **الاستهلاك:** 6 مستمعين × 4 أنوية = حتى 24 نواة وقت الضغط فقط، ونحو 1 جيجا ذاكرة لكل مستمع. للتغيير:
+  `RECITE_WORKERS=4 RECITE_THREADS=4 bash …/install.sh`. إذا امتلأ الطابور يرى المستخدم «التسميع مشغول الآن».
+- **الحد لكل مستخدم:** 600 مقطع في الساعة (`app/Core/RateLimit.php`).
+- **الإيقاف:** من لوحة الإدارة ← الإعدادات ← الميزات ← «التسميع»، أو `systemctl stop nq-recite`.
+- **السجلات:** `journalctl -u nq-recite -n 100`. الحالة للمشرف: `GET /v1/admin/recite/status`.
+- **التحديث لاحقاً:** بعد رفع ملفات جديدة للخدمة: `systemctl restart nq-recite`. ملفات الاستماع لا تتغير إلا إن تغيّر
+  إصدار الحزمة (`v1`).
+- النموذجان مفتوحا المصدر بترخيص Apache-2.0: `tarteel-ai/whisper-base-ar-quran` للهاتف،
+  و`deepdml/whisper-small-ar-quran-mix-norm` للخادم (الأدق). التفاصيل في `tools/recite-pack/NOTICE.txt`.
+
 ## حل المشكلات
 
 | المشكلة | الحل |
