@@ -1170,6 +1170,7 @@ require __DIR__ . '/smoke-community.php'; // voice rooms & community (needs --lo
 require __DIR__ . '/smoke-apple.php';     // Sign in with Apple (needs --local and --fake-upstream)
 require __DIR__ . '/smoke-live-activity.php'; // iOS Live Activity push-to-start (needs --local and --fake-upstream)
 require __DIR__ . '/smoke-content.php';   // editable content: stories, story_media, quiz (content_items)
+require __DIR__ . '/smoke-recite.php';    // recitation check: WAV pieces to the listening service
 
 // ───────────────────────────────────────────────────────────────────────────
 section('Rate limiting');

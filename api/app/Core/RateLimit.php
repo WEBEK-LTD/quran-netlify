@@ -19,6 +19,7 @@ final class RateLimit
         'presence' => [10, 60],
         'avatar'  => [10, 3600],
         'riwayat' => [60, 600],   // uncached riwaya texts fetched from upstream, per IP
+        'recite'  => [600, 3600], // recitation check: one piece every few seconds, per IP and per user
         // community
         'room_chat' => [10, 20],
         'dm' => [30, 60],

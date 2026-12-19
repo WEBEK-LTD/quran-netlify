@@ -132,7 +132,10 @@ export function feed(sess, text) {
   }
   const jStart = j;
   const matched = got.reduce((a, b) => a + b, 0);
-  if (matched < UNCLEAR_RATIO * nR || jEnd <= jStart) {
+  // too little of what was heard lands on the text, or the stretch it lands on is mostly not read:
+  // noise, talk, or a passage outside the one chosen. (Heard words before or after the passage,
+  // e.g. the reciter carried on past the last ayah, are fine as long as the rest matches well.)
+  if (jEnd <= jStart || matched < Math.max(4, UNCLEAR_RATIO * 0.6 * nR) || matched < 0.5 * (jEnd - jStart)) {
     sess.unclear++;
     return { status: 'unclear', changed: [], pos };
   }
@@ -152,6 +155,17 @@ export function feed(sess, text) {
       break;
     }
     verdict.set(k, ratio >= OK_RATIO ? 'ok' : cov === 0 ? (words[k].opt ? 'skip' : 'missed') : 'wrong');
+  }
+  // most of the stretch must be read right, otherwise it is talk or noise that happens to share
+  // letters with the text (short words like «قل», «من» match by chance): change nothing
+  let okLetters = 0, spanLetters = 0;
+  for (const [k, v] of verdict) {
+    spanLetters += words[k].n.length;
+    if (v === 'ok') okLetters += words[k].n.length;
+  }
+  if (okLetters < 0.5 * spanLetters) {
+    sess.unclear++;
+    return { status: 'unclear', changed: [], pos };
   }
   // words jumped over between the reciter and where this piece starts
   for (let k = pos; k < kStart; k++) verdict.set(k, words[k].opt ? 'skip' : 'missed');

@@ -37,6 +37,8 @@ final class ApiError extends \RuntimeException
         'unsupported_image'   => 'نوع الصورة غير مدعوم. استخدم صورة JPEG أو PNG أو WebP أو GIF.',
         'upstream'            => 'تعذّر الوصول إلى مصدر البيانات حالياً. يرجى المحاولة لاحقاً.',
         'image_dimensions'    => 'أبعاد الصورة غير مناسبة (من 64×64 إلى 6000×6000 بكسل).',
+        'recite_busy'         => 'التسميع مشغول الآن، حاول بعد لحظات.',
+        'recite_unavailable'  => 'التسميع غير متاح على الخادم حالياً.',
     ];
 
     /** @param array<string,mixed> $extra @param array<string,string> $headers */

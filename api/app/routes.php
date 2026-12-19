@@ -17,6 +17,7 @@ use NQ\Controllers\MeController as Me;
 use NQ\Controllers\MessagesController as Dm;
 use NQ\Controllers\PublicController as Pub;
 use NQ\Controllers\RadioController as Radio;
+use NQ\Controllers\ReciteController as Recite;
 use NQ\Controllers\RiwayatController as Riwayat;
 use NQ\Controllers\RoomController as Room;
 use NQ\Controllers\SupportController as Support;
@@ -34,6 +35,7 @@ return static function (Router $r): void {
     $r->get('/riwayat/audio', [Riwayat::class, 'audio']);
     $r->get('/radio', [Radio::class, 'index']);
     $r->get('/content/{kind}', [Content::class, 'show']);                 // stories, story_media, quiz_* (Core/Content.php)
+    $r->post('/recite/transcribe', [Recite::class, 'transcribe']);        // recitation check: a piece of voice → text (Core/Recite.php)
 
     // iOS Live Activity: the adhan countdown started / ended by the server (no account needed)
     $r->post('/live-activity/register', [LiveAct::class, 'register']);
@@ -208,6 +210,7 @@ return static function (Router $r): void {
     $r->patch('/admin/tickets/{id}', [Admin::class, 'updateTicket']);
     $r->get('/admin/unread', [Admin::class, 'unread']);
     $r->get('/admin/log', [Admin::class, 'log']);
+    $r->get('/admin/recite/status', [Recite::class, 'status']);
     $r->get('/admin/content/{kind}', [Content::class, 'adminIndex']);
     $r->put('/admin/content/{kind}/{id}', [Content::class, 'save']);
     $r->delete('/admin/content/{kind}/{id}', [Content::class, 'destroy']);
