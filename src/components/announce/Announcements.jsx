@@ -1,5 +1,5 @@
 // Announcements from the Nur Al-Quran team (admin → «الإشعارات»), on the app's home screen.
-// The same list as «لوحتي» (GET /v1/broadcasts, cached for the session) and the same «dismissed»
+// The same list as «لوحتي» (GET /v1/broadcasts) and the same «dismissed»
 // memory (localStorage nq_dismissed_bc), so a closed announcement stays closed in both places.
 // A phone notification about an announcement opens the home screen, where it is shown.
 import { useEffect, useState } from 'react';
@@ -22,12 +22,16 @@ export default function Announcements() {
   const [dismissed, setDismissed] = useState(readDismissed);
   useEffect(() => {
     let alive = true;
-    const load = () => getBroadcasts().then((l) => { if (alive) setList(Array.isArray(l) ? l : []); }).catch(() => {});
+    let at = 0;
+    const load = () => { at = Date.now(); getBroadcasts().then((l) => { if (alive) setList(Array.isArray(l) ? l : []); }).catch(() => {}); };
     load();
     // a notification about a new announcement while the app is open
     const onPush = (e) => { if (e && e.detail && e.detail.type === 'news') load(); };
+    // back to the app after a while (it can stay open in the background for days)
+    const onVisible = () => { if (document.visibilityState === 'visible' && Date.now() - at > 3 * 60 * 1000) load(); };
     window.addEventListener('nq-community-push', onPush);
-    return () => { alive = false; window.removeEventListener('nq-community-push', onPush); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { alive = false; window.removeEventListener('nq-community-push', onPush); document.removeEventListener('visibilitychange', onVisible); };
   }, []);
   const shown = list.filter((b) => !dismissed.includes(b.id)).slice(0, 3);
   if (!shown.length) return null;

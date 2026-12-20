@@ -265,24 +265,57 @@ export const DEFAULT_PUBLIC_SETTINGS = {
   features: { hifz: true, khatma: true, khatma_group: true, leaderboard: true, ijaza: true, ai_assistant: true, notes: true, search: true, quiz: true },
   google_login: false,
 };
+// The admin's switches (Settings tab): fetched at start, kept on the device so they hold
+// from the first frame and offline, and fetched again whenever the app or the tab comes
+// back to the foreground after a few minutes — the app can stay open in the background
+// for days, and a change in the dashboard has to reach it. Never rejects.
+// Maintenance mode is not kept on the device: offline, the Mushaf must always open.
+const PUB_LS = 'nq_public_settings';
+const PUB_FRESH_MS = 3 * 60 * 1000;
 let _settingsPromise = null;
-let _settingsCache = null;
-// Fetched once per page load (cached in memory). Never rejects.
+let _settingsAt = 0;
+const _settingsSubs = new Set();
+function shapeSettings(s, loaded) {
+  return {
+    ...DEFAULT_PUBLIC_SETTINGS, ...(s || {}),
+    features: { ...DEFAULT_PUBLIC_SETTINGS.features, ...((s && s.features) || {}) },
+    loaded,
+  };
+}
+let _settingsCache = (() => {
+  try {
+    const s = JSON.parse(localStorage.getItem(PUB_LS) || 'null');
+    return s && typeof s === 'object' ? shapeSettings({ ...s, maintenance_mode: false }, false) : null;
+  } catch { return null; }
+})();
 export function getPublicSettings() {
   if (_settingsPromise) return _settingsPromise;
   _settingsPromise = api.get('/settings/public')
     .then(s => {
-      _settingsCache = {
-        ...DEFAULT_PUBLIC_SETTINGS, ...(s || {}),
-        features: { ...DEFAULT_PUBLIC_SETTINGS.features, ...((s && s.features) || {}) },
-        loaded: true,
-      };
+      _settingsCache = shapeSettings(s, true);
+      _settingsAt = Date.now();
+      try {
+        const { loaded, maintenance_mode, ...keep } = _settingsCache;   // eslint-disable-line no-unused-vars
+        localStorage.setItem(PUB_LS, JSON.stringify(keep));
+      } catch {}
+      _settingsSubs.forEach(fn => { try { fn(_settingsCache); } catch {} });
       return _settingsCache;
     })
-    .catch(() => { _settingsPromise = null; return { ...DEFAULT_PUBLIC_SETTINGS, loaded: false }; });
+    .catch(() => { _settingsPromise = null; return _settingsCache || shapeSettings(null, false); });
   return _settingsPromise;
 }
 export function getCachedPublicSettings() { return _settingsCache; }
+/** Called with the new settings each time they are fetched again. Returns the unsubscribe. */
+export function onPublicSettings(fn) { _settingsSubs.add(fn); return () => _settingsSubs.delete(fn); }
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || Date.now() - _settingsAt < PUB_FRESH_MS) return;
+    // a request already on its way (it clears itself on failure) is enough
+    if (_settingsPromise && !_settingsAt) return;
+    if (_settingsAt) _settingsPromise = null;
+    getPublicSettings();
+  });
+}
 
 export async function getBroadcasts() { const l = await api.get('/broadcasts'); return Array.isArray(l) ? l : []; }
 

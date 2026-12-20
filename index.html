@@ -193,6 +193,12 @@
         #nq-launch .nql-star path { stroke-dashoffset:0; opacity:.45; } #nq-launch .nql-glow { opacity:.8; }
         #nq-launch canvas { display:none; }
       }
+      /* the app's own «تقليل الحركة» (data-reduce, set above): the same still frame */
+      html[data-reduce="on"] #nq-launch *, html[data-reduce="on"] #nq-launch *::before { animation:none !important; }
+      html[data-reduce="on"] #nq-launch .nql-mark { opacity:1; transform:translate(-50%,-50%); }
+      html[data-reduce="on"] #nq-launch .nql-word { clip-path:none; } html[data-reduce="on"] #nq-launch .nql-line { width:170px; }
+      html[data-reduce="on"] #nq-launch .nql-star path { stroke-dashoffset:0; opacity:.45; } html[data-reduce="on"] #nq-launch .nql-glow { opacity:.8; }
+      html[data-reduce="on"] #nq-launch canvas { display:none; }
     </style>
     <script>
       /* Inside the native app only: show the opening animation from the very first paint. */
@@ -227,7 +233,7 @@
         (function () {
           var root = document.documentElement;
           if (!root.classList.contains("nq-launching")) return;
-          if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          if (root.getAttribute("data-reduce") === "on" || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
           var cv = document.getElementById("nq-launch-fx"), ctx = cv.getContext("2d");
           var dpr = Math.min(window.devicePixelRatio || 1, 2), W, H, cx, cy, t0 = performance.now(), P = [];
           function size() { W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; cx = W / 2; cy = H * 0.41; }

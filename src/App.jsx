@@ -197,8 +197,11 @@ export default function App() {
     if (savedSize) {
       document.documentElement.style.setProperty('--font-size', savedSize + 'px');
     }
-    if (location.pathname === '/reader') {
-      const lastRead = JSON.parse(localStorage.getItem('nq_lastRead') || '{"surah":1,"ayah":1}');
+    // «welcome back» only for someone who has read before and opened the Mushaf itself,
+    // not a link to a given surah (the toast would name another one)
+    let lastRead = null;
+    try { lastRead = JSON.parse(localStorage.getItem('nq_lastRead') || 'null'); } catch {}
+    if (location.pathname === '/reader' && lastRead && lastRead.surah && !/[?&]surah=/.test(location.search)) {
       setTimeout(() => {
         setGlobal({ toast: coreTrNow('أهلاً بعودتك · آخر قراءة: سورة {name}', { name: surahName(lastRead.surah) }) });
       }, 900);

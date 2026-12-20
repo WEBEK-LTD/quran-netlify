@@ -25,11 +25,11 @@ import { engine } from '../audio/controller';
 import { getLang } from '../i18n';
 import { translate, num, surahName } from '../l10n';
 import { SURAHS_META } from '../data';
-import { readCity } from './adhan/settings';
+import { readCity, onSettings } from './adhan/settings';
 import { timesFor, localMethodKey } from './adhan/times';
 import { METHODS } from '../praytimes';
 import { WIDGET_CITIES, readRecentCities } from './widgetCities';
-import { readSchool } from '../prayerPrefs';
+import { readSchool, onPrayChange } from '../prayerPrefs';
 import { zonedDate, addDays, zonedTimeToMs, dateKey } from './adhan/schedule';
 import { fmtPrayerTime } from './adhan/format';
 import { hijriParts, hijriMonthName, hijriAdjustment } from '../hijri';
@@ -416,6 +416,9 @@ export function initWidgets() {
   window.addEventListener('nq-widgets-refresh', () => schedulePush());
   onTracker(() => schedulePush(400));
   window.addEventListener('nq-hijri-change', () => schedulePush(300));
+  // city, calculation method or Asr school changed: the prayer widgets follow at once
+  onPrayChange(() => schedulePush(300));
+  onSettings(() => schedulePush(300));
   window.addEventListener('nq-lang-change', () => schedulePush(300));
   window.addEventListener('nq-radio-state', (e) => {
     const p = !!(e && e.detail && e.detail.playing);

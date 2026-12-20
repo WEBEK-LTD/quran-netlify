@@ -18,6 +18,7 @@ const FEATURES = [
   { key: 'prophets',     icon: 'scroll', label: 'قصص الأنبياء' },
   { key: 'quiz',         icon: 'quiz',   label: 'المسابقات' },
   { key: 'recite',       icon: 'mic',    label: 'التسميع (سمّع لنفسك)' },
+  { key: 'rooms',        icon: 'users',  label: 'الغرف الصوتية والرسائل (التطبيق)' },
 ];
 
 const SETTING_TEXT_KEYS = ['app_name', 'description', 'announcement'];
@@ -62,7 +63,7 @@ export default function SettingsTab() {
     save(key, { [key]: v });
   }
 
-  const head = <TabHeader icon="gear" title="الإعدادات" sub="تخصيص التطبيق، وتُطبَّق التغييرات فوراً على الخادم والموقع"/>;
+  const head = <TabHeader icon="gear" title="الإعدادات" sub="تخصيص التطبيق. تُطبَّق التغييرات فوراً على الموقع، وعلى التطبيق المفتوح عند رجوع المستخدم إليه خلال دقائق"/>;
   if (res.loading && !saved) return <div className={styles.tabContent}>{head}<PageLoader/></div>;
   if (res.error && !saved) return (
     <div className={styles.tabContent}>
@@ -104,7 +105,7 @@ export default function SettingsTab() {
 
         <SectionCard icon="bell" title="إعلان للمستخدمين">
           <div className={styles.form}>
-            <SettingRow label="نص الإعلان" hint="يظهر شريطاً أعلى الموقع، والفارغ يُخفيه" status={status.announcement}>
+            <SettingRow label="نص الإعلان" hint="يظهر شريطاً أعلى الموقع والتطبيق، والفارغ يُخفيه. يصل للتطبيق المفتوح خلال دقائق، ولا يرسل إشعاراً (للإشعار استخدم «الإشعارات»)" status={status.announcement}>
               {id => <textarea id={id} className={styles.input} rows={3} maxLength={500}
                 placeholder="مثال: سيتوقف التطبيق للصيانة مساء الجمعة..." {...textProps('announcement')}/>}
             </SettingRow>
@@ -113,7 +114,7 @@ export default function SettingsTab() {
 
         <SectionCard icon="shield" title="الصيانة والأمان">
           <div className={styles.toggleList}>
-            <ToggleRow icon="lock" label="وضع الصيانة" hint="يمنع دخول غير المشرفين إلى الموقع"
+            <ToggleRow icon="lock" label="وضع الصيانة" hint="يمنع دخول غير المشرفين إلى الموقع والتطبيق"
               value={!!saved.maintenance_mode} status={status.maintenance_mode}
               onChange={v => save('maintenance_mode', { maintenance_mode: v })}/>
             <ToggleRow icon="user" label="السماح بالتسجيل" hint="إيقافه يمنع إنشاء حسابات جديدة"
