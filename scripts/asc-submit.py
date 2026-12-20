@@ -21,12 +21,12 @@ VERSION, BUILD = os.environ['APP_VERSION'], os.environ['BUILD_NUMBER']
 REPLACE = os.environ.get('REPLACE') == '1'   # swap the build of a version that is waiting for review
 
 WHATS_NEW = {
-    'ar': '• فيديوهات قصص الأنبياء تعمل الآن داخل صفحة القصة مباشرة.\n• تحسينات وإصلاحات.',
-    'en': '• Stories of the Prophets videos now play right inside the story page.\n• Improvements and fixes.',
-    'tr': '• Peygamber kıssaları videoları artık doğrudan kıssa sayfasında oynatılıyor.\n• İyileştirmeler ve düzeltmeler.',
-    'fr': "• Les vidéos des histoires des prophètes se lisent désormais directement dans la page de l'histoire.\n• Améliorations et corrections.",
-    'ur': '• انبیاء کے قصوں کی ویڈیوز اب قصے کے صفحے کے اندر ہی چلتی ہیں۔\n• بہتریاں اور اصلاحات۔',
-    'id': '• Video kisah para nabi kini diputar langsung di halaman kisah.\n• Peningkatan dan perbaikan.',
+    'ar': "• جديد: «سمّع لنفسك»: اقرأ من حفظك بصوتك، ونتابعك كلمة كلمة، ونعلّم على ما نسيته أو قرأته بخلاف المصحف. ويعمل بدون إنترنت بعد تنزيل ملفاته.\n• خطوط جديدة للمصحف وللتطبيق من الإعدادات لمن يجد صعوبة في القراءة، وخيار الكتابة المبسّطة للمصحف.\n• إعلانات فريق نور القرآن تصلك إشعاراً وتظهر في الصفحة الرئيسية.\n• تحسينات وإصلاحات.",
+    'en': "• New: Recite to yourself. Recite from memory and we follow you word by word, marking what you forgot or read differently from the Mushaf. Works offline once its files are downloaded.\n• New fonts for the Quran text and the app in Settings, for easier reading, and a simple spelling option for the Mushaf.\n• Announcements from the Nur Al-Quran team arrive as notifications and on the home screen.\n• Improvements and fixes.",
+    'tr': "• Yeni: Kendine ezber dinlet. Ezberden oku, seni kelime kelime takip edelim; unuttuğun veya Mushaf'tan farklı okuduğun yerleri işaretleyelim. Dosyaları indirildikten sonra internetsiz çalışır.\n• Ayarlar'da Kuran metni ve uygulama için yeni yazı tipleri ile Mushaf için sade yazım seçeneği.\n• Nur Al-Quran ekibinin duyuruları bildirim olarak ve ana ekranda.\n• İyileştirmeler ve düzeltmeler.",
+    'fr': "• Nouveau : Récitez de mémoire. Récitez et nous vous suivons mot à mot, en signalant ce que vous avez oublié ou lu autrement que le Mushaf. Fonctionne hors ligne une fois ses fichiers téléchargés.\n• Nouvelles polices pour le texte du Coran et l'application dans les Réglages, et une orthographe simple pour le Mushaf.\n• Les annonces de l'équipe Nur Al-Quran arrivent en notification et sur l'accueil.\n• Améliorations et corrections.",
+    'ur': "• نیا: خود کو سنائیں۔ حفظ سے پڑھیں، ہم لفظ بہ لفظ ساتھ چلیں گے اور جو بھولے یا مصحف سے مختلف پڑھا اس پر نشان لگائیں گے۔ فائلیں ڈاؤن لوڈ کرنے کے بعد انٹرنیٹ کے بغیر بھی چلتا ہے۔\n• ترتیبات میں قرآن کے متن اور ایپ کے لیے نئے خطوط، اور مصحف کے لیے سادہ املا کا اختیار۔\n• نور القرآن ٹیم کے اعلانات اطلاع کی صورت میں اور ہوم اسکرین پر۔\n• بہتریاں اور اصلاحات۔",
+    'id': "• Baru: Setor hafalan sendiri. Baca dari hafalan, kami ikuti kata demi kata dan menandai yang terlupa atau dibaca berbeda dari mushaf. Bisa tanpa internet setelah filenya diunduh.\n• Huruf baru untuk teks Al-Quran dan aplikasi di Pengaturan, serta pilihan ejaan sederhana untuk mushaf.\n• Pengumuman tim Nur Al-Quran datang sebagai notifikasi dan di beranda.\n• Peningkatan dan perbaikan.",
 }
 
 
