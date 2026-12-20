@@ -83,8 +83,22 @@ export async function startMic({ onPiece, onLevel, onVoice, record = true } = {}
     catch (e2) { await setAudioMode('media'); throw e2; }
   }
 
+  // from here on a failure must not leave the microphone on
+  let ctx = null;
+  try {
+    return await listen(stream, (c) => { ctx = c; }, { onPiece, onLevel, onVoice, record });
+  } catch (e) {
+    stream.getTracks().forEach((t) => { try { t.stop(); } catch {} });
+    try { ctx && await ctx.close(); } catch {}
+    await setAudioMode('media');
+    throw e;
+  }
+}
+
+async function listen(stream, keepCtx, { onPiece, onLevel, onVoice, record }) {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   const ctx = new Ctx();
+  keepCtx(ctx);
   if (ctx.state === 'suspended') { try { await ctx.resume(); } catch {} }
   const src = ctx.createMediaStreamSource(stream);
   const ratio = ctx.sampleRate / RATE;

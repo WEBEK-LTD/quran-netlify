@@ -54,10 +54,11 @@ function workerCall(msg, transfer) {
 /** Load the phone listener (once per app run). */
 export function loadDevice() {
   if (workerReady) return workerReady;
-  workerReady = (async () => {
+  let mine = null;
+  const ready = (async () => {
     if (packState() !== 'ready') throw new ReciteError('no_pack');
     const urls = await packUrls().catch(() => { throw new ReciteError('no_pack'); });
-    worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+    worker = mine = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
     worker.onmessage = ({ data }) => {
       const w = waiting.get(data.id);
       if (!w) return;
@@ -67,15 +68,18 @@ export function loadDevice() {
     worker.onerror = (e) => {
       waiting.forEach((w) => w.reject(new ReciteError('device', String((e && e.message) || e))));
       waiting.clear();
+      // the worker is gone: the next piece starts a fresh one
+      try { mine.terminate(); } catch {}
+      if (worker === mine) { worker = null; workerReady = null; }
     };
     await workerCall({ type: 'load', base: urls.base, model: 'base', wasm: urls.wasm });
   })();
-  workerReady.catch(() => {
-    workerReady = null;
-    try { worker && worker.terminate(); } catch {}
-    worker = null;
+  workerReady = ready;
+  ready.catch(() => {
+    try { mine && mine.terminate(); } catch {}
+    if (workerReady === ready) { workerReady = null; worker = null; }
   });
-  return workerReady;
+  return ready;
 }
 
 async function deviceHear(samples) {

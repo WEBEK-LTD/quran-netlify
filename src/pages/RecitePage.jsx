@@ -56,11 +56,12 @@ export default function RecitePage() {
   const [surah, setSurah] = useState(init.s);
   const [from, setFrom] = useState(init.a);
   const [to, setTo] = useState(init.b);
+  const [toDraft, setToDraft] = useState(null);   // «إلى الآية» while it is being typed (settled on blur / start)
   const [hide, setHide] = useState(last ? last.hide !== false : true);
   const max = SURAH_AYAH_COUNT[surah - 1];
   const ward = hifz.dailyWard && (!hifz.dailyWard.endSurah || hifz.dailyWard.endSurah === hifz.dailyWard.surah) ? hifz.dailyWard : null;
 
-  const pickSurah = (s) => { setSurah(s); setFrom(1); setTo(Math.min(SURAH_AYAH_COUNT[s - 1], MAX_AYAT)); };
+  const pickSurah = (s) => { setToDraft(null); setSurah(s); setFrom(1); setTo(Math.min(SURAH_AYAH_COUNT[s - 1], MAX_AYAT)); };
   const clampTo = (v) => Math.max(from, Math.min(max, v, from + MAX_AYAT - 1));
 
   // ── where it listens ──
@@ -115,7 +116,9 @@ export default function RecitePage() {
   async function start() {
     setError(''); setNote('');
     const a = Math.max(1, Math.min(from, max));
-    const b = Math.max(a, Math.min(to, max, a + MAX_AYAT - 1));
+    const want = toDraft != null ? (+toDraft || a) : to;
+    const b = Math.max(a, Math.min(want, max, a + MAX_AYAT - 1));
+    setTo(b); setToDraft(null);
     try { localStorage.setItem(LS_LAST, JSON.stringify({ s: surah, a, b, hide })); } catch {}
     setPhase('loading');
     let ayat;
@@ -227,12 +230,12 @@ export default function RecitePage() {
             {(ward || last) && (
               <div className={styles.quick}>
                 {ward && (
-                  <button type="button" className="nq-btn ghost sm" onClick={() => { setSurah(ward.surah); setFrom(ward.startAyah); setTo(Math.min(ward.endAyah, ward.startAyah + MAX_AYAT - 1)); }}>
+                  <button type="button" className="nq-btn ghost sm" onClick={() => { setToDraft(null); setSurah(ward.surah); setFrom(ward.startAyah); setTo(Math.min(ward.endAyah, ward.startAyah + MAX_AYAT - 1)); }}>
                     <Icon name="calendar" />{tr('ورد اليوم')}
                   </button>
                 )}
                 {last && (
-                  <button type="button" className="nq-btn ghost sm" onClick={() => { setSurah(last.s); setFrom(last.a); setTo(last.b); }}>
+                  <button type="button" className="nq-btn ghost sm" onClick={() => { setToDraft(null); setSurah(last.s); setFrom(last.a); setTo(last.b); }}>
                     <Icon name="repeat" />{tr('آخر تسميع: {s} {a}–{b}', { s: surahName(last.s), a: num(last.a), b: num(last.b) })}
                   </button>
                 )}
@@ -248,11 +251,13 @@ export default function RecitePage() {
               <label className={styles.field}>
                 <span>{tr('من الآية')}</span>
                 <input type="number" inputMode="numeric" min={1} max={max} value={from}
-                  onChange={(e) => { const v = Math.max(1, Math.min(max, +e.target.value || 1)); setFrom(v); if (to < v) setTo(v); if (to > v + MAX_AYAT - 1) setTo(v + MAX_AYAT - 1); }} />
+                  onChange={(e) => { setToDraft(null); const v = Math.max(1, Math.min(max, +e.target.value || 1)); setFrom(v); if (to < v) setTo(v); if (to > v + MAX_AYAT - 1) setTo(v + MAX_AYAT - 1); }} />
               </label>
               <label className={styles.field}>
                 <span>{tr('إلى الآية')}</span>
-                <input type="number" inputMode="numeric" min={from} max={max} value={to} onChange={(e) => setTo(clampTo(+e.target.value || from))} />
+                <input type="number" inputMode="numeric" min={from} max={max} value={toDraft ?? to}
+                  onChange={(e) => setToDraft(e.target.value)}
+                  onBlur={() => { if (toDraft != null) { setTo(clampTo(+toDraft || from)); setToDraft(null); } }} />
               </label>
             </div>
             <p className={styles.small}>{tr('حتى {n} آية في المرة الواحدة.', { n: num(MAX_AYAT) })}</p>

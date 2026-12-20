@@ -64,8 +64,15 @@ async function fetchList() {
  * Download what is missing. onProgress({ bytes, total }).
  * → { promise: Promise<'ready'|'cancelled'>, cancel() }   (rejects on failure)
  */
+// The file transfer plugin cannot stop a download half way: «إيقاف» lets the screen go at once,
+// and a download left running in the background is waited for before the next one starts
+// (both would write the same file).
+let running = Promise.resolve();
+
 export function downloadPack(onProgress) {
   let cancelled = false;
+  let onCancel = () => {};
+  const stopped = new Promise((resolve) => { onCancel = resolve; });
   const promise = (async () => {
     const { Filesystem, Directory, FileTransfer } = await plugins();
     const s = load();
@@ -90,13 +97,22 @@ export function downloadPack(onProgress) {
       const { uri } = await Filesystem.getUri({ directory: Directory.LibraryNoCloud, path });
       const url = ORIGIN + f.path;
       let listener = null;
+      await running;
+      if (cancelled) return 'cancelled';
       try {
         try {
           listener = await FileTransfer.addListener('progress', (p) => {
             if (p && p.url === url) report(Math.min(f.size, p.bytes || 0));
           });
         } catch {}
-        await FileTransfer.downloadFile({ url, path: uri, progress: true });
+        const job = FileTransfer.downloadFile({ url, path: uri, progress: true });
+        running = job.catch(() => {});
+        if (await Promise.race([job.then(() => false), stopped.then(() => true)])) {
+          // the rest of this file arrives in the background and is fetched again next time
+          const l = listener; listener = null;
+          running.then(() => { try { l && l.remove(); } catch {} });
+          return 'cancelled';
+        }
         const st = await Filesystem.stat({ directory: Directory.LibraryNoCloud, path });
         if (st.size !== f.size) throw new Error(`size ${st.size} ≠ ${f.size}`);
       } catch (e) {
@@ -110,7 +126,7 @@ export function downloadPack(onProgress) {
     }
     return 'ready';
   })();
-  return { promise, cancel() { cancelled = true; } };
+  return { promise, cancel() { cancelled = true; onCancel(); } };
 }
 
 /** Remove the pack from the phone. */
