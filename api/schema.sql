@@ -226,6 +226,7 @@ CREATE TABLE IF NOT EXISTS broadcasts (
   created_by INT UNSIGNED NULL,
   created_at DATETIME NOT NULL,
   expires_at DATETIME NULL,
+  push_count INT UNSIGNED NULL,
   PRIMARY KEY (id),
   KEY ix_broadcasts_expires (expires_at),
   CONSTRAINT fk_broadcasts_user FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL
@@ -610,13 +611,16 @@ CREATE TABLE IF NOT EXISTS reports (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Push tokens registered by the app (FCM registration token or APNs device token).
+-- Phones that can receive notifications. user_id is NULL for a phone used without an account
+-- (it still gets the admin announcements); lang is the app's language on that phone.
 CREATE TABLE IF NOT EXISTS devices (
   id           INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  user_id      INT UNSIGNED NOT NULL,
+  user_id      INT UNSIGNED NULL,
   provider     ENUM('fcm','apns') NOT NULL,
   token        VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   platform     ENUM('android','ios','web') NOT NULL DEFAULT 'android',
   app_version  VARCHAR(32) NOT NULL DEFAULT '',
+  lang         VARCHAR(5) NULL,
   created_at   DATETIME NOT NULL,
   last_seen_at DATETIME NOT NULL,
   PRIMARY KEY (id),

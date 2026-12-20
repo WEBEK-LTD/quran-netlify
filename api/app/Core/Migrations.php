@@ -14,7 +14,7 @@ namespace NQ\Core;
 final class Migrations
 {
     /** Bump when a step is added below. */
-    public const VERSION = 7;
+    public const VERSION = 8;
 
     /** Whether every column of VERSION is known to exist (false only when an upgrade failed). */
     private static bool $ready = true;
@@ -68,6 +68,23 @@ final class Migrations
         // v6: iOS Live Activity (live_installs, live_items) — new tables, created by createMissingTables() above
         // v7: editable content (stories of the prophets, their audio links, quiz questions) — table
         //     content_items from schema.sql, created by createMissingTables() above
+        // v8: admin announcements as phone notifications to everyone: phones without an account
+        //     (devices.user_id NULL) with their language, and how many phones each announcement went to
+        self::makeNullable('devices', 'user_id', 'INT UNSIGNED NULL');
+        self::addColumn('devices', 'lang', 'VARCHAR(5) NULL AFTER app_version');
+        self::addColumn('broadcasts', 'push_count', 'INT UNSIGNED NULL AFTER expires_at');
+    }
+
+    private static function makeNullable(string $table, string $column, string $definition): void
+    {
+        $nullable = Db::value(
+            'SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?',
+            [$table, $column]
+        );
+        if ($nullable === null || $nullable === 'YES') {
+            return; // no such table yet (schema.sql creates it right) or already done
+        }
+        Db::exec('ALTER TABLE `' . $table . '` MODIFY `' . $column . '` ' . $definition);
     }
 
     private static function addUniqueIndex(string $table, string $name, string $column): void

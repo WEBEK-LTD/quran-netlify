@@ -52,6 +52,14 @@ if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) {
 }
 
 Migrations::ensure();
+if ((int) gmdate('i') === 3) {
+    // once an hour: old queue rows, and phones not seen for months
+    try {
+        Push::cleanup();
+    } catch (\Throwable $e) {
+        fwrite(STDERR, 'cleanup failed: ' . $e->getMessage() . "\n");
+    }
+}
 $until = microtime(true) + $loop;
 $total = ['sent' => 0, 'failed' => 0, 'retry' => 0, 'dropped' => 0];
 $live = ['started' => 0, 'ended' => 0, 'failed' => 0, 'dropped' => 0];

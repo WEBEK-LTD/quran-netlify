@@ -20,6 +20,7 @@ final class RateLimit
         'avatar'  => [10, 3600],
         'riwayat' => [60, 600],   // uncached riwaya texts fetched from upstream, per IP
         'recite'  => [600, 3600], // recitation check: one piece every few seconds, per IP and per user
+        'device'  => [30, 3600],  // a phone registering for notifications (token changes, language changes)
         // community
         'room_chat' => [10, 20],
         'dm' => [30, 60],

@@ -27,6 +27,7 @@ import { isNative } from '../native/platform';
 const AdhanOffBanner = lazy(() => import('../native/adhan/AdhanOffBanner'));
 import Gift from '../tadhkira/Gift';
 import DailyHadithCard from '../hadith/DailyHadithCard';
+import Announcements from '../components/announce/Announcements';
 import { useTadhkira, useTadhkiraEntry, refLabel } from '../tadhkira/useTadhkira';
 
 // Sections grid. `flag` = admin feature switch (settings.features).
@@ -107,6 +108,7 @@ export default function AppHome() {
 
       <div className={styles.body}>
         <NextPrayer tr={tr} />
+        <Announcements />
         {isNative() && <Suspense fallback={null}><AdhanOffBanner /></Suspense>}
         <ContinueReading tr={tr} />
 

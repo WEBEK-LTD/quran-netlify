@@ -13,7 +13,7 @@ import { SURAH_AYAH_COUNT } from '../hifzData';
 import { useHifz } from '../hifzStore';
 import { useAuth } from '../hooks/useAuth';
 import { fetchSurahAyahs, getAudioUrl } from '../api';
-import { useStore } from '../store';
+import { useStoreKeys } from '../store';
 import { buildExpected, createSession, feed, finish, summary } from '../recite/align';
 import { startMic, micErrorKind } from '../recite/mic';
 import { createRecognizer } from '../recite/recognizer';
@@ -36,7 +36,7 @@ export default function RecitePage() {
   const tr = useTr();
   const { user } = useAuth();
   const { hifz, setSurahStatus } = useHifz(user?.id);
-  const { reader } = useStore();
+  const { reader } = useStoreKeys(['reader']);
   const native = isNativeApp();
 
   // ── passage (?s=&a=&b= from the daily portion, else the last one) ──

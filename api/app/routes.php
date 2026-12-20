@@ -35,7 +35,8 @@ return static function (Router $r): void {
     $r->get('/riwayat/audio', [Riwayat::class, 'audio']);
     $r->get('/radio', [Radio::class, 'index']);
     $r->get('/content/{kind}', [Content::class, 'show']);                 // stories, story_media, quiz_* (Core/Content.php)
-    $r->post('/recite/transcribe', [Recite::class, 'transcribe']);        // recitation check: a piece of voice → text (Core/Recite.php)
+    $r->post('/recite/transcribe', [Recite::class, 'transcribe']);
+    $r->post('/devices', [Pub::class, 'registerDevice']);                 // a phone without an account: push token for announcements        // recitation check: a piece of voice → text (Core/Recite.php)
 
     // iOS Live Activity: the adhan countdown started / ended by the server (no account needed)
     $r->post('/live-activity/register', [LiveAct::class, 'register']);
@@ -198,6 +199,7 @@ return static function (Router $r): void {
     $r->post('/admin/users/{id}/message', [Admin::class, 'messageUser']);
     $r->get('/admin/broadcasts', [Admin::class, 'broadcasts']);
     $r->post('/admin/broadcasts', [Admin::class, 'createBroadcast']);
+    $r->get('/admin/broadcasts/reach', [Admin::class, 'broadcastReach']);
     $r->delete('/admin/broadcasts/{id}', [Admin::class, 'deleteBroadcast']);
     $r->get('/admin/settings', [Admin::class, 'settings']);
     $r->put('/admin/settings', [Admin::class, 'saveSettings']);
