@@ -36,7 +36,7 @@ declare -A REV=([base]=fa07a8388b0a3969473357a48146320dd8cfbd36 [small]=2d0929ee
 for m in base small; do
   echo "== $m: ${SRC[$m]}@${REV[$m]:0:10}"
   python -I "$HERE/fetch.py" "${SRC[$m]}" "${REV[$m]}" "$WORK/src-$m"
-  optimum-cli export onnx --model "$WORK/src-$m" --task automatic-speech-recognition-with-past "$WORK/$m"
+  python -I "$HERE/export.py" "$WORK/src-$m" "$WORK/$m"
   mkdir -p "$OUT/v1/$m/onnx"
   python -I "$HERE/quantize.py" "$WORK/$m" "$OUT/v1/$m/onnx"
   python -I "$HERE/generation_config.py" "$WORK/$m"
