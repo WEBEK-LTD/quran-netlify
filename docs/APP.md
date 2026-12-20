@@ -866,6 +866,12 @@ the people in the room and is never recorded or stored — on Apple's definition
 "collected" (real-time only); for Google Play declare *Audio → Voice or sound recordings* as
 *processed ephemerally*, not shared, for App functionality (owner to confirm the wording).
 
+**«سمّع لنفسك» adds** (1.0.4): pieces of the recitation are sent to our server
+(`POST /v1/recite/transcribe`), turned into text and deleted at once (never stored, never used
+for training); the full recording stays on the phone. Same Play entry as the voice rooms —
+*Audio → Voice or sound recordings*: collected, **processed ephemerally**, not shared,
+**optional**, App functionality. Apple: not "collected" (served in real time, not kept).
+
 **Privacy policy update still needed** (`/privacy`): local notifications and the coordinates
 sent to aladhan.com for the adhan schedule. Done (all six languages): the microphone sentence,
 and one paragraph for the community data above (profile, friends/follows/blocks, groups, DMs,
