@@ -7,7 +7,7 @@
 .in { position:relative; z-index:1; display:grid; justify-items:center; gap:14px; text-align:center; padding:38px clamp(18px,5vw,56px) 30px; }
 .eyebrow { display:inline-flex; align-items:center; gap:8px; color:var(--gold); font-family:var(--f-title); font-weight:700; font-size:1.05rem; padding:4px 16px; border-radius:999px; border:var(--bw) solid var(--line2); background:var(--hl); }
 .eyebrow :global(.nq-ico) { width:18px; height:18px; }
-.text { font-family:'Amiri',var(--f-quran); font-size:clamp(1.45rem,3.6vw,1.9rem); line-height:2.05; color:var(--text); max-width:36ch; text-wrap:pretty; margin:0; }
+.text { font-family:var(--f-classic); font-size:clamp(1.45rem,3.6vw,1.9rem); line-height:2.05; color:var(--text); max-width:36ch; text-wrap:pretty; margin:0; }
 :global(:root[data-scheme="dark"]) .text { color:var(--gold2); }
 :global(:root[data-mode="contrast"]) .text { color:#fff; }
 .wait { color:var(--muted); font-family:var(--f-ui); font-size:1rem; }

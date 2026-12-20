@@ -12,6 +12,24 @@
 @import '@fontsource/amiri/700.css';
 @import '@fontsource/amiri-quran/400.css';
 
+/* Fonts a reader can pick in Settings (src/appearance.js → styles/theme.css).
+   Declared here, downloaded by the browser only when the page uses them. */
+@import '@fontsource/scheherazade-new/400.css';
+@import '@fontsource/noto-naskh-arabic/400.css';
+@import '@fontsource/noto-naskh-arabic/500.css';
+@import '@fontsource/noto-naskh-arabic/600.css';
+@import '@fontsource/noto-naskh-arabic/700.css';
+@import '@fontsource/almarai/400.css';
+@import '@fontsource/almarai/700.css';
+@import '@fontsource/almarai/800.css';
+@import '@fontsource/cairo/400.css';
+@import '@fontsource/cairo/500.css';
+@import '@fontsource/cairo/600.css';
+@import '@fontsource/cairo/700.css';
+@import '@fontsource/tajawal/400.css';
+@import '@fontsource/tajawal/500.css';
+@import '@fontsource/tajawal/700.css';
+
 @font-face {
   font-family: 'NQ Kufi';
   font-style: normal;

@@ -1,5 +1,5 @@
-// ─── Appearance: viewing mode, colour-blind palette, text size, motion ──────
-// Stored in localStorage 'nq_appearance' = { mode, cb, size, reduce }.
+// ─── Appearance: viewing mode, colour-blind palette, text size, motion, fonts ─
+// Stored in localStorage 'nq_appearance' = { mode, cb, size, reduce, qfont, uifont }.
 // Applied as attributes on <html> (see styles/theme.css). index.html runs the
 // same logic inline before first paint so the page never flashes.
 import { useSyncExternalStore } from 'react';
@@ -12,8 +12,30 @@ export const MODES = [
   { id: 'contrast', label: 'تباين عالٍ',   hint: 'لضعاف البصر: ألوان واضحة وخط أكبر' },
 ];
 const MODE_IDS = MODES.map(m => m.id);
+
+// Fonts. Each id becomes data-qfont / data-uifont on <html>; styles/theme.css turns it
+// into --f-quran (every Quran text) or --f-ui + --f-title (the app's own text and
+// headings). All are bundled (styles/fonts.css), so they work without internet.
+// `family` is only for drawing each choice in its own font in the pickers.
+export const QURAN_FONTS = [
+  { id: 'amiri-quran',  name: 'أميري قرآن', hint: 'الخط الافتراضي، قريب من المصاحف المطبوعة', family: "'Amiri Quran',serif" },
+  { id: 'scheherazade', name: 'شهرزاد',     hint: 'حروف أكبر وتشكيل أوضح',                    family: "'Scheherazade New','Amiri Quran',serif" },
+  { id: 'naskh',        name: 'النسخ',      hint: 'خط النسخ المألوف في الكتب',                 family: "'Noto Naskh Arabic','Amiri Quran',serif" },
+];
+export const UI_FONTS = [
+  { id: 'default', name: 'الافتراضي', hint: 'بلكس للنصوص والخط الكوفي للعناوين', family: "'NQ Kufi','IBM Plex Sans Arabic',sans-serif" },
+  { id: 'plex',    name: 'بلكس',      hint: 'خط النصوص نفسه في العناوين أيضاً',  family: "'IBM Plex Sans Arabic',sans-serif" },
+  { id: 'almarai', name: 'المراعي',   hint: 'حروف عريضة واضحة جداً',            family: "'Almarai','IBM Plex Sans Arabic',sans-serif" },
+  { id: 'cairo',   name: 'القاهرة',   hint: 'خط حديث سهل القراءة',              family: "'Cairo','IBM Plex Sans Arabic',sans-serif" },
+  { id: 'tajawal', name: 'تجوّل',     hint: 'خط حديث خفيف',                     family: "'Tajawal','IBM Plex Sans Arabic',sans-serif" },
+  { id: 'naskh',   name: 'النسخ',     hint: 'خط الكتب المألوف',                 family: "'Noto Naskh Arabic','IBM Plex Sans Arabic',serif" },
+];
+const QFONT_IDS = QURAN_FONTS.map(f => f.id);
+const UIFONT_IDS = UI_FONTS.map(f => f.id);
+
 const KEY = 'nq_appearance';
-const DEFAULTS = { mode: 'auto', cb: false, size: 100, reduce: false };
+export const APPEARANCE_DEFAULTS = { mode: 'auto', cb: false, size: 100, reduce: false, qfont: 'amiri-quran', uifont: 'default' };
+const DEFAULTS = APPEARANCE_DEFAULTS;
 
 function read() {
   let a = {};
@@ -26,6 +48,8 @@ function read() {
   if (!MODE_IDS.includes(out.mode)) out.mode = 'auto';
   out.size = Math.min(140, Math.max(90, Number(out.size) || 100));
   out.cb = !!out.cb; out.reduce = !!out.reduce;
+  if (!QFONT_IDS.includes(out.qfont)) out.qfont = DEFAULTS.qfont;
+  if (!UIFONT_IDS.includes(out.uifont)) out.uifont = DEFAULTS.uifont;
   return out;
 }
 
@@ -46,6 +70,8 @@ function apply() {
   r.dataset.scheme = scheme;
   r.dataset.cb = state.cb ? 'on' : 'off';
   r.dataset.reduce = state.reduce ? 'on' : 'off';
+  r.dataset.qfont = state.qfont;
+  r.dataset.uifont = state.uifont;
   const base = 16 * state.size / 100 * (state.mode === 'contrast' ? 1.12 : 1);
   r.style.fontSize = base === 16 ? '' : base + 'px';
   // keep the browser UI colour in step

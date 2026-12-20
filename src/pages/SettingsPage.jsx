@@ -6,7 +6,7 @@ import { updateProfile, changePassword, resendVerification, exportMyData } from 
 import { authErrorText, apiErrorText } from '../authErrors';
 import { useStore, setGlobal, savePref } from '../store';
 import { READERS, TRANSLATIONS } from '../data';
-import { MODES, useAppearance, setAppearance } from '../appearance';
+import { MODES, QURAN_FONTS, UI_FONTS, APPEARANCE_DEFAULTS, useAppearance, setAppearance } from '../appearance';
 import { PageHero, Icon, Badge8, toAr } from '../components/ornaments/Ornaments';
 import LangSwitcher from '../components/LangSwitcher';
 import AvatarEditor from '../components/account/AvatarEditor';
@@ -87,6 +87,22 @@ function ModePreview({ id }) {
       <span className={`${styles.pvLine} ${styles.pvShort}`} />
       <span className={styles.pvChip} />
     </span>
+  );
+}
+
+// A row of font choices, each drawn in its own font so the reader sees it before picking.
+function FontPicker({ fonts, value, onPick, sample, quran, label }) {
+  const tr = useTr();
+  return (
+    <div className={styles.fonts} role="group" aria-label={label}>
+      {fonts.map(f => (
+        <button key={f.id} type="button" aria-pressed={value === f.id} className={styles.font} onClick={() => onPick(f.id)}>
+          <span className={quran ? styles.fontSampleQ : styles.fontSample} lang="ar" dir="rtl" style={{ fontFamily: f.family }}>{sample}</span>
+          <span className={styles.modeName}>{value === f.id && <Icon name="check" />}{tr(f.name)}</span>
+          <span className={styles.modeHint}>{tr(f.hint)}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -224,7 +240,7 @@ export default function SettingsPage() {
   async function resetDefaults() {
     const ok = window.confirm(tr('استعادة إعدادات المظهر والقراءة الافتراضية على هذا الجهاز؟ لن يتغيّر حسابك ولا موضع قراءتك ولا محفوظاتك ولا مدينة الصلاة والأذان.'));
     if (!ok) return;
-    setAppearance({ mode: 'auto', cb: false, size: 100, reduce: false });
+    setAppearance(APPEARANCE_DEFAULTS);
     setHijriAdj(setHijriAdjustment(0));
     try { READING_KEYS.forEach(k => localStorage.removeItem(k)); } catch {}
     setGlobal(READING_DEFAULTS);
@@ -282,6 +298,12 @@ export default function SettingsPage() {
               </div>
             </Row>
 
+            <Row icon="pen" title={NATIVE ? tr('خط التطبيق') : tr('خط الموقع')}
+              desc={tr('إن وجدت صعوبة في قراءة الخط في بعض الأماكن، جرّب خطاً آخر. يتغيّر خط النصوص والعناوين والأزرار.')} stack>
+              <FontPicker fonts={UI_FONTS} value={look.uifont} onPick={id => look_({ uifont: id })}
+                sample={tr('السلام عليكم')} label={NATIVE ? tr('خط التطبيق') : tr('خط الموقع')} />
+            </Row>
+
             <Row icon="chart" title={tr('ألوان مناسبة لعمى الألوان')}
               desc={tr('تستبدل ألوان الحالات (تمّ، قيد التنفيذ، تنبيه) بألوان يميّزها الجميع.')}>
               <span className={styles.dots} aria-hidden="true"><i data-c="ok" /><i data-c="warn" /><i data-c="info" /><i data-c="danger" /></span>
@@ -324,6 +346,11 @@ export default function SettingsPage() {
                 <button type="button" aria-pressed={state.fontStyle === 'uthmani'} onClick={() => saveSetting('fontStyle', 'uthmani')}>{t('uthmani') || tr('عثماني')}</button>
                 <button type="button" aria-pressed={state.fontStyle !== 'uthmani'} onClick={() => saveSetting('fontStyle', 'simple')}>{t('simple') || tr('مبسّط')}</button>
               </div>
+            </Row>
+
+            <Row icon="book" title={tr('خط المصحف')} desc={tr('الخط الذي يُكتب به القرآن الكريم في المصحف والآيات في كل الصفحات.')} stack>
+              <FontPicker fonts={QURAN_FONTS} value={look.qfont} onPick={id => look_({ qfont: id })} quran
+                sample="ٱلْحَمْدُ لِلَّهِ" label={tr('خط المصحف')} />
             </Row>
 
             <Row icon="aa" title={tr('حجم خط المصحف')} desc={tr('حجم نص القرآن الكريم في صفحة القراءة.')} stack>
@@ -485,7 +512,7 @@ export default function SettingsPage() {
             <Row icon="globe" title={tr('لغة الواجهة')} desc={tr('تتغيّر القوائم والعناوين فوراً.')}>
               <div className={styles.lang}><LangSwitcher /></div>
             </Row>
-            <Row icon="gear" title={tr('استعادة الإعدادات الافتراضية')} desc={tr('يعيد المظهر وحجم النص وخط المصحف والترجمة والتاريخ الهجري إلى ما كانت عليه أول مرة.')}>
+            <Row icon="gear" title={tr('استعادة الإعدادات الافتراضية')} desc={tr('يعيد المظهر وحجم النص والخطوط والترجمة والتاريخ الهجري إلى ما كانت عليه أول مرة.')}>
               <button type="button" className="nq-btn ghost sm" onClick={resetDefaults}>{tr('استعادة')}</button>
             </Row>
           </Section>

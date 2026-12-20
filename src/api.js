@@ -1,33 +1,38 @@
 import { localAudioUrl } from './audio/nativeDownloads';
-// ─── Surah text (Uthmani) ─────────────────────────────────────────────────────
+// ─── Surah text ───────────────────────────────────────────────────────────────
+// Two scripts, picked in Settings («نوع الخط»): 'uthmani' — the script of the printed
+// Mushaf (ar.uthmani), the default — and 'simple' — modern spelling (quran-simple).
+// Both are bundled in the app (scripts/offline-data.mjs), so they open offline too.
 // Kept in memory for the session and in localStorage for the last few surahs, so
 // reopening the mushaf (or going back to a surah) shows the text at once instead
 // of a skeleton. Requests for the same surah share one fetch.
-const _ayahCache = new Map();      // surah → ayahs
-const _ayahInflight = new Map();   // surah → promise
-const AYAH_LS = 'nq_text_';        // + surah
+const _ayahCache = new Map();      // key → ayahs
+const _ayahInflight = new Map();   // key → promise
+const AYAH_LS = 'nq_text_';        // + key
 const AYAH_LS_INDEX = 'nq_text_idx';
 const AYAH_LS_MAX = 12;
+// the uthmani key stays the bare surah number, as saved by earlier versions
+const textKey = (surahNum, script) => (script === 'simple' ? 's' + surahNum : String(surahNum));
 
-function readCachedAyahs(surahNum) {
-  if (_ayahCache.has(surahNum)) return _ayahCache.get(surahNum);
+function readCachedAyahs(key) {
+  if (_ayahCache.has(key)) return _ayahCache.get(key);
   try {
-    const raw = localStorage.getItem(AYAH_LS + surahNum);
+    const raw = localStorage.getItem(AYAH_LS + key);
     if (!raw) return null;
     const list = JSON.parse(raw);
-    if (Array.isArray(list) && list.length) { _ayahCache.set(surahNum, list); return list; }
+    if (Array.isArray(list) && list.length) { _ayahCache.set(key, list); return list; }
   } catch {}
   return null;
 }
 
-function rememberAyahs(surahNum, list) {
-  _ayahCache.set(surahNum, list);
+function rememberAyahs(key, list) {
+  _ayahCache.set(key, list);
   try {
     let idx = [];
-    try { idx = JSON.parse(localStorage.getItem(AYAH_LS_INDEX) || '[]') || []; } catch {}
-    idx = [surahNum, ...idx.filter(n => n !== surahNum)];
+    try { idx = (JSON.parse(localStorage.getItem(AYAH_LS_INDEX) || '[]') || []).map(String); } catch {}
+    idx = [key, ...idx.filter(n => n !== key)];
     while (idx.length > AYAH_LS_MAX) localStorage.removeItem(AYAH_LS + idx.pop());
-    localStorage.setItem(AYAH_LS + surahNum, JSON.stringify(list));
+    localStorage.setItem(AYAH_LS + key, JSON.stringify(list));
     localStorage.setItem(AYAH_LS_INDEX, JSON.stringify(idx));
   } catch {
     // storage full: the memory copy is enough for this session
@@ -35,32 +40,34 @@ function rememberAyahs(surahNum, list) {
 }
 
 /** The surah's ayahs if they are already on this device (sync), else null. */
-export function cachedSurahAyahs(surahNum) {
-  return readCachedAyahs(surahNum);
+export function cachedSurahAyahs(surahNum, script = 'uthmani') {
+  return readCachedAyahs(textKey(surahNum, script));
 }
 
-export function fetchSurahAyahs(surahNum) {
-  const hit = readCachedAyahs(surahNum);
+export function fetchSurahAyahs(surahNum, script = 'uthmani') {
+  const key = textKey(surahNum, script);
+  const hit = readCachedAyahs(key);
   if (hit) return Promise.resolve(hit);
-  if (_ayahInflight.has(surahNum)) return _ayahInflight.get(surahNum);
-  const p = loadSurahAyahs(surahNum)
-    .then(list => { rememberAyahs(surahNum, list); return list; })
-    .finally(() => { _ayahInflight.delete(surahNum); });
-  _ayahInflight.set(surahNum, p);
+  if (_ayahInflight.has(key)) return _ayahInflight.get(key);
+  const p = loadSurahAyahs(surahNum, script === 'simple')
+    .then(list => { rememberAyahs(key, list); return list; })
+    .finally(() => { _ayahInflight.delete(key); });
+  _ayahInflight.set(key, p);
   return p;
 }
 
 /** Warm the cache for a surah the visitor is likely to open next (fire and forget). */
-export function prefetchSurahAyahs(surahNum) {
-  if (!(surahNum >= 1 && surahNum <= 114) || readCachedAyahs(surahNum) || _ayahInflight.has(surahNum)) return;
-  fetchSurahAyahs(surahNum).catch(() => {});
+export function prefetchSurahAyahs(surahNum, script = 'uthmani') {
+  const key = textKey(surahNum, script);
+  if (!(surahNum >= 1 && surahNum <= 114) || readCachedAyahs(key) || _ayahInflight.has(key)) return;
+  fetchSurahAyahs(surahNum, script).catch(() => {});
 }
 
-async function loadSurahAyahs(surahNum) {
-  // Primary: alquran.cloud (no CORS issues)
+async function loadSurahAyahs(surahNum, simple) {
+  // Primary: alquran.cloud (no CORS issues; answered on the phone by src/native/offlineQuran.js)
   try {
     const res = await fetch(
-      `https://api.alquran.cloud/v1/surah/${surahNum}/ar.uthmani`
+      `https://api.alquran.cloud/v1/surah/${surahNum}/${simple ? 'quran-simple' : 'ar.uthmani'}`
     );
     if (!res.ok) throw new Error('API error');
     const data = await res.json();
@@ -72,12 +79,13 @@ async function loadSurahAyahs(surahNum) {
   } catch (e) {
     // Fallback: quran.com v4 — max 50 verses per page, so paginate.
     // Note: its text has no basmala prefix (Reader only strips it when present).
+    const field = simple ? 'text_imlaei' : 'text_uthmani';
     const verses = [];
     let page = 1;
     let totalPages = 1;
     do {
       const res = await fetch(
-        `https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?language=ar&words=false&fields=text_uthmani&per_page=50&page=${page}`
+        `https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?language=ar&words=false&fields=${field}&per_page=50&page=${page}`
       );
       if (!res.ok) throw new Error('Quran.com API error');
       const data = await res.json();
@@ -88,7 +96,7 @@ async function loadSurahAyahs(surahNum) {
     if (!verses.length) throw new Error('Quran.com API returned no verses');
     return verses.map(v => ({
       number: v.verse_number,
-      text: v.text_uthmani || v.text_imlaei,
+      text: v[field] || v.text_uthmani || v.text_imlaei,
       key: v.verse_key,
     }));
   }

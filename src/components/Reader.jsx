@@ -24,7 +24,7 @@ import { Icon, AyahMark, Badge8, Divider, toAr } from './ornaments/Ornaments';
 import { useTr, num, surahName, revelationLabel } from '../l10n';
 import { coreTr, coreTrNow } from '../locales/core';
 import { quranTr } from '../locales/quran';
-import { buildItems, BASMALA_TEXT, juzRange } from './reader/ayahItems';
+import { buildItems, BASMALA_TEXT, BASMALA_SIMPLE, juzRange } from './reader/ayahItems';
 import AyahActions from './reader/AyahActions';
 import { engine, toggleAudio as toggleEngine } from '../audio/controller';
 import { preconnectAudio } from '../audio/offline';
@@ -150,12 +150,14 @@ export default function Reader() {
   const [searchParams, setSearchParams] = useSearchParams();
   const first = useRef(null);
   if (first.current === null) {
-    const s = getGlobal().currentSurah;
-    first.current = { surah: s, ayahs: cachedSurahAyahs(s) };
+    const g = getGlobal();
+    first.current = { surah: g.currentSurah, ayahs: cachedSurahAyahs(g.currentSurah, g.fontStyle === 'simple' ? 'simple' : 'uthmani') };
   }
   const [ayahs, setAyahs]               = useState(() => first.current.ayahs || []);
   const [loading, setLoading]           = useState(() => !first.current.ayahs);
   const [loadedSurah, setLoadedSurah]   = useState(() => (first.current.ayahs ? first.current.surah : null)); // surah whose ayahs are rendered
+  // «نوع الخط» in Settings: the Mushaf's Uthmani script or modern spelling
+  const script = state.fontStyle === 'simple' ? 'simple' : 'uthmani';
   const [reloadKey, setReloadKey]       = useState(0);    // bump to force a re-fetch (retry)
   const [sel, setSel]                   = useState(null); // { uid, kufi } ayah the tools are for
   const [barOpen, setBarOpen]           = useState(false);
@@ -235,7 +237,7 @@ export default function Reader() {
     setError(null);
 
     if (loadedSurah !== surah) window.scrollTo({ top: 0 });
-    const cached = cachedSurahAyahs(surah);
+    const cached = cachedSurahAyahs(surah, script);
     if (cached) {
       setAyahs(cached);
       setLoadedSurah(surah);
@@ -244,7 +246,7 @@ export default function Reader() {
       setLoading(true);
       setAyahs([]);
       setLoadedSurah(null);
-      fetchSurahAyahs(surah)
+      fetchSurahAyahs(surah, script)
         .then(data => {
           if (cancelled) return;
           setAyahs(data);
@@ -259,10 +261,10 @@ export default function Reader() {
         });
     }
     // the next surah is the likeliest next stop (reading on, or continuous recitation)
-    const id = idle(() => prefetchSurahAyahs(surah + 1));
+    const id = idle(() => prefetchSurahAyahs(surah + 1, script));
     return () => { cancelled = true; cancelIdle(id); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.currentSurah, reloadKey]);
+  }, [state.currentSurah, script, reloadKey]);
 
   const built = useMemo(
     () => (loadedSurah ? buildItems(loadedSurah, ayahs) : { basmala: false, basmalaKufi: null, items: [] }),
@@ -566,7 +568,8 @@ export default function Reader() {
   const surah      = state.currentSurah;
   const meta       = SURAHS_META[surah - 1];
   const [j1, j2]   = juzRange(surah);
-  const quranFont  = state.fontStyle === 'uthmani' ? 'var(--f-quran)' : 'var(--f-ui)';
+  // both scripts in the Quran font picked in Settings (it carries all the marks)
+  const quranFont  = 'var(--f-quran)';
   const transDir   = /^(ur|fa)\./.test(state.translation || '') ? 'rtl' : 'ltr';
   const hasTrans   = state.translation && state.translation !== 'none';
   const ready      = !loading && !error && loadedSurah === surah;
@@ -593,7 +596,7 @@ export default function Reader() {
       data-basmala=""
       lang="ar" dir="rtl"
       style={{ fontFamily: quranFont }}>
-      {BASMALA_TEXT}
+      {script === 'simple' ? BASMALA_SIMPLE : BASMALA_TEXT}
     </p>
   );
 

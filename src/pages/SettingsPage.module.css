@@ -52,6 +52,16 @@
 .modeName :global(.nq-ico) { color: var(--gold); width: 1.1em; height: 1.1em; }
 .modeHint { color: var(--muted); font-size: .78rem; line-height: 1.5; }
 
+/* font choices (each drawn in its own font) */
+.fonts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.font { display: grid; gap: 4px; align-content: start; text-align: center; padding: 12px 10px 14px; border-radius: 16px; border: var(--bw) solid var(--line); background: var(--raise); color: var(--text); transition: border-color .2s, box-shadow .2s; }
+.font:hover { border-color: var(--line2); }
+.font[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 3px var(--hl); background: var(--surface); }
+:global(:root[data-mode="contrast"]) .font[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 2px; }
+.fontSample { font-size: 1.35rem; line-height: 1.7; color: var(--gold2); }
+.fontSampleQ { font-size: 1.5rem; line-height: 2.1; color: var(--gold2); overflow-wrap: anywhere; }
+:global(:root[data-scheme="light"]) .fontSample, :global(:root[data-scheme="light"]) .fontSampleQ { color: var(--gold); }
+
 /* the little previews — fixed colours on purpose: each shows its own mode */
 .preview { --pb: #060D0A; --ps: #0E1C16; --pg: #D6B267; --pt: #F1EBDC; --pl: #1F3A2E;
   position: relative; display: block; height: 92px; border-radius: 12px; overflow: hidden;
@@ -156,6 +166,7 @@
   .modes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .modes > :first-child { grid-column: 1 / -1; }
   .modes > :first-child .preview { height: 72px; }
+  .fonts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .row:not(.rowStack) .rowText { flex: 1 1 auto; }
   .dots { display: none; }
   .who { flex: 1 1 calc(100% - 84px); }

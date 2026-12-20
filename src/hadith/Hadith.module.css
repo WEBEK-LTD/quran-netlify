@@ -20,7 +20,7 @@
 .sec { min-width:0; }
 
 /* Hadith Arabic: Amiri (naskh) — the site's face for Arabic that is not the Quran */
-.ar { font-family:'Amiri',var(--f-quran); font-size:1.28rem; line-height:2.05; color:var(--text); text-align:start; text-wrap:pretty; overflow-wrap:anywhere; }
+.ar { font-family:var(--f-classic); font-size:1.28rem; line-height:2.05; color:var(--text); text-align:start; text-wrap:pretty; overflow-wrap:anywhere; }
 .big { font-size:clamp(1.45rem,3.9vw,1.9rem); line-height:2.15; text-align:justify; text-align-last:start; }
 .narr { color:var(--muted); font-size:.86em; }
 .quote { color:var(--text); }

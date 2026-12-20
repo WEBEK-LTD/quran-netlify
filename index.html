@@ -137,6 +137,8 @@
           r.setAttribute("data-cb", a.cb ? "on" : "off");
           r.setAttribute("data-reduce", a.reduce ? "on" : "off");
           if (a.size && a.size !== 100) r.style.fontSize = (16 * a.size / 100) + "px";
+          if (/^[a-z-]{2,20}$/.test(a.qfont || "")) r.setAttribute("data-qfont", a.qfont);
+          if (/^[a-z-]{2,20}$/.test(a.uifont || "")) r.setAttribute("data-uifont", a.uifont);
         } catch (e) {}
       })();
     </script>
