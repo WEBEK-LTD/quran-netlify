@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sun: the sunnah of the hour -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M8.2,12a3.8,3.8 0 1,0 7.6,0a3.8,3.8 0 1,0 -7.6,0z" android:fillColor="#00000000" android:strokeColor="@color/nq_w_gold" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M12,3V5.2M12,18.8V21M3,12H5.2M18.8,12H21M5.6,5.6L7.2,7.2M16.8,16.8L18.4,18.4M5.6,18.4L7.2,16.8M16.8,7.2L18.4,5.6" android:fillColor="#00000000" android:strokeColor="@color/nq_w_gold" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

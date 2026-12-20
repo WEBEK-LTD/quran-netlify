@@ -41,4 +41,36 @@
     <string name="nq_w_radio_desc">Stasiun terakhir yang kamu dengar</string>
     <string name="nq_w_qiyam">Qiyamul Lail dan Duha</string>
     <string name="nq_w_qiyam_desc">Sepertiga malam terakhir dan waktu duha</string>
+    <!-- widget settings, the widget's radio, and the widget picker previews -->
+    <string name="nq_cfg_city">Kota</string>
+    <string name="nq_cfg_my_city">Kota saya di aplikasi</string>
+    <string name="nq_cfg_dhikr">Zikir</string>
+    <string name="nq_cfg_current_dhikr">Zikir tasbih saat ini</string>
+    <string name="nq_cfg_open_app">Buka aplikasi sekali untuk melihat pilihan</string>
+    <string name="nq_radio_playing">Sedang diputar</string>
+    <string name="nq_radio_connecting">Menghubungkan…</string>
+    <string name="nq_radio_stop">Berhenti</string>
+    <string name="nq_radio_failed">Stasiun tidak dapat diputar. Buka di aplikasi</string>
+    <string name="nq_pv_fajr">Subuh</string>
+    <string name="nq_pv_sunrise">Terbit</string>
+    <string name="nq_pv_dhuhr">Zuhur</string>
+    <string name="nq_pv_asr">Asar</string>
+    <string name="nq_pv_maghrib">Magrib</string>
+    <string name="nq_pv_isha">Isya</string>
+    <string name="nq_pv_morning">Zikir pagi</string>
+    <string name="nq_pv_start">Mulai</string>
+    <string name="nq_pv_hday">12</string>
+    <string name="nq_pv_hmonth">Ramadan 1448</string>
+    <string name="nq_pv_duha">Shalat Duha</string>
+    <string name="nq_pv_rakat2">2 rakaat</string>
+    <string name="nq_pv_surah">Surah Al-Mulk</string>
+    <string name="nq_pv_range">Ayat 1–10</string>
+    <string name="nq_pv_station">Radio Al-Qur’an</string>
+    <string name="nq_pv_play">Putar</string>
+    <string name="nq_pv_last_third">Sepertiga malam terakhir</string>
+    <string name="nq_pv_ayah_ref">Al-Fatihah · 2</string>
+    <string name="nq_pv_resume">Lanjutkan: Al-Baqarah 255</string>
+    <string name="nq_pv_pct">42%</string>
+    <string name="nq_pv_rakat_of">6 dari 12 rakaat</string>
+    <string name="nq_pv_of_five">3 dari 5</string>
 </resources>

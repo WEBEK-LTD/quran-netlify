@@ -6,6 +6,7 @@ namespace NQ\Controllers;
 use NQ\Core\ApiError;
 use NQ\Core\Db;
 use NQ\Core\Integrations;
+use NQ\Core\Push;
 use NQ\Core\RateLimit;
 use NQ\Core\Reply;
 use NQ\Core\Request;
@@ -62,6 +63,16 @@ final class PublicController
             [Db::now()]
         );
         return array_map([self::class, 'broadcastShape'], $rows);
+    }
+
+    /**
+     * POST /devices — a phone used without an account registers its push token, so it receives the
+     * admin announcements. Signed-in phones use POST /me/devices (same body).
+     */
+    public static function registerDevice(Request $r): Reply
+    {
+        RateLimit::hit('device', RateLimit::subjects($r));
+        return Reply::created(Push::saveDevice($r->user !== null ? (int) $r->user['id'] : null, $r->body()));
     }
 
     public static function leaderboard(Request $r): array

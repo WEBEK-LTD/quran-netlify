@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget picker preview (Android 12+): static sample content; follows the device's language direction -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="@drawable/nq_widget_bg"
+    android:padding="12dp">
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:layout_width="14dp" android:layout_height="14dp" android:src="@drawable/nq_ic_qiyam" android:importantForAccessibility="no" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="5dp" android:text="@string/nq_w_qiyam" android:textSize="12sp" android:textColor="@color/nq_w_gold" android:textStyle="bold" android:maxLines="1" />
+    </LinearLayout>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nq_pv_last_third" android:textSize="13sp" android:textColor="@color/nq_w_muted" android:maxLines="2" android:gravity="center" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="01:22" android:textSize="22sp" android:textColor="@color/nq_w_gold" android:textStyle="bold" android:maxLines="2" android:gravity="center" />
+</LinearLayout>

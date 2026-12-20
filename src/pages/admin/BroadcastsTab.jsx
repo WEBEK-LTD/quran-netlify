@@ -1,6 +1,8 @@
-// Broadcasts (الإشعارات): compose with type/expiry, list, delete.
+// Broadcasts (الإشعارات): compose with type/expiry, list, delete. Each one shows on the app's home
+// screen and «لوحتي», and (unless unticked) goes out as a phone notification to every phone that
+// allowed notifications, with or without an account (Push::broadcast on the server).
 import { useState, useId } from 'react';
-import { listBroadcasts, createBroadcast, deleteBroadcast } from '../../adminApi';
+import { listBroadcasts, createBroadcast, deleteBroadcast, broadcastReach } from '../../adminApi';
 import { Icon } from '../../components/ornaments/Ornaments';
 import {
   styles, errMsg, useLoader, useTimers, TabHeader, SectionCard, Pill, Ico,
@@ -15,6 +17,9 @@ const BROADCAST_TYPES = {
 
 export default function BroadcastsTab() {
   const list = useLoader(() => listBroadcasts(), []);
+  const reach = useLoader(() => broadcastReach(), []);
+  const [push,    setPush]    = useState(true);
+  const [lastPush, setLastPush] = useState(null);
   const [title,   setTitle]   = useState('');
   const [body,    setBody]    = useState('');
   const [type,    setType]    = useState('info');
@@ -32,9 +37,10 @@ export default function BroadcastsTab() {
     setSending(true); setError(null);
     try {
       const created = await createBroadcast({
-        title: title.trim(), body: body.trim(), type,
+        title: title.trim(), body: body.trim(), type, push,
         expires_at: expires ? new Date(expires).toISOString() : undefined,
       });
+      setLastPush(push ? (created && created.push_count != null ? created.push_count : 0) : null);
       setTitle(''); setBody(''); setType('info'); setExpires('');
       setSent(true); later(() => setSent(false), 2500);
       if (created && created.id != null) list.setData(d => [created, ...(Array.isArray(d) ? d.filter(b => b.id !== created.id) : [])]);
@@ -65,7 +71,7 @@ export default function BroadcastsTab() {
 
   return (
     <div className={styles.tabContent}>
-      <TabHeader icon="bell" title="الإشعارات" sub="إعلانات تظهر لجميع الأعضاء في صفحة «لوحتي» حتى تُحذف أو ينتهي وقتها"/>
+      <TabHeader icon="bell" title="الإشعارات" sub="إعلان يصل كإشعار على هواتف المستخدمين، ويظهر في الصفحة الرئيسية للتطبيق وصفحة «لوحتي» حتى يُحذف أو ينتهي وقته"/>
       <div className={styles.broadcastGrid}>
         <SectionCard icon="pen" title="إشعار جديد" as="div" className={styles.composeCard}>
           <form onSubmit={send} className={styles.form}>
@@ -95,12 +101,33 @@ export default function BroadcastsTab() {
               <input id={eid} type="datetime-local" className={styles.input}
                 value={expires} onChange={e => setExpires(e.target.value)}/>
             </div>
+            <label className={styles.pushRow}>
+              <input type="checkbox" checked={push} onChange={e => setPush(e.target.checked)}/>
+              <span>
+                <b>أرسله إشعاراً على الهواتف</b>
+                <span className={styles.fieldHint}>
+                  {reach.data
+                    ? <>سيصل إلى <b className="nq-num">{reach.data.total}</b> جهاز سمح بالإشعارات
+                        (أندرويد <span className="nq-num">{reach.data.android}</span>، آيفون <span className="nq-num">{reach.data.ios}</span>
+                        · بحساب <span className="nq-num">{reach.data.members}</span>، بدون حساب <span className="nq-num">{reach.data.visitors}</span>)</>
+                    : reach.error ? 'تعذّر معرفة عدد الأجهزة الآن.' : '…'}
+                </span>
+                {reach.data && (!reach.data.fcm || !reach.data.apns) && (
+                  <span className={styles.fieldHint}>
+                    ⚠ {!reach.data.fcm && 'إشعارات أندرويد غير مضبوطة (Firebase)'}{!reach.data.fcm && !reach.data.apns && '، و'}{!reach.data.apns && 'إشعارات آيفون غير مضبوطة (Apple)'} — من «التكاملات».
+                  </span>
+                )}
+              </span>
+            </label>
             {error && <FormError text={error}/>}
             <button type="submit" className={`nq-btn gold ${styles.wide}`}
               disabled={sending || !title.trim() || !body.trim()}>
               {sending ? 'جارٍ الإرسال...' : sent ? <><Icon name="check"/>تم الإرسال</> : <><Ico name="send"/>إرسال للجميع</>}
             </button>
-            <p className={styles.note}>يظهر الإشعار في لوحة المستخدم (صفحة «لوحتي») لجميع الأعضاء حتى يُحذف أو ينتهي.</p>
+            {lastPush != null && (
+              <p className={styles.note} role="status">أُرسل إلى قائمة الإرسال لـ <b className="nq-num">{lastPush}</b> جهاز؛ يصل خلال دقائق.</p>
+            )}
+            <p className={styles.note}>يظهر الإعلان في الصفحة الرئيسية للتطبيق وصفحة «لوحتي» للجميع حتى يُحذف أو ينتهي. الإشعار يصل لمن سمح بالإشعارات على هاتفه، وفي إصدار التطبيق 1.0.4 وما بعده يصل أيضاً لمن يستخدم التطبيق بدون حساب.</p>
           </form>
         </SectionCard>
 
@@ -128,6 +155,7 @@ export default function BroadcastsTab() {
                   <span className={styles.bDate}>
                     <Icon name="timer"/>{timeAgo(b.created_at)}
                     {b.expires_at && !expired && ` · ينتهي ${fmtDate(b.expires_at)}`}
+                    {b.push_count != null && <> · <Icon name="phone"/> <span className="nq-num">{b.push_count}</span> جهاز</>}
                   </span>
                 </li>
               );

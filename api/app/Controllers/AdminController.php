@@ -11,6 +11,7 @@ use NQ\Core\Db;
 use NQ\Core\Http;
 use NQ\Core\Integrations;
 use NQ\Core\Mailer;
+use NQ\Core\Push;
 use NQ\Core\Reply;
 use NQ\Core\Request;
 use NQ\Core\Settings;
@@ -207,7 +208,16 @@ final class AdminController
     public static function broadcasts(Request $r): array
     {
         Auth::requireAdmin($r);
-        return array_map([PublicController::class, 'broadcastShape'], Db::all('SELECT * FROM broadcasts ORDER BY id DESC LIMIT 500'));
+        return array_map(static fn (array $b): array => PublicController::broadcastShape($b) + [
+            'push_count' => isset($b['push_count']) ? (int) $b['push_count'] : null,
+        ], Db::all('SELECT * FROM broadcasts ORDER BY id DESC LIMIT 500'));
+    }
+
+    /** GET /admin/broadcasts/reach — how many phones a notification would reach now. */
+    public static function broadcastReach(Request $r): array
+    {
+        Auth::requireAdmin($r);
+        return Push::reach() + ['fcm' => Push::fcmServiceAccount() !== null, 'apns' => Push::apnsConfigured()];
     }
 
     public static function createBroadcast(Request $r): Reply
@@ -222,8 +232,14 @@ final class AdminController
             'INSERT INTO broadcasts (title, body, type, created_by, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)',
             [$title, $body, $type, $me, Db::now(), $exp !== null ? substr($exp, 0, 19) : null]
         );
-        self::audit($r, 'broadcast.create', 'broadcast:' . $id, ['title' => $title]);
-        return Reply::created(PublicController::broadcastShape((array) Db::one('SELECT * FROM broadcasts WHERE id = ?', [$id])));
+        // also as a phone notification (on unless the admin unticked it)
+        $pushed = null;
+        if (($b['push'] ?? true) !== false) {
+            $pushed = Push::broadcast($title, mb_substr(trim(preg_replace('/\s+/u', ' ', $body) ?? $body), 0, 300), ['path' => '/', 'broadcast' => $id]);
+            Db::exec('UPDATE broadcasts SET push_count = ? WHERE id = ?', [$pushed, $id]);
+        }
+        self::audit($r, 'broadcast.create', 'broadcast:' . $id, ['title' => $title, 'pushed' => $pushed]);
+        return Reply::created(PublicController::broadcastShape((array) Db::one('SELECT * FROM broadcasts WHERE id = ?', [$id])) + ['push_count' => $pushed]);
     }
 
     public static function deleteBroadcast(Request $r): \stdClass

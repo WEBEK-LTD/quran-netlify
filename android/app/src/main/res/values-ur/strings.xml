@@ -41,4 +41,36 @@
     <string name="nq_w_radio_desc">آخری اسٹیشن جو آپ نے سنا</string>
     <string name="nq_w_qiyam">تہجد اور چاشت</string>
     <string name="nq_w_qiyam_desc">رات کا آخری تہائی اور چاشت کا وقت</string>
+    <!-- widget settings, the widget's radio, and the widget picker previews -->
+    <string name="nq_cfg_city">شہر</string>
+    <string name="nq_cfg_my_city">ایپ میں میرا شہر</string>
+    <string name="nq_cfg_dhikr">ذکر</string>
+    <string name="nq_cfg_current_dhikr">تسبیح کا موجودہ ذکر</string>
+    <string name="nq_cfg_open_app">انتخاب دیکھنے کے لیے ایپ ایک بار کھولیں</string>
+    <string name="nq_radio_playing">اب چل رہا ہے</string>
+    <string name="nq_radio_connecting">رابطہ ہو رہا ہے…</string>
+    <string name="nq_radio_stop">روکیں</string>
+    <string name="nq_radio_failed">اسٹیشن نہیں چل سکا، ایپ میں کھولیں</string>
+    <string name="nq_pv_fajr">فجر</string>
+    <string name="nq_pv_sunrise">طلوع آفتاب</string>
+    <string name="nq_pv_dhuhr">ظہر</string>
+    <string name="nq_pv_asr">عصر</string>
+    <string name="nq_pv_maghrib">مغرب</string>
+    <string name="nq_pv_isha">عشاء</string>
+    <string name="nq_pv_morning">صبح کے اذکار</string>
+    <string name="nq_pv_start">شروع کریں</string>
+    <string name="nq_pv_hday">۱۲</string>
+    <string name="nq_pv_hmonth">رمضان ۱۴۴۸</string>
+    <string name="nq_pv_duha">نمازِ چاشت</string>
+    <string name="nq_pv_rakat2">دو رکعتیں</string>
+    <string name="nq_pv_surah">سورۃ الملک</string>
+    <string name="nq_pv_range">آیات ۱–۱۰</string>
+    <string name="nq_pv_station">قرآن کریم ریڈیو</string>
+    <string name="nq_pv_play">چلائیں</string>
+    <string name="nq_pv_last_third">رات کا آخری تہائی</string>
+    <string name="nq_pv_ayah_ref">الفاتحة · ۲</string>
+    <string name="nq_pv_resume">جاری رکھیں: البقرة ۲۵۵</string>
+    <string name="nq_pv_pct">۴۲٪</string>
+    <string name="nq_pv_rakat_of">۱۲ میں سے ۶ رکعات</string>
+    <string name="nq_pv_of_five">۵ میں سے ۳</string>
 </resources>

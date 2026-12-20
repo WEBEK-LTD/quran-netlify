@@ -64,7 +64,7 @@ array_map('unlink', glob($LOCAL . '/storage/schema-*.version') ?: []);
 req('GET', '/health');
 check('Migrations recreate missing community tables from schema.sql (v4) and add community_profiles.terms_accepted_at (v5)', (int) $q1("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'dictionary_words'") === 1
     && (int) $q1("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'community_profiles' AND COLUMN_NAME = 'terms_accepted_at'") === 1
-    && (int) @file_get_contents((string) (glob($LOCAL . '/storage/schema-*.version')[0] ?? '')) === 5);
+    && (int) @file_get_contents((string) (glob($LOCAL . '/storage/schema-*.version')[0] ?? '')) === nqSchemaVersion());
 
 // ── Keys: LiveKit, FCM service account (RSA), APNs .p8 (EC P-256) — test keys made here, endpoints = the stand-ins
 $LK_KEY = 'APItestkey';
@@ -191,6 +191,16 @@ check('bio + facebook/instagram saved (https normalised)', $pf['status'] === 200
     && (data($pf)['profile']['bio'] ?? '') === 'طالب علم', desc($pf));
 req('PATCH', '/me/community-profile', ['dm_policy' => 'friends', 'is_private' => true], $W2);
 req('PATCH', '/me/community-profile', ['dm_policy' => 'everyone'], $M2);
+
+// Runtime migration v8: phones without an account (devices.user_id NULL + lang), announcement counts
+$db->exec('ALTER TABLE devices DROP COLUMN lang, MODIFY user_id INT UNSIGNED NOT NULL');
+$db->exec('ALTER TABLE broadcasts DROP COLUMN push_count');
+array_map('unlink', glob($LOCAL . '/storage/schema-*.version') ?: []);
+req('GET', '/health');
+check('Migrations v8: devices.user_id may be empty, devices.lang and broadcasts.push_count added',
+    (string) $q1("SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'devices' AND COLUMN_NAME = 'user_id'") === 'YES'
+    && (int) $q1("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND ((TABLE_NAME = 'devices' AND COLUMN_NAME = 'lang') OR (TABLE_NAME = 'broadcasts' AND COLUMN_NAME = 'push_count'))") === 2
+    && (int) @file_get_contents((string) (glob($LOCAL . '/storage/schema-*.version')[0] ?? '')) === nqSchemaVersion());
 
 // ── Devices (push)
 $FCM_M2 = 'fcm-m2-' . str_repeat('a', 40);
@@ -666,6 +676,31 @@ $netag = hdr($nn, 'etag');
 check('notifications ETag → 304', req('GET', '/me/notifications', null, $W1 + ['headers' => ['If-None-Match' => $netag]])['status'] === 304);
 req('POST', '/me/notifications/read', ['all' => true], $W1);
 check('mark all read → unread 0', (data(req('GET', '/me/notifications', null, $W1))['unread'] ?? -1) === 0);
+
+// ── Admin announcements as phone notifications, to phones used without an account too
+$guestTok = 'guest-' . str_repeat('c', 40);
+$gd = req('POST', '/devices', ['provider' => 'fcm', 'token' => $guestTok, 'platform' => 'android', 'app_version' => '1.0.4 (60)', 'lang' => 'en'], ['client' => 'app']);
+$gBad = req('POST', '/devices', ['provider' => 'fcm', 'token' => 'x'], ['client' => 'app']);
+check('POST /devices without an account → 201 (no user, language kept); bad token → 422', $gd['status'] === 201 && $gBad['status'] === 422
+    && $q1('SELECT user_id FROM devices WHERE token = ?', [$guestTok]) === null && (string) $q1('SELECT lang FROM devices WHERE token = ?', [$guestTok]) === 'en', desc($gd));
+$reach = req('GET', '/admin/broadcasts/reach', null, $tadm);
+check('admin: how many phones an announcement reaches (members + visitors)', $reach['status'] === 200
+    && (data($reach)['visitors'] ?? 0) >= 1 && (data($reach)['members'] ?? 0) >= 1 && (data($reach)['fcm'] ?? null) === true, desc($reach));
+check('…admins only', req('GET', '/admin/broadcasts/reach', null, $M1)['status'] === 403);
+$fBefore = count($pushes('fcm_send'));
+$ann = req('POST', '/admin/broadcasts', ['title' => 'إعلان للجميع', 'body' => "نص\n\nالإعلان"], $tadm);
+$annNo = req('POST', '/admin/broadcasts', ['title' => 'للوحة فقط', 'body' => 'بدون إشعار', 'push' => false], $tadm);
+$cli2 = [];
+exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($LOCAL . '/tools/push-worker.php') . ' 2>&1', $cli2);
+$newF = array_slice($pushes('fcm_send'), $fBefore);
+$toGuest = array_values(array_filter($newF, static fn ($p) => str_contains((string) $p['body'], $guestTok)));
+check('announcement → a phone notification for every phone (visitor included, «news» channel, one line); push:false sends none',
+    $ann['status'] === 201 && (data($ann)['push_count'] ?? 0) >= 2 && array_key_exists('push_count', (array) data($annNo)) && data($annNo)['push_count'] === null
+    && count($toGuest) === 1 && str_contains((string) $toGuest[0]['body'], '"channel_id":"news"') && str_contains((string) $toGuest[0]['body'], 'نص الإعلان')
+    && !str_contains(implode('', array_column($newF, 'body')), 'بدون إشعار'), desc($ann) . ' ' . json_encode(array_column($newF, 'body'), JSON_UNESCAPED_UNICODE));
+$abl = req('GET', '/admin/broadcasts', null, $tadm);
+$annRow = array_values(array_filter((array) data($abl), static fn ($x) => ($x['id'] ?? 0) === (data($ann)['id'] ?? -1)))[0] ?? [];
+check('admin list shows how many phones each announcement went to', ($annRow['push_count'] ?? null) === (data($ann)['push_count'] ?? -1), desc($abl));
 
 // ── Account deletion: rooms closed, founded groups handed over
 $delAcc = req('DELETE', '/auth/account', ['password' => 'community-pass-1'], $M2);

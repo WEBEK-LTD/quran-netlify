@@ -17,6 +17,13 @@ test('FCM data (flat strings) → screens', () => {
   assert.equal(routeForPush({ type: 'reminder_cancelled', room_id: '4' }), '/notifications');
 });
 
+test('admin announcements open the screen they name, else the home screen', () => {
+  assert.equal(routeForPush({ type: 'news', path: '/', broadcast: '3' }), '/');
+  assert.equal(routeForPush({ type: 'news', data: { path: '/hifz' } }), '/hifz');
+  assert.equal(routeForPush({ type: 'news', path: 'https://evil.example/' }), '/');
+  assert.equal(routeForPush({ type: 'news' }), '/');
+});
+
 test('APNs payload (top-level type, nested data) is flattened', () => {
   const apns = { aps: { alert: { title: 'x', body: 'y' } }, type: 'dm', data: { conversation_id: 77, user_id: 2 } };
   assert.equal(routeForPush(apns), '/messages/77');

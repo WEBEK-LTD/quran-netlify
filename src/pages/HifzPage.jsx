@@ -13,6 +13,7 @@ import { setGlobal } from '../store';
 import { PageHero, Icon, Badge8, Pattern, Divider, toAr } from '../components/ornaments/Ornaments';
 import { num, surahName, revelationLabel, intlLocale, isRtl } from '../l10n';
 import { useHifzTr, hifzTrNow } from '../locales/hifz';
+import { usePublicSettings, featureOn } from '../hooks/usePublicSettings';
 import styles from './HifzPage.module.css';
 
 // status → label, css class, glyph (glyph shows only with data-cb="on" / contrast)
@@ -77,6 +78,7 @@ export default function HifzPage() {
     hifz, setSurahStatus, setDailyWard, markWardDone,
     completedSurahs, inProgressSurahs, memorizedAyahs, progressPct, todayDone, streak, bestStreak,
   } = useHifz(user?.id);
+  const reciteOn = featureOn(usePublicSettings(), 'recite');
 
   const [mapView,    setMapView]    = useState('map');       // map | list
   const [picked,     setPicked]     = useState(null);        // surah number in the status sheet
@@ -233,6 +235,7 @@ export default function HifzPage() {
         ) : (
           <button type="button" className="nq-btn gold" onClick={goToWard}><Icon name="sun" />{tr('حدّد وردك اليومي')}</button>
         )}
+        {reciteOn && <Link className="nq-btn ghost" to="/recite"><Icon name="mic" />{tr('سمّع لنفسك')}</Link>}
         <Link className="nq-btn ghost" to="/dashboard"><Icon name="chart" />{tr('لوحة التقدّم')}</Link>
       </PageHero>
 
@@ -412,6 +415,9 @@ export default function HifzPage() {
                     <button type="button" className={`nq-btn ${todayDone ? 'ghost' : 'gold'}`} onClick={markWardDone} disabled={todayDone}>
                       <Icon name="check" />{todayDone ? tr('تمّ ورد اليوم') : tr('أنهيت وردي')}
                     </button>
+                    {reciteOn && ward.mode !== 'juz' && (!ward.endSurah || ward.endSurah === ward.surah) && (
+                      <Link className="nq-btn ghost" to={`/recite?s=${ward.surah}&a=${ward.startAyah}&b=${ward.endAyah}`}><Icon name="mic" />{tr('سمّع وردك')}</Link>
+                    )}
                     <button type="button" className="nq-btn ghost" onClick={() => setWardOpen(true)}><Icon name="pen" />{tr('تغيير الورد')}</button>
                   </div>
                 </div>

@@ -1,12 +1,12 @@
-// ─── Settings: appearance, reading, account, language ───────────────────────
+// ─── Settings: appearance, reading, prayer & adhan, account, language ───────
 import { useAuth, displayNameOf, avatarOf } from '../hooks/useAuth';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { updateProfile, changePassword, resendVerification, exportMyData } from '../backend';
 import { authErrorText, apiErrorText } from '../authErrors';
 import { useStore, setGlobal, savePref } from '../store';
 import { READERS, TRANSLATIONS } from '../data';
-import { MODES, useAppearance, setAppearance } from '../appearance';
+import { MODES, QURAN_FONTS, UI_FONTS, APPEARANCE_DEFAULTS, useAppearance, setAppearance } from '../appearance';
 import { PageHero, Icon, Badge8, toAr } from '../components/ornaments/Ornaments';
 import LangSwitcher from '../components/LangSwitcher';
 import AvatarEditor from '../components/account/AvatarEditor';
@@ -17,10 +17,26 @@ import { formatHijri, hijriAdjustment, setHijriAdjustment } from '../hijri';
 import QuranDownload, { fmtSize } from '../components/QuranDownload';
 import { wholeQuranSupported, offlineSummary, removeOfflineAudio, onOfflineChange, onQuranJob } from '../audio/offline';
 import { readerName } from '../components/reader/readerNames';
+import StoreBadges from '../components/StoreBadges';
+import { isNative } from '../native/platform';
+import {
+  METHODS, SCHOOLS, currentMethod, setMethod, readSchool, setSchool, readPlace, onPrayChange,
+} from '../prayerPrefs';
+
+// App only: adhan, daily ayah and daily-ward reminders (the website never downloads it)
+const NativeAdhanSettings = lazy(() => import('../native/NativeAdhanSettings'));
+const NATIVE = isNative();
+
+// What «استعادة الإعدادات الافتراضية» resets: how the app looks and reads on this device.
+// Never the account, the reading position, bookmarks, the memorization record, the
+// prayer city or the adhan choices.
+const READING_DEFAULTS = { fontSize: 26, fontStyle: 'uthmani', translation: 'none', highlightMode: false, followAudio: true };
+const READING_KEYS = ['nq_fontSize', 'nq_fontStyle', 'nq_translation', 'nq_highlight', 'nq_follow_audio'];
 
 const SECTIONS = [
   { id: 'appearance', icon: 'sun',  title: 'المظهر' },
   { id: 'reading',    icon: 'book', title: 'القراءة' },
+  { id: 'prayer',     icon: 'mosque', title: NATIVE ? 'الصلاة والأذان' : 'مواقيت الصلاة' },
   { id: 'account',    icon: 'user', title: 'الحساب' },
   { id: 'language',   icon: 'globe', title: 'اللغة' },
 ];
@@ -74,6 +90,22 @@ function ModePreview({ id }) {
   );
 }
 
+// A row of font choices, each drawn in its own font so the reader sees it before picking.
+function FontPicker({ fonts, value, onPick, sample, quran, label }) {
+  const tr = useTr();
+  return (
+    <div className={styles.fonts} role="group" aria-label={label}>
+      {fonts.map(f => (
+        <button key={f.id} type="button" aria-pressed={value === f.id} className={styles.font} onClick={() => onPick(f.id)}>
+          <span className={quran ? styles.fontSampleQ : styles.fontSample} lang="ar" dir="rtl" style={{ fontFamily: f.family }}>{sample}</span>
+          <span className={styles.modeName}>{value === f.id && <Icon name="check" />}{tr(f.name)}</span>
+          <span className={styles.modeHint}>{tr(f.hint)}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function SettingsPage() {
   const t = useT();
   const tr = useTr();
@@ -93,7 +125,6 @@ export default function SettingsPage() {
   const [verifyState,   setVerifyState]  = useState(''); // '' | 'sending' | 'sent'
   const [profileMsg,    setProfileMsg]   = useState(null); // { text, ok }
   const [exporting,     setExporting]    = useState(false);
-  const [notifPerm,     setNotifPerm]    = useState(() => (typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'));
   const msgTimer = useRef(null);
   const savedTimer = useRef(null);
   useEffect(() => () => { clearTimeout(msgTimer.current); clearTimeout(savedTimer.current); }, []);
@@ -169,11 +200,21 @@ export default function SettingsPage() {
     setExporting(true);
     try {
       const data = await exportMyData();
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const text = JSON.stringify(data, null, 2);
+      const fileName = `nur-alquran-data-${new Date().toISOString().slice(0, 10)}.json`;
+      if (NATIVE) {
+        // the app's web view ignores <a download>: the share sheet (Save to Files…), else Documents
+        const r = await saveFileInApp(fileName, text);
+        if (r === 'documents') flash(tr('حُفظت نسخة من بياناتك في مجلد المستندات (Documents) باسم {name}', { name: fileName }), true, 6000);
+        else if (r === 'shared') flash(tr('تم تجهيز نسخة من بياناتك'), true);
+        setExporting(false);
+        return;
+      }
+      const blob = new Blob([text], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `nur-alquran-data-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -185,13 +226,6 @@ export default function SettingsPage() {
     setExporting(false);
   }
 
-  async function enableReminder() {
-    if (!('Notification' in window)) return;
-    const perm = await Notification.requestPermission();
-    setNotifPerm(perm);
-    if (perm === 'granted') new Notification(tr('تم تفعيل المنبّه'), { body: tr('ستصلك إشعارات يومية'), icon: '/icons/icon-192.png' });
-  }
-
   function saveSetting(key, val) {
     setGlobal({ [key]: val });
     if (key === 'fontSize')    { document.documentElement.style.setProperty('--font-size', val + 'px'); savePref('nq_fontSize', Number(val)); }
@@ -199,6 +233,18 @@ export default function SettingsPage() {
     if (key === 'reader')      savePref('nq_reader', val);
     if (key === 'translation') savePref('nq_translation', val);
     if (key === 'highlightMode') savePref('nq_highlight', !!val);
+    if (key === 'followAudio') savePref('nq_follow_audio', !!val);
+    showSaved();
+  }
+
+  async function resetDefaults() {
+    const ok = window.confirm(tr('استعادة إعدادات المظهر والقراءة الافتراضية على هذا الجهاز؟ لن يتغيّر حسابك ولا موضع قراءتك ولا محفوظاتك ولا مدينة الصلاة والأذان.'));
+    if (!ok) return;
+    setAppearance(APPEARANCE_DEFAULTS);
+    setHijriAdj(setHijriAdjustment(0));
+    try { READING_KEYS.forEach(k => localStorage.removeItem(k)); } catch {}
+    setGlobal(READING_DEFAULTS);
+    document.documentElement.style.setProperty('--font-size', READING_DEFAULTS.fontSize + 'px');
     showSaved();
   }
 
@@ -210,7 +256,9 @@ export default function SettingsPage() {
   return (
     <div className={styles.page}>
       <PageHero eyebrow={tr('تفضيلاتك')} title={t('settingsTitle') || tr('الإعدادات')}
-        sub={tr('اضبط المظهر وطريقة القراءة والتلاوة وحسابك. تُحفظ اختياراتك تلقائياً على هذا الجهاز.')} />
+        sub={NATIVE
+          ? tr('اضبط المظهر والقراءة والتلاوة والأذان والتنبيهات وحسابك. تُحفظ اختياراتك تلقائياً على هذا الجهاز.')
+          : tr('اضبط المظهر وطريقة القراءة والتلاوة وحسابك. تُحفظ اختياراتك تلقائياً على هذا الجهاز.')} />
 
       <div className={`nq-wrap ${styles.layout}`}>
         <nav className={styles.toc} aria-label={tr('أقسام الإعدادات')}>
@@ -235,7 +283,8 @@ export default function SettingsPage() {
               ))}
             </div>
 
-            <Row icon="aa" title={tr('حجم النص في الموقع')} desc={tr('يكبّر أو يصغّر كل نصوص الموقع والأزرار.')} stack>
+            <Row icon="aa" title={NATIVE ? tr('حجم النص في التطبيق') : tr('حجم النص في الموقع')}
+              desc={NATIVE ? tr('يكبّر أو يصغّر كل نصوص التطبيق والأزرار.') : tr('يكبّر أو يصغّر كل نصوص الموقع والأزرار.')} stack>
               <div className={styles.sizeCtl}>
                 <span className={styles.aSmall} aria-hidden="true">{tr('أ')}</span>
                 <input type="range" min="90" max="140" step="5" value={look.size} className={styles.range}
@@ -247,6 +296,12 @@ export default function SettingsPage() {
                   <button type="button" className="nq-btn ghost sm" onClick={() => look_({ size: 100 })}>{tr('الافتراضي')}</button>
                 )}
               </div>
+            </Row>
+
+            <Row icon="pen" title={NATIVE ? tr('خط التطبيق') : tr('خط الموقع')}
+              desc={tr('إن وجدت صعوبة في قراءة الخط في بعض الأماكن، جرّب خطاً آخر. يتغيّر خط النصوص والعناوين والأزرار.')} stack>
+              <FontPicker fonts={UI_FONTS} value={look.uifont} onPick={id => look_({ uifont: id })}
+                sample={tr('السلام عليكم')} label={NATIVE ? tr('خط التطبيق') : tr('خط الموقع')} />
             </Row>
 
             <Row icon="chart" title={tr('ألوان مناسبة لعمى الألوان')}
@@ -293,6 +348,11 @@ export default function SettingsPage() {
               </div>
             </Row>
 
+            <Row icon="book" title={tr('خط المصحف')} desc={tr('الخط الذي يُكتب به القرآن الكريم في المصحف والآيات في كل الصفحات.')} stack>
+              <FontPicker fonts={QURAN_FONTS} value={look.qfont} onPick={id => look_({ qfont: id })} quran
+                sample="ٱلْحَمْدُ لِلَّهِ" label={tr('خط المصحف')} />
+            </Row>
+
             <Row icon="aa" title={tr('حجم خط المصحف')} desc={tr('حجم نص القرآن الكريم في صفحة القراءة.')} stack>
               <div className={styles.sizeCtl}>
                 <span className={styles.aSmall} aria-hidden="true">{tr('أ')}</span>
@@ -312,18 +372,14 @@ export default function SettingsPage() {
               <label className={styles.selectWrap}>
                 <span className="nq-sr">{tr('القارئ')}</span>
                 <select className={styles.select} value={state.reader} onChange={e => saveSetting('reader', e.target.value)}>
-                  {READERS.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+                  {READERS.map(r => <option key={r.id} value={r.id}>{readerName(r, tr.lang)}</option>)}
                 </select>
                 <Icon name="chev" />
               </label>
             </Row>
 
-            <Row icon="bell" title={tr('منبّه الورد اليومي')} desc={tr('إشعار يذكّرك بوردك كل يوم على هذا الجهاز.')}>
-              {notifPerm === 'granted'
-                ? <span className={`nq-pill on ${styles.okPill}`}><Icon name="check" />{tr('مفعّل')}</span>
-                : notifPerm === 'unsupported'
-                  ? <span className="nq-pill">{tr('غير مدعوم في هذا المتصفح')}</span>
-                  : <button type="button" className="nq-btn ghost sm" onClick={enableReminder}><Icon name="bell" />{tr('تفعيل')}</button>}
+            <Row icon="play" title={tr('متابعة الآية المتلوّة')} desc={tr('تنتقل الصفحة تلقائياً إلى الآية التي تُتلى أثناء الاستماع.')}>
+              <Switch checked={!!state.followAudio} label={tr('متابعة الآية المتلوّة')} onChange={v => saveSetting('followAudio', v)} />
             </Row>
 
             <div className={styles.block}>
@@ -336,7 +392,7 @@ export default function SettingsPage() {
                   <button key={tk.id} type="button" aria-pressed={curTrans === tk.id}
                     className={styles.transBtn} onClick={() => saveSetting('translation', tk.id)}>
                     <span className={styles.transCode} dir="ltr">{tk.id === 'none' ? <Icon name="x" /> : tk.lang}</span>
-                    <span className={styles.transName} dir="auto">{tk.name}</span>
+                    <span className={styles.transName} dir="auto">{tk.id === 'none' ? tr(tk.name) : tk.name}</span>
                     {curTrans === tk.id && <Icon name="check" className={styles.transTick} />}
                   </button>
                 ))}
@@ -344,11 +400,14 @@ export default function SettingsPage() {
             </div>
           </Section>
 
+          {/* ── prayer times (+ the app's adhan and reminders) ── */}
+          <PrayerSection onSaved={showSaved} />
+
           {/* ── account ── */}
           <Section id="account" icon="user" title={tr('الحساب')} sub={user ? tr('بياناتك الشخصية وكلمة المرور وخصوصيتك.') : tr('سجّل دخولك لمزامنة قراءتك وحفظك وختماتك على كل أجهزتك.')}>
             {!user ? (
               <div className={styles.guest}>
-                <p>{tr('أنت تستخدم الموقع بدون حساب، وبياناتك محفوظة على هذا الجهاز فقط.')}</p>
+                <p>{NATIVE ? tr('أنت تستخدم التطبيق بدون حساب، وبياناتك محفوظة على هذا الجهاز فقط.') : tr('أنت تستخدم الموقع بدون حساب، وبياناتك محفوظة على هذا الجهاز فقط.')}</p>
                 <div className={styles.btns}>
                   <Link to="/login" className="nq-btn gold"><Icon name="user" />{tr('تسجيل الدخول')}</Link>
                   <Link to="/signup" className="nq-btn ghost"><Icon name="plus" />{tr('إنشاء حساب')}</Link>
@@ -449,9 +508,12 @@ export default function SettingsPage() {
           </Section>
 
           {/* ── language ── */}
-          <Section id="language" icon="globe" title={tr('اللغة')} sub={tr('لغة واجهة الموقع. نص القرآن الكريم يبقى بالعربية دائماً.')}>
+          <Section id="language" icon="globe" title={tr('اللغة')} sub={NATIVE ? tr('لغة واجهة التطبيق والإشعارات. نص القرآن الكريم يبقى بالعربية دائماً.') : tr('لغة واجهة الموقع. نص القرآن الكريم يبقى بالعربية دائماً.')}>
             <Row icon="globe" title={tr('لغة الواجهة')} desc={tr('تتغيّر القوائم والعناوين فوراً.')}>
               <div className={styles.lang}><LangSwitcher /></div>
+            </Row>
+            <Row icon="gear" title={tr('استعادة الإعدادات الافتراضية')} desc={tr('يعيد المظهر وحجم النص والخطوط والترجمة والتاريخ الهجري إلى ما كانت عليه أول مرة.')}>
+              <button type="button" className="nq-btn ghost sm" onClick={resetDefaults}>{tr('استعادة')}</button>
             </Row>
           </Section>
         </div>
@@ -462,6 +524,82 @@ export default function SettingsPage() {
       </div>
     </div>
   );
+}
+
+// ── Prayer times: city, calculation method, Asr; in the app also the adhan ────
+// The same preferences as the prayer page (src/prayerPrefs.js): a change here
+// re-plans the app's adhan and refreshes the prayer page, the home card and the widgets.
+function PrayerSection({ onSaved }) {
+  const tr = useTr();
+  const [place, setPlace] = useState(readPlace);
+  const [method, setMethodState] = useState(() => currentMethod());
+  const [school, setSchoolState] = useState(readSchool);
+  useEffect(() => onPrayChange(() => { setPlace(readPlace()); setMethodState(currentMethod()); setSchoolState(readSchool()); }), []);
+  const mName = m => (m ? (tr.lang === 'ar' ? m.name : tr(m.tkey || m.name)) : '');
+  const cityName = !place ? '' : place.name === 'موقعك' ? tr('موقعك') : place.name;
+  const approx = !!place && place.source === 'tz';
+  return (
+    <Section id="prayer" icon="mosque" title={NATIVE ? tr('الصلاة والأذان') : tr('مواقيت الصلاة')}
+      sub={NATIVE ? tr('المدينة وطريقة الحساب، والأذان وآية اليوم وتذكير الورد على هذا الجهاز.') : tr('المدينة وطريقة الحساب المستخدمة في صفحة المواقيت.')}>
+      <Row icon="pin" title={tr('المدينة')}
+        desc={place
+          ? (approx ? tr('{city} — تقريبية حسب المنطقة الزمنية لجهازك. حدّد موقعك لمواقيت أدق.', { city: cityName }) : cityName)
+          : tr('لم تحدّد مدينتك بعد.')}>
+        <Link to="/prayer-times#pt-settings" className={`nq-btn ${place && !approx ? 'ghost' : 'gold'} sm`}><Icon name="pin" />{place ? tr('تغيير المدينة') : tr('حدّد مدينتك')}</Link>
+      </Row>
+      <Row icon="gear" title={tr('طريقة الحساب')} desc={tr('الجهة التي تُحسب بها مواقيت الفجر والعشاء.')} stack>
+        <label className={styles.selectWrap}>
+          <span className="nq-sr">{tr('طريقة الحساب')}</span>
+          <select className={styles.select} value={method} onChange={e => { setMethod(e.target.value); setMethodState(e.target.value); onSaved(); }}>
+            {METHODS.map(m => <option key={m.id} value={m.id}>{mName(m)}</option>)}
+          </select>
+          <Icon name="chev" />
+        </label>
+      </Row>
+      <Row icon="sun" title={tr('وقت العصر')} desc={tr(SCHOOLS[school].hint)} stack>
+        <div className="nq-seg" role="group" aria-label={tr('طريقة حساب العصر')}>
+          {SCHOOLS.map(sc => (
+            <button key={sc.id} type="button" aria-pressed={school === sc.id}
+              onClick={() => { setSchool(sc.id); setSchoolState(sc.id); onSaved(); }}>{tr(sc.name)}</button>
+          ))}
+        </div>
+      </Row>
+      {NATIVE ? (
+        <div className={styles.block}>
+          <div className={styles.rowText}>
+            <span className={styles.rowTitle}><Icon name="bell" />{tr('الأذان والتنبيهات')}</span>
+            <span className={styles.rowDesc}>{tr('يُرفع الأذان في وقت كل صلاة حتى والتطبيق مغلق. اختر لكل صلاة أذاناً كاملاً أو إشعاراً فقط أو صامتاً.')}</span>
+          </div>
+          <Suspense fallback={null}><NativeAdhanSettings /></Suspense>
+        </div>
+      ) : (
+        <div className={styles.block}>
+          <div className={styles.rowText}>
+            <span className={styles.rowTitle}><Icon name="bell" />{tr('الأذان والتذكيرات اليومية')}</span>
+            <span className={styles.rowDesc}>{tr('في تطبيق نور القرآن على الهاتف يُرفع الأذان في وقت كل صلاة حتى والتطبيق مغلق، مع آية كل صباح وتذكير بوردك اليومي. في المتصفح يصلك تنبيه الصلاة ما دامت صفحة المواقيت مفتوحة.')}</span>
+          </div>
+          <StoreBadges size="sm" />
+        </div>
+      )}
+    </Section>
+  );
+}
+
+// The app's web view ignores <a download>: try the share sheet (Save to Files, Drive…),
+// else write the file to the public Documents folder (Android).
+async function saveFileInApp(name, text) {
+  try {
+    const file = new File([text], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: name });
+      return 'shared';
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return 'cancelled';
+  }
+  const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem');
+  await Filesystem.writeFile({ path: name, data: text, directory: Directory.Documents, encoding: Encoding.UTF8, recursive: true });
+  return 'documents';
 }
 
 // ── App: recitations downloaded for listening offline ───────────────────────

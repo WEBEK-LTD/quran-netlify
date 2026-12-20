@@ -21,6 +21,8 @@ function savedPlace() {
     const lat = parseFloat(localStorage.getItem('nq_pray_lat'));
     const lon = parseFloat(localStorage.getItem('nq_pray_lon'));
     if (!isFinite(lat) || !isFinite(lon)) return null;
+    // the app's approximate time-zone city is never used for the Qibla (a capital can be far off)
+    if (localStorage.getItem('nq_pray_src') === 'tz') return null;
     return { lat, lon, name: localStorage.getItem('nq_pray_city') || '' };
   } catch { return null; }
 }

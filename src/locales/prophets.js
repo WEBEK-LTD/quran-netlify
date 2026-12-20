@@ -1,0 +1,87 @@
+// Stories of the prophets (/prophets, /prophets/:id). The story texts themselves carry their own
+// translations (src/data/prophets/stories/*). Each row: [Arabic source, en, tr, fr, ur, id].
+const ROWS = [
+  // ── navigation / list ──
+  ['قصص الأنبياء', 'Stories of the Prophets', 'Peygamber Kıssaları', 'Histoires des prophètes', 'قصص الانبیاء', 'Kisah Para Nabi'],
+  ['قصص الأنبياء من القرآن، مسموعة ومقروءة', 'The prophets’ stories from the Quran, to read and to listen to', 'Kur’an’dan peygamber kıssaları, okunur ve dinlenir', 'Les histoires des prophètes du Coran, à lire et à écouter', 'قرآن سے انبیاء کے قصے، پڑھیں اور سنیں', 'Kisah para nabi dari Al-Qur’an, untuk dibaca dan didengar'],
+  ['يوسف: {n}', 'Yusuf: {n}', 'Yusuf: {n}', 'Yoûsouf : {n}', 'یوسف: {n}', 'Yusuf: {n}'],
+  ['قصص الأنبياء الخمسة والعشرين المذكورين في القرآن، من آدم إلى محمد ﷺ، مع الآيات والدروس، وتسجيلات صوتية بإذن من الشيخ نبيل العوضي والدكتور طارق السويدان.',
+    'The stories of the twenty-five prophets named in the Quran, from Adam to Muhammad ﷺ, with the verses and lessons, and recordings used with permission from Sheikh Nabil Al-Awadi and Dr. Tareq Al-Suwaidan.',
+    'Kur’an’da adı geçen yirmi beş peygamberin kıssaları; Âdem’den Muhammed’e ﷺ, âyetler ve derslerle, Şeyh Nebil el-Avadi ve Dr. Tarık es-Süveydan’ın izniyle ses kayıtlarıyla.',
+    'Les histoires des vingt-cinq prophètes cités dans le Coran, d’Adam à Muhammad ﷺ, avec les versets et les leçons, et des enregistrements utilisés avec la permission du cheikh Nabil Al-Awadi et du Dr Tareq Al-Suwaidan.',
+    'قرآن میں مذکور پچیس انبیاء کے قصے، آدم سے محمد ﷺ تک، آیات اور اسباق کے ساتھ، اور شیخ نبیل العوضی اور ڈاکٹر طارق السویدان کی اجازت سے آڈیو ریکارڈنگز۔',
+    'Kisah dua puluh lima nabi yang disebut dalam Al-Qur’an, dari Adam hingga Muhammad ﷺ, dengan ayat dan pelajaran, serta rekaman suara atas izin Syekh Nabil Al-Awadi dan Dr. Tareq Al-Suwaidan.'],
+  ['ابحث في قصص الأنبياء', 'Search the stories', 'Kıssalarda ara', 'Rechercher dans les histoires', 'قصوں میں تلاش کریں', 'Cari kisah'],
+  ['ابحث باسم النبي أو المكان أو القوم…', 'Search by prophet, place or people…', 'Peygamber, yer veya kavim adıyla ara…', 'Rechercher par prophète, lieu ou peuple…', 'نبی، جگہ یا قوم کے نام سے تلاش کریں…', 'Cari nama nabi, tempat atau kaum…'],
+  ['تصفية القصص', 'Filter the stories', 'Kıssaları filtrele', 'Filtrer les histoires', 'قصے فلٹر کریں', 'Saring kisah'],
+  ['الكل|stories', 'All', 'Tümü', 'Toutes', 'سب', 'Semua'],
+  ['فيها تسجيل صوتي', 'With audio', 'Sesli', 'Avec audio', 'آڈیو والے', 'Ada audio'],
+  ['لا توجد قصة بهذا الاسم.', 'No story matches this search.', 'Bu aramaya uyan kıssa yok.', 'Aucune histoire ne correspond.', 'اس نام سے کوئی قصہ نہیں ملا۔', 'Tidak ada kisah yang cocok.'],
+  ['عرض كل القصص', 'Show all stories', 'Tüm kıssaları göster', 'Afficher toutes les histoires', 'تمام قصے دکھائیں', 'Tampilkan semua kisah'],
+  ['{n} تسجيل صوتي', '{n} audio', '{n} ses kaydı', '{n} audio', '{n} آڈیو', '{n} audio'],
+  ['{n} فيديو', '{n} video', '{n} video', '{n} vidéo', '{n} ویڈیو', '{n} video'],
+  ['عليه السلام', 'peace be upon him', 'aleyhisselam', 'que la paix soit sur lui', 'علیہ السلام', '‘alaihissalam'],
+  ['يُشغَّل الآن', 'Now playing', 'Şimdi çalıyor', 'En cours', 'اب چل رہا ہے', 'Sedang diputar'],
+  ['متوقف مؤقتًا', 'Paused', 'Duraklatıldı', 'En pause', 'رکا ہوا', 'Dijeda'],
+  ['افتح القصة', 'Open the story', 'Kıssayı aç', 'Ouvrir l’histoire', 'قصہ کھولیں', 'Buka kisah'],
+
+  // ── story page ──
+  ['قصص الأنبياء · {n} من {t}', 'Stories of the Prophets · {n} of {t}', 'Peygamber Kıssaları · {n}/{t}', 'Histoires des prophètes · {n} sur {t}', 'قصص الانبیاء · {t} میں سے {n}', 'Kisah Para Nabi · {n} dari {t}'],
+  ['مشاركة القصة', 'Share the story', 'Kıssayı paylaş', 'Partager l’histoire', 'قصہ شیئر کریں', 'Bagikan kisah'],
+  ['تم نسخ الرابط', 'Link copied', 'Bağlantı kopyalandı', 'Lien copié', 'لنک کاپی ہو گیا', 'Tautan disalin'],
+  ['كل القصص', 'All stories', 'Tüm kıssalar', 'Toutes les histoires', 'تمام قصے', 'Semua kisah'],
+  ['كل قصص الأنبياء', 'All the prophets’ stories', 'Tüm peygamber kıssaları', 'Toutes les histoires des prophètes', 'انبیاء کے تمام قصے', 'Semua kisah para nabi'],
+  ['القصة غير موجودة', 'Story not found', 'Kıssa bulunamadı', 'Histoire introuvable', 'قصہ نہیں ملا', 'Kisah tidak ditemukan'],
+  ['لم نجد هذه القصة. ربما تغيّر الرابط.', 'We could not find this story. The link may have changed.', 'Bu kıssayı bulamadık. Bağlantı değişmiş olabilir.', 'Histoire introuvable. Le lien a peut-être changé.', 'یہ قصہ نہیں ملا۔ شاید لنک بدل گیا ہے۔', 'Kisah ini tidak ditemukan. Mungkin tautannya berubah.'],
+  ['المكان', 'Place', 'Yer', 'Lieu', 'جگہ', 'Tempat'],
+  ['القوم', 'People', 'Kavim', 'Peuple', 'قوم', 'Kaum'],
+  ['القصة', 'The story', 'Kıssa', 'L’histoire', 'قصہ', 'Kisah'],
+  ['النص الكامل للقصة متاح بالعربية والإنجليزية، ونعرضه هنا بالإنجليزية.', '', 'Kıssanın tam metni Arapça ve İngilizce olarak mevcuttur; burada İngilizcesi gösteriliyor.', 'Le texte complet est disponible en arabe et en anglais ; il est affiché ici en anglais.', 'قصے کا مکمل متن عربی اور انگریزی میں دستیاب ہے، یہاں انگریزی میں دکھایا گیا ہے۔', 'Teks lengkap kisah tersedia dalam bahasa Arab dan Inggris; di sini ditampilkan dalam bahasa Inggris.'],
+  ['دروس وعبر', 'Lessons and reflections', 'Dersler ve ibretler', 'Leçons et enseignements', 'اسباق اور عبرتیں', 'Pelajaran dan hikmah'],
+  ['في القرآن الكريم', 'In the Quran', 'Kur’an’da', 'Dans le Coran', 'قرآنِ کریم میں', 'Dalam Al-Qur’an'],
+  ['تصوير: {a}', 'Photo: {a}', 'Fotoğraf: {a}', 'Photo : {a}', 'تصویر: {a}', 'Foto: {a}'],
+  ['ويكيميديا كومنز', 'Wikimedia Commons', 'Wikimedia Commons', 'Wikimedia Commons', 'ویکیمیڈیا کامنز', 'Wikimedia Commons'],
+  ['التنقل بين القصص', 'Story navigation', 'Kıssalar arasında gezinme', 'Navigation entre les histoires', 'قصوں کے درمیان نیویگیشن', 'Navigasi kisah'],
+  ['القصة السابقة', 'Previous story', 'Önceki kıssa', 'Histoire précédente', 'پچھلا قصہ', 'Kisah sebelumnya'],
+  ['القصة التالية', 'Next story', 'Sonraki kıssa', 'Histoire suivante', 'اگلا قصہ', 'Kisah berikutnya'],
+  ['شاهد القصة', 'Watch the story', 'Kıssayı izle', 'Regarder l’histoire', 'قصہ دیکھیں', 'Tonton kisahnya'],
+  ['فيديو', 'Video', 'Video', 'Vidéo', 'ویڈیو', 'Video'],
+  ['تشغيل الفيديو: {t}', 'Play video: {t}', 'Videoyu oynat: {t}', 'Lire la vidéo : {t}', 'ویڈیو چلائیں: {t}', 'Putar video: {t}'],
+  ['عرض أقل', 'Show less', 'Daha az göster', 'Afficher moins', 'کم دکھائیں', 'Tampilkan lebih sedikit'],
+  ['عرض كل الفيديوهات ({n})', 'Show all videos ({n})', 'Tüm videoları göster ({n})', 'Toutes les vidéos ({n})', 'تمام ویڈیوز ({n})', 'Semua video ({n})'],
+  ['تُعرض الفيديوهات من قنوات الشيخين الرسمية على يوتيوب، ولا يُحمَّل المشغّل إلا بعد الضغط.', 'Videos come from the narrators’ official YouTube channels; the player loads only after you tap.', 'Videolar anlatıcıların resmî YouTube kanallarındandır; oynatıcı yalnızca dokununca yüklenir.', 'Les vidéos proviennent des chaînes YouTube officielles des narrateurs ; le lecteur ne se charge qu’après un appui.', 'ویڈیوز دونوں حضرات کے آفیشل یوٹیوب چینلز سے ہیں؛ پلیئر صرف دبانے پر لوڈ ہوتا ہے۔', 'Video berasal dari kanal YouTube resmi para narator; pemutar dimuat hanya setelah diketuk.'],
+
+  // ── player ──
+  ['استمع إلى القصة', 'Listen to the story', 'Kıssayı dinle', 'Écouter l’histoire', 'قصہ سنیں', 'Dengarkan kisahnya'],
+  ['اختر الراوي', 'Choose the narrator', 'Anlatıcıyı seçin', 'Choisir le narrateur', 'راوی منتخب کریں', 'Pilih narator'],
+  ['غير متاح لهذه القصة', 'Not available for this story', 'Bu kıssa için yok', 'Indisponible pour cette histoire', 'اس قصے کے لیے دستیاب نہیں', 'Tidak tersedia untuk kisah ini'],
+  ['لا يتوفر تسجيل صوتي لهذه القصة بعد.', 'No recording is available for this story yet.', 'Bu kıssa için henüz ses kaydı yok.', 'Aucun enregistrement n’est encore disponible pour cette histoire.', 'اس قصے کی ابھی کوئی ریکارڈنگ دستیاب نہیں۔', 'Belum ada rekaman untuk kisah ini.'],
+  ['سرعة التشغيل', 'Playback speed', 'Oynatma hızı', 'Vitesse de lecture', 'رفتار', 'Kecepatan putar'],
+  ['رجوع {n} ثانية', 'Back {n} seconds', '{n} saniye geri', 'Reculer de {n} secondes', '{n} سیکنڈ پیچھے', 'Mundur {n} detik'],
+  ['تقديم {n} ثانية', 'Forward {n} seconds', '{n} saniye ileri', 'Avancer de {n} secondes', '{n} سیکنڈ آگے', 'Maju {n} detik'],
+  ['الحلقات', 'Episodes', 'Bölümler', 'Épisodes', 'اقساط', 'Episode'],
+  ['توقفت عند {t}', 'Stopped at {t}', '{t} noktasında kaldınız', 'Arrêté à {t}', '{t} پر رکے تھے', 'Berhenti di {t}'],
+  ['محفوظة على الجهاز', 'Saved on this device', 'Cihazda kayıtlı', 'Enregistré sur l’appareil', 'ڈیوائس پر محفوظ', 'Tersimpan di perangkat'],
+  ['تحميل للاستماع بدون إنترنت', 'Download to listen offline', 'Çevrimdışı dinlemek için indir', 'Télécharger pour écouter hors ligne', 'آف لائن سننے کے لیے ڈاؤن لوڈ کریں', 'Unduh untuk didengar offline'],
+  ['حذف النسخة المحفوظة', 'Remove the saved copy', 'Kayıtlı kopyayı sil', 'Supprimer la copie enregistrée', 'محفوظ نسخہ حذف کریں', 'Hapus salinan tersimpan'],
+  ['تعذّر تحميل الحلقة. تحقق من اتصالك ومساحة التخزين ثم حاول مرة أخرى.', 'The episode could not be downloaded. Check your connection and storage, then try again.', 'Bölüm indirilemedi. Bağlantınızı ve depolama alanını kontrol edip tekrar deneyin.', 'Impossible de télécharger l’épisode. Vérifiez la connexion et l’espace de stockage, puis réessayez.', 'قسط ڈاؤن لوڈ نہ ہو سکی۔ کنکشن اور اسٹوریج چیک کر کے دوبارہ کوشش کریں۔', 'Episode gagal diunduh. Periksa koneksi dan penyimpanan, lalu coba lagi.'],
+  ['تعذّر تشغيل الحلقة. تحقق من اتصالك ثم حاول مرة أخرى.', 'The episode could not be played. Check your connection and try again.', 'Bölüm oynatılamadı. Bağlantınızı kontrol edip tekrar deneyin.', 'Impossible de lire l’épisode. Vérifiez la connexion et réessayez.', 'قسط نہیں چل سکی۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔', 'Episode gagal diputar. Periksa koneksi lalu coba lagi.'],
+  ['لا يمكن التشغيل أثناء وجودك في غرفة صوتية.', 'Playback is not possible while you are in a voice room.', 'Sesli odadayken oynatılamaz.', 'Lecture impossible pendant un salon vocal.', 'آواز والے کمرے میں ہوتے ہوئے نہیں چل سکتا۔', 'Tidak bisa diputar saat berada di ruang suara.'],
+  ['اضغط زر التشغيل لبدء الاستماع.', 'Tap play to start listening.', 'Dinlemek için oynat’a dokunun.', 'Touchez lecture pour commencer.', 'سننے کے لیے چلائیں دبائیں۔', 'Ketuk putar untuk mulai mendengarkan.'],
+  ['المصدر:', 'Source:', 'Kaynak:', 'Source :', 'ماخذ:', 'Sumber:'],
+
+  // ── narrators and sources ──
+  ['الشيخ نبيل العوضي', 'Sheikh Nabil Al-Awadi', 'Şeyh Nebil el-Avadi', 'Cheikh Nabil Al-Awadi', 'شیخ نبیل العوضی', 'Syekh Nabil Al-Awadi'],
+  ['نبيل العوضي', 'Nabil Al-Awadi', 'Nebil el-Avadi', 'Nabil Al-Awadi', 'نبیل العوضی', 'Nabil Al-Awadi'],
+  ['بإذن من الشيخ نبيل العوضي', 'With permission from Sheikh Nabil Al-Awadi', 'Şeyh Nebil el-Avadi’nin izniyle', 'Avec la permission du cheikh Nabil Al-Awadi', 'شیخ نبیل العوضی کی اجازت سے', 'Atas izin Syekh Nabil Al-Awadi'],
+  ['الدكتور طارق السويدان', 'Dr. Tareq Al-Suwaidan', 'Dr. Tarık es-Süveydan', 'Dr Tareq Al-Suwaidan', 'ڈاکٹر طارق السویدان', 'Dr. Tareq Al-Suwaidan'],
+  ['طارق السويدان', 'Tareq Al-Suwaidan', 'Tarık es-Süveydan', 'Tareq Al-Suwaidan', 'طارق السویدان', 'Tareq Al-Suwaidan'],
+  ['بإذن من الدكتور طارق السويدان', 'With permission from Dr. Tareq Al-Suwaidan', 'Dr. Tarık es-Süveydan’ın izniyle', 'Avec la permission du Dr Tareq Al-Suwaidan', 'ڈاکٹر طارق السویدان کی اجازت سے', 'Atas izin Dr. Tareq Al-Suwaidan'],
+  ['أرشيف الإنترنت (archive.org)', 'Internet Archive (archive.org)', 'İnternet Arşivi (archive.org)', 'Internet Archive (archive.org)', 'انٹرنیٹ آرکائیو (archive.org)', 'Internet Archive (archive.org)'],
+  ['إسلام ويب', 'IslamWeb', 'IslamWeb', 'IslamWeb', 'اسلام ویب', 'IslamWeb'],
+];
+
+const LANGS = ['en', 'tr', 'fr', 'ur', 'id'];
+const out = { en: {}, tr: {}, fr: {}, ur: {}, id: {} };
+for (const row of ROWS) LANGS.forEach((l, i) => { if (row[i + 1]) out[l][row[0]] = row[i + 1]; });
+export default out;

@@ -24,6 +24,8 @@ export function routeForPush(raw) {
     case 'friend_request': case 'friend_accept': return id('user_id') ? `/people/${id('user_id')}` : '/notifications';
     case 'join_request': return id('group_id') ? `/groups/${id('group_id')}` : '/notifications';
     case 'suspension': return '/notifications';
+    // an admin announcement: the screen it names (the home screen shows the announcements)
+    case 'news': return typeof d.path === 'string' && /^\/[a-z0-9/_-]*$/i.test(d.path) ? d.path : '/';
     default: break;
   }
   if (d.type) return '/notifications';

@@ -35,8 +35,10 @@ export const messageUser = (userId, { subject, body }) =>
 
 // ── Broadcasts ────────────────────────────────────────────────────────────────
 export const listBroadcasts = () => api.get('/admin/broadcasts');
-export const createBroadcast = ({ title, body, type = 'info', expires_at }) =>
-  api.post('/admin/broadcasts', { title, body, type, ...(expires_at ? { expires_at } : {}) });
+export const createBroadcast = ({ title, body, type = 'info', expires_at, push = true }) =>
+  api.post('/admin/broadcasts', { title, body, type, push: !!push, ...(expires_at ? { expires_at } : {}) });
+/** How many phones a notification reaches now: { total, android, ios, members, visitors, fcm, apns }. */
+export const broadcastReach = () => api.get('/admin/broadcasts/reach');
 export const deleteBroadcast = (broadcastId) => api.del(`/admin/broadcasts/${id(broadcastId)}`);
 
 // ── Settings ──────────────────────────────────────────────────────────────────

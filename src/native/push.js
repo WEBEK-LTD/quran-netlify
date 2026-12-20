@@ -5,10 +5,12 @@
 // crashes on Android, so the flag must only be set when google-services.json is
 // present (the CI workflow does this automatically).
 //
-// Flow: askForPush() explains in Arabic why, then asks the OS → register() →
-// 'registration' token → POST /me/devices {platform, token, app_version, lang}
-// (rooms backend; a 404 is ignored and retried on the next launch); on sign-out
-// DELETE /me/devices {token} (useAuth.signOutAuth calls unregisterDevice() first).
+// Flow: the notification permission (asked by the adhan's first run, or askForPush() with an
+// explanation) → register() → 'registration' token → POST /me/devices when signed in, else
+// POST /devices (a phone without an account: it receives the admin announcements). Body:
+// {provider, token, platform, app_version, lang}; a failure is retried on the next launch.
+// On sign-out DELETE /me/devices {token} (useAuth.signOutAuth calls unregisterDevice() first),
+// then the token is sent again as a phone without an account.
 // A tap opens the screen for the payload's type (room / conversation / profile / group),
 // else data.path / data.url inside the app.
 import { PushNotifications } from '@capacitor/push-notifications';
@@ -23,15 +25,18 @@ import { confirmDialog } from './ui';
 import { flattenPushData, routeForPush } from './pushRoutes';
 
 export const PUSH_ENABLED = import.meta.env.VITE_NQ_PUSH === '1';
-const SENT_KEY = 'nq_push_sent';   // `${token}|${sessionTokenTail}|${lang}` last sent to the API
+const SENT_KEY = 'nq_push_sent';   // `${token}|${sessionTokenTail or 'guest'}|${lang}|${day}` last sent to the API
 
 let deviceToken = null;
 let started = false;
 
 async function sendToken() {
-  if (!deviceToken || !getToken()) return;      // only signed-in users have device rows
+  if (!deviceToken) return;
   const lang = getLang();
-  const sig = `${deviceToken}|${(getToken() || '').slice(-8)}|${lang}`;
+  const signedIn = !!getToken();
+  // refreshed at most once a week, so the server knows the phone is still in use
+  const week = Math.floor(Date.now() / (7 * 86400e3));
+  const sig = `${deviceToken}|${signedIn ? getToken().slice(-8) : 'guest'}|${lang}|${week}`;
   try { if (localStorage.getItem(SENT_KEY) === sig) return; } catch {}
   let appVersion = '';
   try { const info = await App.getInfo(); appVersion = `${info.version} (${info.build})`; } catch {}
@@ -39,11 +44,11 @@ async function sendToken() {
     // contract: docs/API.md → POST /me/devices {provider: fcm|apns, token, platform, app_version}
     // (iOS hands us the raw APNs token; Android the FCM registration token). `lang` is extra context.
     const p = platform();
-    await api.post('/me/devices', { provider: p === 'ios' ? 'apns' : 'fcm', token: deviceToken, platform: p, app_version: appVersion.slice(0, 32), lang });
+    await api.post(signedIn ? '/me/devices' : '/devices', { provider: p === 'ios' ? 'apns' : 'fcm', token: deviceToken, platform: p, app_version: appVersion.slice(0, 32), lang });
     try { localStorage.setItem(SENT_KEY, sig); } catch {}
   } catch (e) {
-    // 404 until the rooms backend ships /me/devices; 401 when signed out — both fine.
-    if (import.meta.env.DEV) console.info('[push] /me/devices not stored:', e && e.status);
+    // 404 from a server not updated yet (/devices), 401 right after signing out — retried later.
+    if (import.meta.env.DEV) console.info('[push] device not stored:', e && e.status);
   }
 }
 
@@ -90,7 +95,22 @@ export async function initPush() {
       id: 'community', name: trNow('الغرف والمجتمع'), description: trNow('تنبيهات الغرف الصوتية والجروبات التي تتابعها'),
       importance: 4, visibility: 1, vibration: true,
     }).catch(() => {});
+    PushNotifications.createChannel({
+      id: 'news', name: trNow('إعلانات نور القرآن'), description: trNow('أخبار التطبيق والتنبيهات المهمة من فريق نور القرآن'),
+      importance: 4, visibility: 1, vibration: true,
+    }).catch(() => {});
   }
+  try {
+    const p = await PushNotifications.checkPermissions();
+    if (p.receive === 'granted') await PushNotifications.register();
+  } catch {}
+}
+
+/** The adhan's notification permission was just granted (the same OS permission on iOS and
+ *  Android 13+): register for push too, without asking again. */
+export async function registerIfAllowed() {
+  if (!PUSH_ENABLED) return;
+  await initPush();
   try {
     const p = await PushNotifications.checkPermissions();
     if (p.receive === 'granted') await PushNotifications.register();
@@ -118,7 +138,8 @@ export async function askForPush() {
   } catch { return false; }
 }
 
-/** Before signing out: detach this device from the account so its pushes stop. */
+/** Before signing out: detach this device from the account so its pushes stop (the token is
+ *  sent again as a phone without an account once signed out: 'nq-token-change'). */
 export async function unregisterDevice() {
   if (!PUSH_ENABLED || !deviceToken || !getToken()) return;
   try { await api.del('/me/devices', { token: deviceToken }); } catch {}

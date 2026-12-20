@@ -11,7 +11,8 @@ export const launchVisible = () => document.documentElement.classList.contains('
 export function finishLaunch() {
   const root = document.documentElement;
   if (!launchVisible()) return Promise.resolve();
-  const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // the system setting or the app's own «تقليل الحركة» (data-reduce, set before first paint)
+  const reduced = root.dataset.reduce === 'on' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const wait = Math.max(0, (reduced ? MIN_MS_REDUCED : MIN_MS) - performance.now());
   return new Promise((resolve) => {
     setTimeout(() => {

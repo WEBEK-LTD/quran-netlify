@@ -41,4 +41,36 @@
     <string name="nq_w_radio_desc">La dernière station écoutée</string>
     <string name="nq_w_qiyam">Prière de nuit et Duha</string>
     <string name="nq_w_qiyam_desc">Le dernier tiers de la nuit et l\'heure du duha</string>
+    <!-- widget settings, the widget's radio, and the widget picker previews -->
+    <string name="nq_cfg_city">Ville</string>
+    <string name="nq_cfg_my_city">Ma ville dans l’app</string>
+    <string name="nq_cfg_dhikr">Dhikr</string>
+    <string name="nq_cfg_current_dhikr">Le dhikr actuel du tasbih</string>
+    <string name="nq_cfg_open_app">Ouvrez l’app une fois pour voir les choix</string>
+    <string name="nq_radio_playing">En cours</string>
+    <string name="nq_radio_connecting">Connexion…</string>
+    <string name="nq_radio_stop">Arrêter</string>
+    <string name="nq_radio_failed">Impossible de lire la station. Ouvrez-la dans l’app</string>
+    <string name="nq_pv_fajr">Fajr</string>
+    <string name="nq_pv_sunrise">Lever du soleil</string>
+    <string name="nq_pv_dhuhr">Dhuhr</string>
+    <string name="nq_pv_asr">Asr</string>
+    <string name="nq_pv_maghrib">Maghrib</string>
+    <string name="nq_pv_isha">Isha</string>
+    <string name="nq_pv_morning">Adhkar du matin</string>
+    <string name="nq_pv_start">Commencer</string>
+    <string name="nq_pv_hday">12</string>
+    <string name="nq_pv_hmonth">Ramadan 1448</string>
+    <string name="nq_pv_duha">Prière du Duha</string>
+    <string name="nq_pv_rakat2">2 rak‘ahs</string>
+    <string name="nq_pv_surah">Sourate Al-Mulk</string>
+    <string name="nq_pv_range">Versets 1–10</string>
+    <string name="nq_pv_station">Radio du Saint Coran</string>
+    <string name="nq_pv_play">Lecture</string>
+    <string name="nq_pv_last_third">Dernier tiers de la nuit</string>
+    <string name="nq_pv_ayah_ref">Al-Fatiha · 2</string>
+    <string name="nq_pv_resume">Reprendre : Al-Baqara 255</string>
+    <string name="nq_pv_pct">42 %</string>
+    <string name="nq_pv_rakat_of">6 rak‘ahs sur 12</string>
+    <string name="nq_pv_of_five">3 sur 5</string>
 </resources>

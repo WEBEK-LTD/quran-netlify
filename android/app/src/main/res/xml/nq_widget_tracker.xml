@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- tracker: drawn by NQWidgets.java (sizes adapt on resize: NQWidgets.build) -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp"
     android:minHeight="110dp"
     android:targetCellWidth="4"
     android:targetCellHeight="2"
-    android:minResizeWidth="250dp"
-    android:minResizeHeight="110dp"
+    android:minResizeWidth="220dp"
+    android:minResizeHeight="100dp"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/nq_widget_tracker"
+    android:previewLayout="@layout/nq_preview_tracker"
+    android:previewImage="@drawable/nq_pv_img_tracker"
     android:description="@string/nq_w_tracker_desc" />

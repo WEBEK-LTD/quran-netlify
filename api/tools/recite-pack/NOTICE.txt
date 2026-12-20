@@ -1,0 +1,11 @@
+Listening pack of the recitation check (نور القرآن — سمّع لنفسك), v1
+
+base/   converted from tarteel-ai/whisper-base-ar-quran (https://huggingface.co/tarteel-ai/whisper-base-ar-quran)
+        by Tarteel AI — Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+small/  converted from deepdml/whisper-small-ar-quran-mix-norm (https://huggingface.co/deepdml/whisper-small-ar-quran-mix-norm)
+        — Apache License 2.0
+        Both are fine-tuned from OpenAI Whisper (MIT License).
+Changes: exported to ONNX, 8-bit dynamic quantisation, Arabic decoding settings added to
+generation_config.json (api/tools/recite-pack/ in the نور القرآن repository).
+
+ort/    ONNX Runtime Web (MIT License, Microsoft), as shipped in @huggingface/transformers 3.8.1 (Apache-2.0).

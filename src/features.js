@@ -17,6 +17,7 @@ export const FEATURE_GROUPS = [
     { key: 'daily', path: '/daily-ayah', icon: 'star', title: 'آية اليوم', desc: 'آية مختارة كل يوم مع تفسيرها' },
     { key: 'tadhkira', path: '/tadhkira', icon: 'heart', title: 'تذكرة لقلبك اليوم', desc: 'آية من كتاب الله تُفتح لك كل يوم' },
     { key: 'radio', path: '/radio', icon: 'radio', title: 'إذاعة القرآن', desc: 'بث مباشر من إذاعات القرآن الكريم' },
+    { key: 'prophets', path: '/prophets', icon: 'doc', title: 'قصص الأنبياء', desc: 'قصص الأنبياء من القرآن، مسموعة ومقروءة', flag: 'prophets' },
     { key: 'ijaza', path: '/ijaza', icon: 'scroll', title: 'الإجازة والقراءات', desc: 'القراءات العشر وأسانيد الإجازة', flag: 'ijaza' },
   ]},
   { id: 'worship', title: 'الصلاة والعبادات', items: [
@@ -24,12 +25,15 @@ export const FEATURE_GROUPS = [
     { key: 'qibla', path: '/qibla', icon: 'compass', title: 'القبلة', desc: 'اتجاه الكعبة المشرّفة من موقعك' },
     { key: 'adhkar', path: '/adhkar', icon: 'moon', title: 'الأذكار والأدعية', desc: 'الصباح والمساء والنوم وبعد الصلاة' },
     { key: 'tasbih', path: '/tasbih', icon: 'beads', title: 'السبحة', desc: 'عدّاد تسبيح بأهداف يومية' },
+    { key: 'hadith', path: '/hadith', icon: 'scroll', title: 'الأحاديث', desc: 'الصحيحان والسنن والأربعون النووية، بدرجة كل حديث' },
   ]},
   { id: 'hifz', title: 'الحفظ والختمات', items: [
     { key: 'hifz', path: '/hifz', icon: 'grid', title: 'الحفظ والمراجعة', desc: 'خريطة حفظك، وورد يومي، ومراجعة منتظمة', flag: 'hifz' },
+    { key: 'recite', path: '/recite', icon: 'mic', title: 'سمّع لنفسك', desc: 'اقرأ من حفظك ونتابعك كلمة كلمة', flag: 'recite' },
     { key: 'khatma', path: '/khatma', icon: 'check', title: 'ختماتي', desc: 'سجلّ ختماتك ووردك اليومي', flag: 'khatma' },
     { key: 'group', path: '/khatma-group', icon: 'users', title: 'الختمة الجماعية', desc: 'ختمة يجتمع عليها الأهل، وتُهدى لروح من تحب', flag: 'khatma_group' },
     { key: 'report', path: '/report', icon: 'chart', title: 'التقرير الشهري', desc: 'نشاط قراءتك شهراً بشهر' },
+    { key: 'quiz', path: '/quiz', icon: 'quiz', title: 'مسابقات', desc: 'أسئلة وألعاب إسلامية للصغار والكبار', flag: 'quiz' },
     { key: 'leaderboard', path: '/leaderboard', icon: 'trophy', title: 'المتصدرون', desc: 'أكثر القرّاء والحفّاظ مواظبة', flag: 'leaderboard' },
   ]},
   { id: 'library', title: 'مكتبتي', items: [

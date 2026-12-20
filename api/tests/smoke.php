@@ -35,6 +35,13 @@ function check(string $name, bool $cond, string $detail = ''): bool
     return $cond;
 }
 
+/** Migrations::VERSION, read from the source (the test process does not load the app). */
+function nqSchemaVersion(): int
+{
+    preg_match('/const VERSION = (\d+);/', (string) file_get_contents(__DIR__ . '/../app/Core/Migrations.php'), $m);
+    return (int) ($m[1] ?? 0);
+}
+
 function section(string $t): void
 {
     echo "\n== {$t}\n";
@@ -1168,6 +1175,9 @@ if ($LOCAL !== null && $FAKE !== null) {
 // ───────────────────────────────────────────────────────────────────────────
 require __DIR__ . '/smoke-community.php'; // voice rooms & community (needs --local and --fake-upstream)
 require __DIR__ . '/smoke-apple.php';     // Sign in with Apple (needs --local and --fake-upstream)
+require __DIR__ . '/smoke-live-activity.php'; // iOS Live Activity push-to-start (needs --local and --fake-upstream)
+require __DIR__ . '/smoke-content.php';   // editable content: stories, story_media, quiz (content_items)
+require __DIR__ . '/smoke-recite.php';    // recitation check: WAV pieces to the listening service
 
 // ───────────────────────────────────────────────────────────────────────────
 section('Rate limiting');

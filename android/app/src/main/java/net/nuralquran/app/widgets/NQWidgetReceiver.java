@@ -6,7 +6,7 @@ import android.content.Intent;
 import android.net.Uri;
 
 /**
- * The widgets' buttons (tasbih +1, prayer / sunnah ticks), the scheduled redraw, and the
+ * The widgets' buttons (tasbih +1 on a dhikr, prayer / sunnah ticks), the scheduled redraw, and the
  * system events after which the times must be drawn again (clock / time zone / boot / update).
  */
 public class NQWidgetReceiver extends BroadcastReceiver {
@@ -29,7 +29,8 @@ public class NQWidgetReceiver extends BroadcastReceiver {
         String host = u.getHost();
         String item = u.getLastPathSegment();
         if ("tasbih".equals(host)) {
-            d.tasbihIncrement(now);
+            // nqw://tasbih/{dhikr id} (nqw://tasbih: the app's current dhikr)
+            d.tasbihIncrement("tasbih".equals(item) || item == null ? "" : item, now);
         } else if ("salah".equals(host) && item != null) {
             for (String p : NQWidgetData.SALAH) if (p.equals(item)) { d.toggle("salah", item, now); break; }
         } else if ("sunnah".equals(host) && item != null) {

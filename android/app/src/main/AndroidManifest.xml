@@ -43,7 +43,9 @@
                 <data android:pathPrefix="/prayer-times" />
                 <data android:pathPrefix="/qibla" />
                 <data android:pathPrefix="/adhkar" />
+                <data android:pathPrefix="/hadith" />
                 <data android:pathPrefix="/tasbih" />
+                <data android:pathPrefix="/quiz" />
                 <data android:pathPrefix="/radio" />
                 <data android:pathPrefix="/daily-ayah" />
                 <data android:pathPrefix="/hifz" />
@@ -148,6 +150,21 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/nq_widget_qiyam" />
         </receiver>
+        <!-- a widget's settings (tasbih: which dhikr; prayer times: which city). Opened by the
+             launcher (android:configure in xml/nq_widget_*.xml; long-press → Edit on Android 12+) -->
+        <activity
+            android:name=".widgets.NQWidgetConfigActivity"
+            android:theme="@style/NQWidgetConfig"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
+        </activity>
+        <!-- the radio widget's player: plays the last station with the app closed (widgets/NQRadioService) -->
+        <service
+            android:name=".widgets.NQRadioService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <!-- the widgets' buttons, their scheduled redraw, and clock / time-zone / boot changes -->
         <receiver android:name=".widgets.NQWidgetReceiver" android:exported="false">
             <intent-filter>

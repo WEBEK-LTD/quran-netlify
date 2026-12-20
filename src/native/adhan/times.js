@@ -20,15 +20,18 @@ export function localMethodKey(methodId) {
   return METHODS[k] ? k : 'MWL';
 }
 
+// city.school: 1 = Hanafi Asr (aladhan's `school`), anything else = the majority
+const asrSchool = city => (+city.school === 1 ? 1 : 0);
+
 export function localTimes(city, day) {
-  const t = calcPrayerTimes(new Date(day.y, day.mo - 1, day.d), city.lat, city.lon, localMethodKey(city.method), city.tz || undefined);
+  const t = calcPrayerTimes(new Date(day.y, day.mo - 1, day.d), city.lat, city.lon, localMethodKey(city.method), city.tz || undefined, asrSchool(city) ? 2 : 1);
   if (!t || !/^\d\d:\d\d$/.test(t.Fajr || '')) return null;
   return t;
 }
 
 // ── aladhan month cache ──────────────────────────────────────────────────────
 const CAL_PREFIX = 'nq_adhan_cal_';
-const calKey = (city, y, mo) => `${CAL_PREFIX}${y}-${mo}_${(+city.lat).toFixed(3)}_${(+city.lon).toFixed(3)}_${city.method}`;
+const calKey = (city, y, mo) => `${CAL_PREFIX}${y}-${mo}_${(+city.lat).toFixed(3)}_${(+city.lon).toFixed(3)}_${city.method}${asrSchool(city) ? '_h' : ''}`;
 const clean = t => String(t || '').trim().slice(0, 5);
 
 function readCal(city, y, mo) {
@@ -42,7 +45,7 @@ async function fetchMonth(city, y, mo, timeout = 8000) {
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), timeout) : null;
   try {
-    const url = `https://api.aladhan.com/v1/calendar/${y}/${mo}?latitude=${city.lat}&longitude=${city.lon}&method=${city.method}`;
+    const url = `https://api.aladhan.com/v1/calendar/${y}/${mo}?latitude=${city.lat}&longitude=${city.lon}&method=${city.method}${asrSchool(city) ? '&school=1' : ''}`;
     const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
     const json = await res.json();
     if (json.code !== 200 || !Array.isArray(json.data)) return null;

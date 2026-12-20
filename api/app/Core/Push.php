@@ -29,6 +29,91 @@ final class Push
         'reminder_cancelled', 'speak_invite', 'friend_request', 'friend_accept', 'dm', 'join_request',
     ];
     private const MAX_ATTEMPTS = 5;
+    /** Phones not seen for this long are left out of announcements (and removed by cleanup()). */
+    private const DEVICE_STALE_DAYS = 180;
+
+    /**
+     * Store (or refresh) a phone's push token. $userId null = used without an account: it still receives
+     * the admin announcements. A token moves to whoever registers it last (signing in or out on that phone).
+     * @param array<string,mixed> $b {provider: fcm|apns, token, platform?, app_version?, lang?}
+     * @return array{provider:string, platform:string}
+     */
+    public static function saveDevice(?int $userId, array $b): array
+    {
+        $provider = (string) V::enum($b, 'provider', ['fcm', 'apns']);
+        $token = (string) V::str($b, 'token', 255);
+        $platform = V::enum($b, 'platform', ['android', 'ios', 'web'], false) ?? ($provider === 'apns' ? 'ios' : 'android');
+        $ver = V::str($b, 'app_version', 32, false, 0) ?? '';
+        $lang = isset($b['lang']) && is_string($b['lang']) && in_array($b['lang'], PushText::LANGS, true) ? $b['lang'] : null;
+        if ($provider === 'apns' ? !preg_match('/^[A-Fa-f0-9]{64,200}$/', $token) : !preg_match('/^[A-Za-z0-9_:.\-]{20,255}$/', $token)) {
+            throw ApiError::validation(['token' => 'رمز الجهاز غير صالح.']);
+        }
+        if ($provider === 'apns') {
+            $token = strtolower($token);
+        }
+        Db::exec(
+            'INSERT INTO devices (user_id, provider, token, platform, app_version, lang, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), provider = VALUES(provider), platform = VALUES(platform),
+               app_version = VALUES(app_version), lang = COALESCE(VALUES(lang), lang), last_seen_at = VALUES(last_seen_at)',
+            [$userId, $provider, $token, $platform, $ver, $lang, Db::now(), Db::now()]
+        );
+        if ($userId !== null) {
+            // keep the 10 most recent devices per account
+            $old = Db::all('SELECT id FROM devices WHERE user_id = ? ORDER BY last_seen_at DESC, id DESC LIMIT 100 OFFSET 10', [$userId]);
+            foreach ($old as $o) {
+                Db::exec('DELETE FROM devices WHERE id = ?', [(int) $o['id']]);
+            }
+        }
+        return ['provider' => $provider, 'platform' => $platform];
+    }
+
+    /**
+     * An admin announcement as a phone notification to every phone that registered for notifications,
+     * members and visitors alike (except members who turned announcements off). Returns how many were queued;
+     * the queue sends them in the background (after requests and from the cron worker).
+     * @param array<string,scalar|null> $data
+     */
+    public static function broadcast(string $title, string $body, array $data = []): int
+    {
+        $payload = (string) json_encode([
+            'type' => 'news', 'title' => mb_substr($title, 0, 150), 'body' => mb_substr($body, 0, 500),
+            'data' => $data === [] ? new \stdClass() : $data, 'collapse' => null,
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $now = Db::now();
+        $n = Db::exec(
+            "INSERT INTO push_queue (device_id, payload, status, attempts, next_attempt_at, created_at)
+             SELECT d.id, ?, 'pending', 0, ?, ? FROM devices d LEFT JOIN community_profiles cp ON cp.user_id = d.user_id
+             WHERE d.last_seen_at >= ? AND (cp.user_id IS NULL OR FIND_IN_SET('news', cp.muted_types) = 0)",
+            [$payload, $now, $now, Db::now(-self::DEVICE_STALE_DAYS * 86400)]
+        );
+        if ($n > 0) {
+            Background::$pushPending = true;
+        }
+        return $n;
+    }
+
+    /** How many phones an announcement would reach now: {total, android, ios, members, visitors}. */
+    public static function reach(): array
+    {
+        $r = Db::one(
+            "SELECT COUNT(*) AS total, COALESCE(SUM(provider = 'fcm'), 0) AS android, COALESCE(SUM(provider = 'apns'), 0) AS ios,
+                    COALESCE(SUM(user_id IS NOT NULL), 0) AS members
+             FROM devices WHERE last_seen_at >= ?",
+            [Db::now(-self::DEVICE_STALE_DAYS * 86400)]
+        ) ?? [];
+        $total = (int) ($r['total'] ?? 0);
+        return [
+            'total' => $total, 'android' => (int) ($r['android'] ?? 0), 'ios' => (int) ($r['ios'] ?? 0),
+            'members' => (int) ($r['members'] ?? 0), 'visitors' => $total - (int) ($r['members'] ?? 0),
+        ];
+    }
+
+    /** Old queue rows and phones not seen for a long time (called by the cron worker now and then). */
+    public static function cleanup(): void
+    {
+        Db::exec("DELETE FROM push_queue WHERE status IN ('sent', 'failed') AND created_at < ?", [Db::now(-14 * 86400)]);
+        Db::exec('DELETE FROM devices WHERE last_seen_at < ?', [Db::now(-self::DEVICE_STALE_DAYS * 86400)]);
+    }
 
     /** @param array<string,scalar|null> $data */
     public static function notify(int $userId, string $type, string $title, string $body, array $data = [], bool $store = true, ?string $collapse = null): void
@@ -96,7 +181,7 @@ final class Push
             return $stats;
         }
         $rows = Db::all(
-            'SELECT q.id, q.payload, q.attempts, d.id AS device_id, d.provider, d.token, u.lang FROM push_queue q JOIN devices d ON d.id = q.device_id LEFT JOIN users u ON u.id = d.user_id WHERE q.claim = ? ORDER BY q.id',
+            'SELECT q.id, q.payload, q.attempts, d.id AS device_id, d.provider, d.token, COALESCE(u.lang, d.lang) AS lang FROM push_queue q JOIN devices d ON d.id = q.device_id LEFT JOIN users u ON u.id = d.user_id WHERE q.claim = ? ORDER BY q.id',
             [$claim]
         );
         foreach ($rows as $row) {
@@ -246,7 +331,9 @@ final class Push
             'token' => $deviceToken,
             'notification' => ['title' => (string) ($p['title'] ?? ''), 'body' => (string) ($p['body'] ?? '')],
             'data' => $data,
-            'android' => ['priority' => 'HIGH', 'notification' => ['channel_id' => 'community'] + (!empty($p['collapse']) ? ['tag' => (string) $p['collapse']] : [])],
+            // announcements have their own channel on the phone («إعلانات نور القرآن»); an older app without it
+            // shows them in its default channel
+            'android' => ['priority' => 'HIGH', 'notification' => ['channel_id' => ($p['type'] ?? '') === 'news' ? 'news' : 'community'] + (!empty($p['collapse']) ? ['tag' => (string) $p['collapse']] : [])],
             'apns' => ['payload' => ['aps' => ['sound' => 'default'] + (!empty($p['collapse']) ? ['thread-id' => (string) $p['collapse']] : [])]],
         ];
         $res = Http::request('POST', $url, [
@@ -295,16 +382,6 @@ final class Push
     /** @param array<string,mixed> $p @return array{result:string, error?:string} */
     public static function sendApns(string $deviceToken, array $p): array
     {
-        if (!self::apnsConfigured()) {
-            return ['result' => 'fail', 'error' => 'apns not configured'];
-        }
-        if (!preg_match('/^[A-Fa-f0-9]{32,200}$/', $deviceToken)) {
-            return ['result' => 'drop', 'error' => 'bad token'];
-        }
-        $host = rtrim((string) (Config::get('push_apns_endpoint') ?: (Integrations::get('apns_environment') === 'sandbox'
-            ? 'https://api.sandbox.push.apple.com' : 'https://api.push.apple.com')), '/');
-        $url = $host . '/3/device/' . strtolower($deviceToken);
-        $local = Http::isLocalHttp($url);
         $body = ['aps' => ['alert' => ['title' => (string) ($p['title'] ?? ''), 'body' => (string) ($p['body'] ?? '')], 'sound' => 'default']];
         if (!empty($p['collapse'])) {
             $body['aps']['thread-id'] = (string) $p['collapse'];
@@ -312,17 +389,42 @@ final class Push
         $body['type'] = (string) ($p['type'] ?? '');
         $body['data'] = (array) ($p['data'] ?? []);
         $headers = [
-            'authorization' => 'bearer ' . self::apnsJwt(),
-            'apns-topic' => Integrations::get('apns_bundle_id'),
             'apns-push-type' => 'alert',
-            'apns-priority' => '10',
             'apns-expiration' => (string) (time() + 86400),
-            'content-type' => 'application/json',
         ];
         if (!empty($p['collapse'])) {
             $headers['apns-collapse-id'] = substr((string) $p['collapse'], 0, 64);
         }
-        $res = Http::request('POST', $url, $headers, (string) json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 10, $local, 0,
+        return self::apnsPost($deviceToken, (string) json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $headers);
+    }
+
+    /**
+     * POST one JSON payload to APNs (production or sandbox host per Integrations, provider JWT, HTTP/2).
+     * $headers are added to / override the defaults (authorization, apns-topic = bundle id, apns-priority 10,
+     * content-type). Results: ok · drop (dead token: 410, BadDeviceToken, Unregistered, DeviceTokenNotForTopic) ·
+     * retry (network, 429, 5xx, expired provider token) · fail (anything else).
+     * @param array<string,string> $headers
+     * @return array{result:string, error?:string}
+     */
+    public static function apnsPost(string $deviceToken, string $json, array $headers = []): array
+    {
+        if (!self::apnsConfigured()) {
+            return ['result' => 'fail', 'error' => 'apns not configured'];
+        }
+        if (!preg_match('/^[A-Fa-f0-9]{32,400}$/', $deviceToken)) {
+            return ['result' => 'drop', 'error' => 'bad token'];
+        }
+        $host = rtrim((string) (Config::get('push_apns_endpoint') ?: (Integrations::get('apns_environment') === 'sandbox'
+            ? 'https://api.sandbox.push.apple.com' : 'https://api.push.apple.com')), '/');
+        $url = $host . '/3/device/' . strtolower($deviceToken);
+        $local = Http::isLocalHttp($url);
+        $headers = array_merge([
+            'authorization' => 'bearer ' . self::apnsJwt(),
+            'apns-topic' => Integrations::get('apns_bundle_id'),
+            'apns-priority' => '10',
+            'content-type' => 'application/json',
+        ], $headers);
+        $res = Http::request('POST', $url, $headers, $json, 10, $local, 0,
             $local ? [] : [CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_2_0]);
         $s = $res['status'];
         $reason = is_array($res['json']) ? (string) ($res['json']['reason'] ?? '') : '';

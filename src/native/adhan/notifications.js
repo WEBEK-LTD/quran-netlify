@@ -18,8 +18,9 @@ import { FEATURED_AYAHS } from '../../pages/DailyAyahPage';
 import { isIOS, isAndroid } from '../platform';
 import { navigate } from '../links';
 import {
-  buildPlan, isPlanId, dailyIndexFor, zonedDate, addDays, SNOOZE_ID, IOS_BUDGET, ANDROID_BUDGET, PRAYERS,
+  buildPlan, isPlanId, dailyIndexFor, zonedDate, addDays, SNOOZE_ID, TEST_ID, IOS_BUDGET, ANDROID_BUDGET, PRAYERS,
 } from './schedule';
+import { onPrayChange } from '../../prayerPrefs';
 import { readSettings, readAlarms, readCity, onSettings } from './settings';
 import { prefetchMonths, timesFor } from './times';
 import {
@@ -34,6 +35,7 @@ const ICON_COLOR = '#C9A84C';
 const CH_NOTIFY = 'prayer_notify_v1';
 const CH_REMINDER = 'prayer_reminder_v1';
 const CH_AYAH = 'daily_ayah_v1';
+const CH_WIRD = 'daily_wird_v1';
 
 export const prayerLabel = (p) => trNow(PRAYER_AR[p] || p);
 const cityLabel = (name) => (name === 'موقعك' ? trNow('موقعك') : name || '');
@@ -69,6 +71,7 @@ async function ensureChannels() {
     LocalNotifications.createChannel({ id: CH_NOTIFY, name: trNow('تنبيه الصلاة (بدون أذان)'), description: trNow('إشعار بصوت التنبيه المعتاد عند دخول وقت الصلاة'), importance: 4, visibility: 1, vibration: true }),
     LocalNotifications.createChannel({ id: CH_REMINDER, name: trNow('التذكير قبل الصلاة'), description: trNow('تذكير قبل الأذان بالمدة التي تختارها'), importance: 3, visibility: 1 }),
     LocalNotifications.createChannel({ id: CH_AYAH, name: trNow('آية اليوم'), description: trNow('آية من كتاب الله كل صباح'), importance: 3, visibility: 1 }),
+    LocalNotifications.createChannel({ id: CH_WIRD, name: trNow('تذكير الورد اليومي'), description: trNow('تذكير يومي بقراءة وردك من القرآن'), importance: 3, visibility: 1 }),
   );
   await Promise.all(jobs.map(p => p.catch(() => {})));
 }
@@ -122,6 +125,22 @@ function ayahContent(a) {
   return { title, body, large: clip(large, 900) };
 }
 
+// ── the daily ward (Hifz page, src/hifzStore.js 'nq_hifz') ───────────────────
+function readWard() {
+  try {
+    const h = JSON.parse(localStorage.getItem('nq_hifz') || 'null') || {};
+    const w = h.dailyWard && h.dailyWard.surah ? h.dailyWard : null;
+    return { set: !!w, ward: w, doneDate: typeof h.lastWardDate === 'string' ? h.lastWardDate : '' };
+  } catch { return { set: false, ward: null, doneDate: '' }; }
+}
+
+function wirdContent(ward) {
+  const title = trNow('حان وقت وردك اليومي');
+  if (!ward) return { title, body: trNow('خصّص وقتاً لكتاب الله اليوم، ولو آيات قليلة.') };
+  const from = `${surahName(ward.surah)} ${num(ward.startAyah || 1)}`;
+  return { title, body: trNow('ورد اليوم: من {from} · {n} آية', { from, n: num(ward.ayahCount || 0) }) };
+}
+
 // ── plan → notifications ─────────────────────────────────────────────────────
 function toNotification(e, ctx) {
   const { settings, city, exact } = ctx;
@@ -162,6 +181,19 @@ function toNotification(e, ctx) {
       sound: ios ? 'default' : undefined,
       threadIdentifier: 'prayer', group: 'prayer',
       extra: { nq: 'reminder', prayer: e.prayer },
+    };
+  }
+  if (e.kind === 'wird') {
+    const w = ctx.ward && ctx.ward.ward;
+    const c = wirdContent(w);
+    return {
+      ...base,
+      isExactNotification: false,
+      title: c.title, body: c.body,
+      channelId: ios ? undefined : CH_WIRD,
+      sound: ios ? 'default' : undefined,
+      threadIdentifier: 'wird', group: 'wird',
+      extra: { nq: 'wird', surah: w ? w.surah : 0, ayah: w ? w.startAyah || 1 : 0 },
     };
   }
   const a = e.payload;
@@ -224,13 +256,15 @@ async function doReschedule() {
     await prefetchAyahTexts(list);
   }
 
+  const ward = readWard();
   const plan = buildPlan({
     now: Date.now(), settings, alarms, city,
     getTimes: day => timesFor(city, day),
     dailyAyahFor: ayahFor,
     limit: isIOS() ? IOS_BUDGET : ANDROID_BUDGET,
+    ward,
   });
-  const ctx = { settings, city, exact: exactStatus === 'granted' };
+  const ctx = { settings, city, exact: exactStatus === 'granted', ward };
   const notifications = plan.map(e => toNotification(e, ctx));
   if (notifications.length) {
     try { await LocalNotifications.schedule({ notifications }); }
@@ -256,6 +290,29 @@ export async function snooze(extra, minutes = 5) {
       extra: { nq: 'snooze', prayer: extra.prayer },
     }] });
   } catch {}
+}
+
+// ── «send a test notification» (settings) ───────────────────────────────────
+/** A real notification in 5 s, shown even with the app open. Returns the permission state. */
+export async function sendTestNotification() {
+  let perm = await notificationPermission();
+  if (perm === 'prompt' || perm === 'prompt-with-rationale') perm = await requestNotificationPermission();
+  if (perm !== 'granted') return perm;
+  try {
+    await LocalNotifications.cancel({ notifications: [{ id: TEST_ID }] }).catch(() => {});
+    await LocalNotifications.schedule({ notifications: [{
+      id: TEST_ID,
+      title: trNow('إشعار تجريبي من نور القرآن'),
+      body: trNow('الإشعارات تعمل على هذا الجهاز، وسيصلك الأذان في وقته بإذن الله.'),
+      schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true },
+      channelId: isIOS() ? undefined : CH_NOTIFY, sound: isIOS() ? 'default' : undefined,
+      foreground: true,
+      smallIcon: SMALL_ICON, iconColor: ICON_COLOR,
+      isExactNotification: (await exactAlarmStatus()) === 'granted',
+      extra: { nq: 'test' },
+    }] });
+  } catch { return 'error'; }
+  return perm;
 }
 
 /** Stop the sound of a delivered adhan notification (Android: removing it stops the channel sound). */
@@ -301,6 +358,8 @@ export async function initAdhan() {
     }
     if (x.nq === 'snooze' && actionId === 'snooze') { await snooze(x); leaveIfLaunchedByAction(); return; }
     if (x.nq === 'ayah') { navigate('/daily-ayah'); return; }
+    if (x.nq === 'wird') { navigate(x.surah ? `/reader?surah=${x.surah}&ayah=${x.ayah || 1}` : '/hifz'); return; }
+    if (x.nq === 'test') return;
     if (x.nq === 'reminder' || x.nq === 'snooze') navigate('/prayer-times');
   });
   LocalNotifications.addListener('localNotificationReceived', async (n) => {
@@ -316,6 +375,11 @@ export async function initAdhan() {
   window.addEventListener('nq-lang-change', async () => { await ensureChannels(); await registerActions(); reschedule('lang'); });
   window.addEventListener('storage', (e) => { if (e.key && e.key.startsWith('nq_pray_')) reschedule('storage'); });
   onSettings(() => reschedule('settings'));
+  // city / method / Asr school / per-prayer toggles changed anywhere (prayer page, settings, first run)
+  onPrayChange(() => reschedule('prayer-prefs'));
+  // the daily ward was set or done today (Hifz page): the evening reminder follows
+  let hifzT = null;
+  window.addEventListener('nq-hifz-change', () => { clearTimeout(hifzT); hifzT = setTimeout(() => reschedule('hifz'), 1500); });
   await ensureChannels();
   await registerActions();
   reschedule('launch');

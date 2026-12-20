@@ -494,30 +494,7 @@ final class CommunityController
 
     public static function registerDevice(Request $r): Reply
     {
-        $uid = $r->userId();
-        $b = $r->body();
-        $provider = (string) V::enum($b, 'provider', ['fcm', 'apns']);
-        $token = (string) V::str($b, 'token', 255);
-        $platform = V::enum($b, 'platform', ['android', 'ios', 'web'], false) ?? ($provider === 'apns' ? 'ios' : 'android');
-        $ver = V::str($b, 'app_version', 32, false, 0) ?? '';
-        if ($provider === 'apns' ? !preg_match('/^[A-Fa-f0-9]{64,200}$/', $token) : !preg_match('/^[A-Za-z0-9_:.\-]{20,255}$/', $token)) {
-            throw ApiError::validation(['token' => 'رمز الجهاز غير صالح.']);
-        }
-        if ($provider === 'apns') {
-            $token = strtolower($token);
-        }
-        Db::exec(
-            'INSERT INTO devices (user_id, provider, token, platform, app_version, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?, ?)
-             ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), provider = VALUES(provider), platform = VALUES(platform),
-               app_version = VALUES(app_version), last_seen_at = VALUES(last_seen_at)',
-            [$uid, $provider, $token, $platform, $ver, Db::now(), Db::now()]
-        );
-        // keep the 10 most recent devices per account
-        $old = Db::all('SELECT id FROM devices WHERE user_id = ? ORDER BY last_seen_at DESC, id DESC LIMIT 100 OFFSET 10', [$uid]);
-        foreach ($old as $o) {
-            Db::exec('DELETE FROM devices WHERE id = ?', [(int) $o['id']]);
-        }
-        return Reply::created(['provider' => $provider, 'platform' => $platform]);
+        return Reply::created(Push::saveDevice($r->userId(), $r->body()));
     }
 
     public static function removeDevice(Request $r): \stdClass

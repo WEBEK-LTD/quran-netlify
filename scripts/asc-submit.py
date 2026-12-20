@@ -18,38 +18,15 @@ KEY_ID, ISSUER = os.environ['ASC_KEY_ID'], os.environ['ASC_ISSUER_ID']
 KEY = open(os.environ['ASC_KEY_FILE']).read()
 BUNDLE = os.environ.get('BUNDLE_ID', 'net.nuralquran.app')
 VERSION, BUILD = os.environ['APP_VERSION'], os.environ['BUILD_NUMBER']
+REPLACE = os.environ.get('REPLACE') == '1'   # swap the build of a version that is waiting for review
 
 WHATS_NEW = {
-    'ar': "• ويدجت للشاشة الرئيسية وشاشة القفل: مواقيت الصلاة مع العد التنازلي، آية اليوم، الختمة، المسبحة، الأذكار، التقويم الهجري، تذكير بالسنن، وصلواتي اليوم.\n"
-          "• عدّاد الأذان على شاشة القفل والجزيرة التفاعلية.\n"
-          "• متابعة الصلوات الخمس والسنن الرواتب داخل صفحة المواقيت.\n"
-          "• أزرار القبلة والإذاعة والمصحف في مركز التحكم.\n"
-          "• تحسينات وإصلاحات.",
-    'en': "• Home Screen and Lock Screen widgets: prayer times with a countdown, verse of the day, khatma, tasbih, adhkar, Hijri calendar, sunnah reminders and my prayers today.\n"
-          "• Adhan countdown on the Lock Screen and in the Dynamic Island.\n"
-          "• Track the five prayers and the regular sunnah prayers on the prayer times page.\n"
-          "• Qibla, Radio and Mushaf buttons for Control Center.\n"
-          "• Improvements and fixes.",
-    'tr': "• Ana ekran ve kilit ekranı widget'ları: geri sayımlı namaz vakitleri, günün ayeti, hatim, tesbih, zikirler, Hicri takvim, sünnet hatırlatıcı ve bugünkü namazlarım.\n"
-          "• Kilit ekranında ve Dynamic Island'da ezan geri sayımı.\n"
-          "• Namaz vakitleri sayfasında beş vakit ve revatib sünnetleri takibi.\n"
-          "• Denetim Merkezi için Kıble, Radyo ve Mushaf düğmeleri.\n"
-          "• İyileştirmeler ve düzeltmeler.",
-    'fr': "• Widgets pour l'écran d'accueil et l'écran verrouillé : heures de prière avec compte à rebours, verset du jour, khatma, tasbih, adhkar, calendrier hégirien, rappels de la Sunna et mes prières du jour.\n"
-          "• Compte à rebours de l'adhan sur l'écran verrouillé et dans la Dynamic Island.\n"
-          "• Suivi des cinq prières et des sunnas rawatib sur la page des horaires.\n"
-          "• Boutons Qibla, Radio et Mushaf pour le centre de contrôle.\n"
-          "• Améliorations et corrections.",
-    'ur': "• ہوم اسکرین اور لاک اسکرین ویجیٹس: الٹی گنتی کے ساتھ نماز کے اوقات، آج کی آیت، ختم، تسبیح، اذکار، ہجری کیلنڈر، سنتوں کی یاد دہانی اور آج کی میری نمازیں۔\n"
-          "• لاک اسکرین اور ڈائنامک آئی لینڈ پر اذان کی الٹی گنتی۔\n"
-          "• اوقات کے صفحے پر پانچ نمازوں اور سنن مؤکدہ کا ریکارڈ۔\n"
-          "• کنٹرول سینٹر کے لیے قبلہ، ریڈیو اور مصحف کے بٹن۔\n"
-          "• بہتریاں اور اصلاحات۔",
-    'id': "• Widget Layar Utama dan Layar Terkunci: waktu salat dengan hitung mundur, ayat hari ini, khatam, tasbih, zikir, kalender Hijriah, pengingat sunnah, dan salatku hari ini.\n"
-          "• Hitung mundur azan di Layar Terkunci dan Dynamic Island.\n"
-          "• Catat lima salat dan salat rawatib di halaman waktu salat.\n"
-          "• Tombol Kiblat, Radio, dan Mushaf untuk Pusat Kontrol.\n"
-          "• Peningkatan dan perbaikan.",
+    'ar': "• جديد: «سمّع لنفسك»: اقرأ من حفظك بصوتك، ونتابعك كلمة كلمة، ونعلّم على ما نسيته أو قرأته بخلاف المصحف. ويعمل بدون إنترنت بعد تنزيل ملفاته.\n• خطوط جديدة للمصحف وللتطبيق من الإعدادات لمن يجد صعوبة في القراءة، وخيار الكتابة المبسّطة للمصحف.\n• إعلانات فريق نور القرآن تصلك إشعاراً وتظهر في الصفحة الرئيسية.\n• تحسينات وإصلاحات.",
+    'en': "• New: Recite to yourself. Recite from memory and we follow you word by word, marking what you forgot or read differently from the Mushaf. Works offline once its files are downloaded.\n• New fonts for the Quran text and the app in Settings, for easier reading, and a simple spelling option for the Mushaf.\n• Announcements from the Nur Al-Quran team arrive as notifications and on the home screen.\n• Improvements and fixes.",
+    'tr': "• Yeni: Kendine ezber dinlet. Ezberden oku, seni kelime kelime takip edelim; unuttuğun veya Mushaf'tan farklı okuduğun yerleri işaretleyelim. Dosyaları indirildikten sonra internetsiz çalışır.\n• Ayarlar'da Kuran metni ve uygulama için yeni yazı tipleri ile Mushaf için sade yazım seçeneği.\n• Nur Al-Quran ekibinin duyuruları bildirim olarak ve ana ekranda.\n• İyileştirmeler ve düzeltmeler.",
+    'fr': "• Nouveau : Récitez de mémoire. Récitez et nous vous suivons mot à mot, en signalant ce que vous avez oublié ou lu autrement que le Mushaf. Fonctionne hors ligne une fois ses fichiers téléchargés.\n• Nouvelles polices pour le texte du Coran et l'application dans les Réglages, et une orthographe simple pour le Mushaf.\n• Les annonces de l'équipe Nur Al-Quran arrivent en notification et sur l'accueil.\n• Améliorations et corrections.",
+    'ur': "• نیا: خود کو سنائیں۔ حفظ سے پڑھیں، ہم لفظ بہ لفظ ساتھ چلیں گے اور جو بھولے یا مصحف سے مختلف پڑھا اس پر نشان لگائیں گے۔ فائلیں ڈاؤن لوڈ کرنے کے بعد انٹرنیٹ کے بغیر بھی چلتا ہے۔\n• ترتیبات میں قرآن کے متن اور ایپ کے لیے نئے خطوط، اور مصحف کے لیے سادہ املا کا اختیار۔\n• نور القرآن ٹیم کے اعلانات اطلاع کی صورت میں اور ہوم اسکرین پر۔\n• بہتریاں اور اصلاحات۔",
+    'id': "• Baru: Setor hafalan sendiri. Baca dari hafalan, kami ikuti kata demi kata dan menandai yang terlupa atau dibaca berbeda dari mushaf. Bisa tanpa internet setelah filenya diunduh.\n• Huruf baru untuk teks Al-Quran dan aplikasi di Pengaturan, serta pilihan ejaan sederhana untuk mushaf.\n• Pengumuman tim Nur Al-Quran datang sebagai notifikasi dan di beranda.\n• Peningkatan dan perbaikan.",
 }
 
 
@@ -114,6 +91,24 @@ def main():
     vers = call('GET', f'/v1/apps/{app}/appStoreVersions?filter[platform]=IOS&limit=50')['data']
     live = next((v for v in vers if v['attributes']['appStoreState'] in ('READY_FOR_SALE', 'READY_FOR_DISTRIBUTION')), None)
     ver = next((v for v in vers if v['attributes']['versionString'] == VERSION), None)
+    if ver and REPLACE and ver['attributes']['appStoreState'] in ('WAITING_FOR_REVIEW', 'IN_REVIEW'):
+        # REPLACE=1: take the waiting version out of review (it becomes DEVELOPER_REJECTED), then
+        # submit it again below with the new build
+        active = call('GET', f'/v1/reviewSubmissions?filter[app]={app}&filter[platform]=IOS'
+                             f'&filter[state]=WAITING_FOR_REVIEW,IN_REVIEW&limit=5')['data']
+        for sub in active:
+            call('PATCH', f"/v1/reviewSubmissions/{sub['id']}", {'data': {
+                'type': 'reviewSubmissions', 'id': sub['id'], 'attributes': {'canceled': True}}})
+            print(f"review submission {sub['id']} canceled (to replace the build)")
+        for _ in range(40):
+            time.sleep(15)
+            ver = call('GET', f"/v1/appStoreVersions/{ver['id']}")['data']
+            st = ver['attributes']['appStoreState']
+            print(f'version {VERSION}: {st}')
+            if st in ('DEVELOPER_REJECTED', 'PREPARE_FOR_SUBMISSION'):
+                break
+        else:
+            sys.exit('::error::the version did not leave review within 10 minutes')
     if ver and ver['attributes']['appStoreState'] not in ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED',
                                                           'METADATA_REJECTED', 'INVALID_BINARY'):
         print(f"version {VERSION} is already {ver['attributes']['appStoreState']} — nothing to submit")

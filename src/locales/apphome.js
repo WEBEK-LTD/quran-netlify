@@ -5,6 +5,7 @@ const ROWS = [
   // ── app home ──
   ['السلام عليكم', 'Assalamu alaikum', 'Esselâmü aleyküm', 'Assalamou alaykoum', 'السلام علیکم', 'Assalamu’alaikum'],
   ['السلام عليكم، {name}', 'Assalamu alaikum, {name}', 'Esselâmü aleyküm, {name}', 'Assalamou alaykoum, {name}', 'السلام علیکم، {name}', 'Assalamu’alaikum, {name}'],
+  ['إعلانات', 'Announcements', 'Duyurular', 'Annonces', 'اعلانات', 'Pengumuman'],
   ['صباح الخير', 'Good morning', 'Günaydın', 'Bonjour', 'صبح بخیر', 'Selamat pagi'],
   ['مساء الخير', 'Good evening', 'İyi akşamlar', 'Bonsoir', 'شام بخیر', 'Selamat sore'],
   ['الأقسام', 'Sections', 'Bölümler', 'Rubriques', 'حصے', 'Menu'],

@@ -3,7 +3,16 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  
+
+  // The phone listener worker (src/recite/worker.js, app only) bundles the speech library,
+  // which writes BigInt literals; every WebView that runs it has BigInt. The rest of the
+  // site has none, so this changes nothing there.
+  esbuild: { supported: { bigint: true } },
+  worker: { format: 'es' },
+  // …and loads its engine files from the downloaded pack, never from the site: this build of
+  // the engine has no reference to its 21 MB file, so it is not copied into dist.
+  resolve: { conditions: ['onnxruntime-web-use-extern-wasm'] },
+
   build: {
     // Optimize for mobile WebView
     target: 'es2015',

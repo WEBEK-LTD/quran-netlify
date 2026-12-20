@@ -88,16 +88,19 @@ struct NQKhatmaView: View {
 
 struct NQTasbihWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "NQTasbih", provider: NQProvider()) { e in
+        // long-press → Edit Widget → Dhikr (NQConfig.swift); the custom dhikr shows its own words
+        AppIntentConfiguration(kind: "NQTasbih", intent: NQTasbihConfig.self, provider: NQTasbihProvider()) { e in
             let s = e.snap
             Group {
-                if let s = s, let tb = s.tasbih {
-                    let count = NQStore.tasbihCount(s, e.state)
+                if let s = s, let info = s.tasbih {
+                    let tb = info.item(e.dhikr)
+                    let count = NQStore.tasbihCount(info, e.state, e.dhikr)
                     let target = max(1, tb.target)
                     let shown = count % target == 0 ? (count > 0 ? target : 0) : count % target
                     VStack(spacing: 4) {
-                        Text(tb.text).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                        Button(intent: NQTasbihIntent()) {
+                        Text(tb.text).font(.system(size: 13, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.6)
+                            .multilineTextAlignment(.center)
+                        Button(intent: NQTasbihIntent(dhikr: e.dhikr)) {
                             ZStack {
                                 NQRing(fraction: Double(shown) / Double(target), width: 7)
                                 VStack(spacing: 0) {
@@ -106,7 +109,7 @@ struct NQTasbihWidget: Widget {
                                     Text(s.num(target)).font(.system(size: 10)).foregroundStyle(NQTheme.muted)
                                 }
                             }
-                            .frame(width: 84, height: 84)
+                            .frame(width: 74, height: 74)
                         }
                         .buttonStyle(.plain)
                         Text(s.t("plus")).font(.system(size: 10)).foregroundStyle(NQTheme.gold)
@@ -460,44 +463,69 @@ struct NQHifzWidget: Widget {
 struct NQRadioWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "NQRadio", provider: NQProvider()) { e in
-            let s = e.snap
-            let r = s?.radio
-            let has = !(r?.id ?? "").isEmpty
-            let playing = r?.playing ?? false
-            let url = !has ? "nuralquran://radio" : playing ? "nuralquran://radio?stop=1" : "nuralquran://radio?play=\(r?.id ?? "")"
-            Group {
-                if let s = s {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            NQHeader(icon: "dot.radiowaves.left.and.right", text: s.t("radio"))
-                            Spacer(minLength: 0)
-                            if playing {
-                                Text(s.t("live")).font(.system(size: 10, weight: .bold))
-                                    .padding(.horizontal, 6).padding(.vertical, 2)
-                                    .background(Capsule().fill(Color.red.opacity(0.85))).foregroundStyle(.white)
-                            }
-                        }
-                        Spacer(minLength: 0)
-                        Text(has ? s.t("lastStation") : s.t("chooseStation")).font(.system(size: 11)).foregroundStyle(NQTheme.muted)
-                        Text(r?.name.nonEmpty ?? s.t("radio")).font(.system(size: 17, weight: .bold)).lineLimit(2).minimumScaleFactor(0.7)
-                        Spacer(minLength: 0)
-                        HStack(spacing: 6) {
-                            Image(systemName: playing ? "stop.fill" : "play.fill")
-                            Text(playing ? s.t("stop") : s.t("play"))
-                        }
-                        .font(.system(size: 13, weight: .semibold))
-                        .padding(.horizontal, 12).padding(.vertical, 6)
-                        .background(Capsule().fill(NQTheme.gold.opacity(0.2)))
-                        .foregroundStyle(NQTheme.gold)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                } else { NQSetupView(snap: s) }
-            }
-            .modifier(NQFamilyFrame(snap: s, url: url))
+            NQRadioView(entry: e)
         }
         .configurationDisplayName("الإذاعة")
         .description("آخر محطة استمعت لها")
         .supportedFamilies([.systemSmall])
+    }
+}
+
+/// ▶ plays the last station right from the widget (NQRadioPlayer, no need to open the app);
+/// ■ stops it. While the app's own radio page plays, ■ opens the app to stop it there.
+struct NQRadioView: View {
+    let entry: NQEntry
+
+    var body: some View {
+        let s = entry.snap
+        let r = s?.radio
+        let has = !(r?.id ?? "").isEmpty
+        let native = NQRadioShared.read()
+        let nativeOn = (native?.playing ?? false) || (native?.connecting ?? false)
+        let connecting = !(native?.playing ?? false) && (native?.connecting ?? false)
+        let appOn = !nativeOn && (r?.playing ?? false)
+        let playing = nativeOn || appOn
+        let canNative = has && !(r?.url ?? "").isEmpty
+        let url = !has ? "nuralquran://radio" : appOn ? "nuralquran://radio?stop=1" : canNative ? "nuralquran://radio" : "nuralquran://radio?play=\(r?.id ?? "")"
+        return Group {
+            if let s = s {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        NQHeader(icon: "dot.radiowaves.left.and.right", text: s.t("radio"))
+                        Spacer(minLength: 0)
+                        if playing && !connecting {
+                            Text(s.t("live")).font(.system(size: 10, weight: .bold))
+                                .padding(.horizontal, 6).padding(.vertical, 2)
+                                .background(Capsule().fill(Color.red.opacity(0.85))).foregroundStyle(.white)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    Text(connecting ? s.t("connecting") : playing ? s.t("playing") : has ? s.t("lastStation") : s.t("chooseStation"))
+                        .font(.system(size: 11)).foregroundStyle(NQTheme.muted)
+                    Text(r?.name.nonEmpty ?? s.t("radio")).font(.system(size: 17, weight: .bold)).lineLimit(2).minimumScaleFactor(0.7)
+                    Spacer(minLength: 0)
+                    if canNative && !appOn {
+                        Button(intent: NQRadioToggleIntent()) { pill(s, playing: playing) }
+                            .buttonStyle(.plain)
+                    } else {
+                        pill(s, playing: playing)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            } else { NQSetupView(snap: s) }
+        }
+        .modifier(NQFamilyFrame(snap: s, url: url))
+    }
+
+    func pill(_ s: NQSnapshot, playing: Bool) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: playing ? "stop.fill" : "play.fill")
+            Text(playing ? s.t("stop") : s.t("play"))
+        }
+        .font(.system(size: 13, weight: .semibold))
+        .padding(.horizontal, 12).padding(.vertical, 6)
+        .background(Capsule().fill(NQTheme.gold.opacity(0.2)))
+        .foregroundStyle(NQTheme.gold)
     }
 }
 

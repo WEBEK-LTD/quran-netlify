@@ -209,6 +209,20 @@ a.nq-card:hover, button.nq-card:hover {
 /* ── languages ── */
 /* Urdu: Reem Kufi distorts Urdu letters — headings use IBM Plex Sans Arabic instead */
 :root[lang="ur"] { --f-title:'IBM Plex Sans Arabic',Tahoma,sans-serif; --f-brand:'IBM Plex Sans Arabic',Tahoma,sans-serif; }
+
+/* ── Fonts picked in Settings (src/appearance.js sets data-qfont / data-uifont) ──
+   --f-classic: hadith and other classical Arabic text, Amiri unless the reader
+   picked another Quran font (then it follows that one). A picked app font is
+   used for the headings too, so no Kufi heading is left for someone who finds
+   it hard to read. Every stack falls back to IBM Plex for missing letters. */
+:root { --f-classic:'Amiri',var(--f-quran); }
+:root[data-qfont="scheherazade"] { --f-quran:'Scheherazade New','Amiri Quran','Amiri',serif; --f-classic:var(--f-quran); }
+:root[data-qfont="naskh"] { --f-quran:'Noto Naskh Arabic','Amiri Quran','Amiri',serif; --f-classic:var(--f-quran); }
+:root[data-uifont="plex"] { --f-title:var(--f-ui); --f-brand:var(--f-ui); }
+:root[data-uifont="almarai"] { --f-ui:'Almarai','IBM Plex Sans Arabic',system-ui,Tahoma,sans-serif; --f-title:var(--f-ui); --f-brand:var(--f-ui); }
+:root[data-uifont="cairo"] { --f-ui:'Cairo','IBM Plex Sans Arabic',system-ui,Tahoma,sans-serif; --f-title:var(--f-ui); --f-brand:var(--f-ui); }
+:root[data-uifont="tajawal"] { --f-ui:'Tajawal','IBM Plex Sans Arabic',system-ui,Tahoma,sans-serif; --f-title:var(--f-ui); --f-brand:var(--f-ui); }
+:root[data-uifont="naskh"] { --f-ui:'Noto Naskh Arabic','IBM Plex Sans Arabic',system-ui,Tahoma,serif; --f-title:var(--f-ui); --f-brand:var(--f-ui); }
 /* Latin-script languages run longer: keep hero text under the arch peak on phones */
 @media (max-width:520px) {
   :root:is([lang="en"],[lang="fr"],[lang="tr"],[lang="id"]) .nq-phero { padding-top:84px; }

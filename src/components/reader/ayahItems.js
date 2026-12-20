@@ -8,6 +8,8 @@
 import { JUZ_DATA, SURAHS_META } from '../../data';
 
 export const BASMALA_TEXT = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+// the same line in modern spelling, for the «مبسّط» script (quran-simple)
+export const BASMALA_SIMPLE = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ';
 
 // Remove diacritics / Quranic marks / tatweel / invisible marks and unify letter
 // forms so different editions (uthmani, imlaei) compare equal word by word.

@@ -18,10 +18,12 @@ export const ANDROID_BUDGET = 160;     // AlarmManager allows ~500 per app; stay
 export const DEFAULT_DAYS = 10;
 
 // Notification ids (32-bit ints, stable per day/slot so a re-plan replaces them):
-//   1 000 000 + dayNumber × 20 + slot     slot 0–4 prayer, 5–9 reminder, 10 daily ayah
-//   2 000 000 000 + n                     snooze (one at a time)
+//   1 000 000 + dayNumber × 20 + slot     slot 0–4 prayer, 5–9 reminder, 10 daily ayah, 11 daily ward
+//   2 000 000 000                         snooze (one at a time)
+//   2 000 000 001                         «send a test notification» (settings)
 export const ID_BASE = 1_000_000;
 export const SNOOZE_ID = 2_000_000_000;
+export const TEST_ID = 2_000_000_001;
 const EPOCH_DAY = Date.UTC(2020, 0, 1) / 86400000;
 
 export function dayNumber({ y, mo, d }) {
@@ -80,15 +82,20 @@ export function zonedTimeToMs(dateParts, hm, tz) {
 }
 
 // ── settings ─────────────────────────────────────────────────────────────────
+// The app's defaults apply while the visitor has not saved a choice: the adhan is ON
+// out of the box (the first launch asks for the notification permission, see
+// firstRun.js); a visitor who turned it off keeps `enabled: false` in storage.
 export const DEFAULT_SETTINGS = {
-  enabled: false,                       // master switch (turned on with the permission prompt)
+  enabled: true,                        // master switch («إيقاف الأذان على هذا الجهاز» stores false)
   modes: { Fajr: 'adhan', Dhuhr: 'adhan', Asr: 'adhan', Maghrib: 'adhan', Isha: 'adhan' },
   reminder: 0,                          // minutes before the adhan (0 = off)
   muezzin: '',                          // '' = first available regular recording
   fajrMuezzin: '',                      // '' = first available Fajr recording
   dailyAyah: true,
   dailyAyahTime: '07:00',               // device wall clock
-  breakthrough: false,                  // user opted in: time-sensitive on iOS (DND/Focus is still the user's call)
+  breakthrough: true,                   // iOS: time-sensitive, so the adhan is not held back by a notification summary; the user can turn it off here or in iOS settings
+  wird: null,                           // daily-ward reminder: null = on when a daily ward is set (Hifz page), else the choice
+  wirdTime: '20:00',                    // device wall clock
   days: DEFAULT_DAYS,
 };
 
@@ -98,11 +105,18 @@ export function normalizeSettings(s) {
   PRAYERS.forEach(p => { if (!MODES.includes(o.modes[p])) o.modes[p] = 'adhan'; });
   if (!REMINDER_CHOICES.includes(+o.reminder)) o.reminder = 0; else o.reminder = +o.reminder;
   if (!/^\d{2}:\d{2}$/.test(o.dailyAyahTime)) o.dailyAyahTime = DEFAULT_SETTINGS.dailyAyahTime;
+  if (!/^\d{2}:\d{2}$/.test(o.wirdTime)) o.wirdTime = DEFAULT_SETTINGS.wirdTime;
+  o.wird = o.wird === null || o.wird === undefined ? null : !!o.wird;
   o.days = Math.min(14, Math.max(1, Math.round(+o.days) || DEFAULT_DAYS));
   o.enabled = !!o.enabled; o.dailyAyah = !!o.dailyAyah; o.breakthrough = !!o.breakthrough;
   o.muezzin = typeof o.muezzin === 'string' ? o.muezzin : '';
   o.fajrMuezzin = typeof o.fajrMuezzin === 'string' ? o.fajrMuezzin : '';
   return o;
+}
+
+/** Is the daily-ward reminder on? Not chosen yet → on when the visitor has a daily ward. */
+export function wirdOn(settings, wardSet) {
+  return settings.wird === null || settings.wird === undefined ? !!wardSet : !!settings.wird;
 }
 
 /** Effective per-prayer mode: the prayer page's on/off toggle (nq_pray_alarms) gates the native style. */
@@ -123,9 +137,11 @@ export function effectiveMode(settings, alarms, prayer) {
  * @param {function} [o.dailyAyahFor] (dateParts) → any (payload for the daily-ayah entry)
  * @param {string}   [o.deviceTz]     device zone for the daily ayah ('' = runtime default)
  * @param {number}   o.limit          max entries (IOS_BUDGET / ANDROID_BUDGET)
+ * @param {object}   [o.ward]         { set: bool, doneDate: 'YYYY-MM-DD' } — the daily ward (Hifz page);
+ *                                    no reminder on a day the ward is already done
  * @returns {Array<{id, kind, at, prayer?, mode?, minutesBefore?, time?, date, payload?}>}
  */
-export function buildPlan({ now, settings, alarms, city, getTimes, dailyAyahFor, deviceTz = '', limit }) {
+export function buildPlan({ now, settings, alarms, city, getTimes, dailyAyahFor, deviceTz = '', limit, ward = null }) {
   const s = normalizeSettings(settings);
   const out = [];
   const minLead = 5000;   // never schedule something due in < 5 s
@@ -162,6 +178,17 @@ export function buildPlan({ now, settings, alarms, city, getTimes, dailyAyahFor,
       const at = zonedTimeToMs(day, s.dailyAyahTime, deviceTz);
       if (!(at > now + minLead)) continue;
       out.push({ id: planId(day, 10), kind: 'ayah', at, date: dateKey(day), payload: dailyAyahFor ? dailyAyahFor(day) : null });
+    }
+  }
+
+  if (wirdOn(s, ward && ward.set)) {
+    const start = zonedDate(deviceTz, now);
+    for (let i = 0; i < s.days; i++) {
+      const day = addDays(start, i);
+      if (ward && ward.doneDate === dateKey(day)) continue;
+      const at = zonedTimeToMs(day, s.wirdTime, deviceTz);
+      if (!(at > now + minLead)) continue;
+      out.push({ id: planId(day, 11), kind: 'wird', at, date: dateKey(day) });
     }
   }
 

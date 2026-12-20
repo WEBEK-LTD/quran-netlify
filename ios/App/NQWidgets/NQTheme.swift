@@ -29,6 +29,8 @@ struct NQEntry: TimelineEntry {
     let date: Date
     let snap: NQSnapshot?
     let state: NQState
+    /// the tasbih widget's dhikr ("" = the tasbih's current one)
+    var dhikr: String = ""
 }
 
 struct NQProvider: TimelineProvider {
@@ -42,14 +44,18 @@ struct NQProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<NQEntry>) -> Void) {
         let now = Date()
-        let snap = NQStore.snapshot()
-        let state = NQStore.state()
+        completion(NQProvider.timeline(now: now, snap: NQStore.snapshot(now: now), state: NQStore.state()))
+    }
+
+    /// an entry at every moment the look changes over the next 30 hours, then a fresh timeline
+    /// (whose days NQAstro carries on when the app has not been opened for a while)
+    static func timeline(now: Date, snap: NQSnapshot?, state: NQState) -> Timeline<NQEntry> {
         var dates = [now]
         if let s = snap { dates += NQCalc.boundaries(s, from: now, hours: 30) }
         let entries = dates.prefix(90).map { NQEntry(date: $0, snap: snap, state: state) }
         let last = entries.last?.date ?? now
-        let refresh = max(last, now.addingTimeInterval(3600))
-        completion(Timeline(entries: Array(entries), policy: .after(refresh)))
+        let refresh = min(max(last, now.addingTimeInterval(3600)), now.addingTimeInterval(30 * 3600))
+        return Timeline(entries: Array(entries), policy: .after(refresh))
     }
 }
 

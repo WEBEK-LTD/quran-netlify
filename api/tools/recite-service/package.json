@@ -1,0 +1,12 @@
+{
+  "name": "nuralquran-recite-service",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Listening service of the recitation check (localhost only).",
+  "type": "module",
+  "main": "server.mjs",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@huggingface/transformers": "3.8.1"
+  }
+}

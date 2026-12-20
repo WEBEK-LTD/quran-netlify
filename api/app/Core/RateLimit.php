@@ -19,6 +19,8 @@ final class RateLimit
         'presence' => [10, 60],
         'avatar'  => [10, 3600],
         'riwayat' => [60, 600],   // uncached riwaya texts fetched from upstream, per IP
+        'recite'  => [600, 3600], // recitation check: one piece every few seconds, per IP and per user
+        'device'  => [30, 3600],  // a phone registering for notifications (token changes, language changes)
         // community
         'room_chat' => [10, 20],
         'dm' => [30, 60],
@@ -27,6 +29,9 @@ final class RateLimit
         'room_create' => [10, 3600],
         'group_create' => [5, 3600],
         'search' => [60, 60],
+        // iOS Live Activity (no account), per IP
+        'live_register' => [60, 3600],   // register + unregister
+        'live_activity' => [300, 3600],  // update tokens of running countdowns
     ];
 
     /**

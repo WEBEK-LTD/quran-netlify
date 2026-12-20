@@ -18,6 +18,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // .defaultToSpeaker keeps recitation on the loudspeaker. The session is only *activated*
         // by WebKit when something actually plays, so opening the app does not interrupt other apps.
         NQAudioSession.apply(voice: false)
+        // the radio widget's player never survives the process (NQRadioPlayer)
+        NQRadioShared.reset()
+        // Live Activity tokens → the server, also on a background launch after a push started one
+        if #available(iOS 16.2, *) { NQLiveActivity.startObserving() }
         return true
     }
 

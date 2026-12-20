@@ -9,12 +9,15 @@ use NQ\Controllers\AuthController as AuthC;
 use NQ\Controllers\AvatarController as Avatar;
 use NQ\Controllers\CommunityController as Community;
 use NQ\Controllers\CommunityGroupController as CGroup;
+use NQ\Controllers\ContentController as Content;
 use NQ\Controllers\GoogleController as Google;
 use NQ\Controllers\GroupController as Group;
+use NQ\Controllers\LiveActivityController as LiveAct;
 use NQ\Controllers\MeController as Me;
 use NQ\Controllers\MessagesController as Dm;
 use NQ\Controllers\PublicController as Pub;
 use NQ\Controllers\RadioController as Radio;
+use NQ\Controllers\ReciteController as Recite;
 use NQ\Controllers\RiwayatController as Riwayat;
 use NQ\Controllers\RoomController as Room;
 use NQ\Controllers\SupportController as Support;
@@ -31,6 +34,14 @@ return static function (Router $r): void {
     $r->get('/riwayat/text/{edition}/{surah}', [Riwayat::class, 'text']);
     $r->get('/riwayat/audio', [Riwayat::class, 'audio']);
     $r->get('/radio', [Radio::class, 'index']);
+    $r->get('/content/{kind}', [Content::class, 'show']);                 // stories, story_media, quiz_* (Core/Content.php)
+    $r->post('/recite/transcribe', [Recite::class, 'transcribe']);
+    $r->post('/devices', [Pub::class, 'registerDevice']);                 // a phone without an account: push token for announcements        // recitation check: a piece of voice → text (Core/Recite.php)
+
+    // iOS Live Activity: the adhan countdown started / ended by the server (no account needed)
+    $r->post('/live-activity/register', [LiveAct::class, 'register']);
+    $r->post('/live-activity/activity', [LiveAct::class, 'activity']);
+    $r->post('/live-activity/unregister', [LiveAct::class, 'unregister']);
 
     // Auth
     $r->post('/auth/signup', [AuthC::class, 'signup']);
@@ -188,6 +199,7 @@ return static function (Router $r): void {
     $r->post('/admin/users/{id}/message', [Admin::class, 'messageUser']);
     $r->get('/admin/broadcasts', [Admin::class, 'broadcasts']);
     $r->post('/admin/broadcasts', [Admin::class, 'createBroadcast']);
+    $r->get('/admin/broadcasts/reach', [Admin::class, 'broadcastReach']);
     $r->delete('/admin/broadcasts/{id}', [Admin::class, 'deleteBroadcast']);
     $r->get('/admin/settings', [Admin::class, 'settings']);
     $r->put('/admin/settings', [Admin::class, 'saveSettings']);
@@ -200,6 +212,11 @@ return static function (Router $r): void {
     $r->patch('/admin/tickets/{id}', [Admin::class, 'updateTicket']);
     $r->get('/admin/unread', [Admin::class, 'unread']);
     $r->get('/admin/log', [Admin::class, 'log']);
+    $r->get('/admin/recite/status', [Recite::class, 'status']);
+    $r->get('/admin/content/{kind}', [Content::class, 'adminIndex']);
+    $r->put('/admin/content/{kind}/{id}', [Content::class, 'save']);
+    $r->delete('/admin/content/{kind}/{id}', [Content::class, 'destroy']);
+    $r->post('/admin/content/{kind}/{id}/restore', [Content::class, 'restore']);
     $r->get('/admin/community/reports', [AdminCommunity::class, 'reports']);
     $r->get('/admin/community/reports/{id}', [AdminCommunity::class, 'report']);
     $r->post('/admin/community/reports/{id}/decision', [AdminCommunity::class, 'decide']);

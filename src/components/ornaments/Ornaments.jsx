@@ -25,6 +25,8 @@ function girihPath() {
   return d + 'M48 14L48 0M48 82L48 96M14 48L0 48M82 48L96 48';
 }
 const GIRIH = girihPath();
+// the same lattice, for drawings made outside the DOM (the share image)
+export const GIRIH_PATH = GIRIH;
 
 // name → inner SVG (24×24 line icons)
 const ICONS = {
@@ -78,6 +80,9 @@ const ICONS = {
   plus: '<path d="M12 5v14 M5 12h14"/>',
   live: '<circle cx="12" cy="11" r="2"/><path d="M8.5 14.5a5 5 0 0 1 0-7M15.5 7.5a5 5 0 0 1 0 7M5.6 17.4a9 9 0 0 1 0-12.8M18.4 4.6a9 9 0 0 1 0 12.8"/>',
   dots: '<path d="M5.5 12h.01 M12 12h.01 M18.5 12h.01" stroke-width="3.2"/>',
+  quiz: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 0 1 4.9.6c0 1.8-2.5 2.2-2.5 4 M12 17.3v.2"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0 M12 18v2.8 M8.8 20.8h6.4"/>',
+  stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>',
   shieldUser: '<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><circle cx="12" cy="10" r="2.3"/><path d="M8.5 16a3.6 3.6 0 0 1 7 0"/>',
 };
 

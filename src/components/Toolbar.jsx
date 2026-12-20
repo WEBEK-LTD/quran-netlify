@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { useStore, useStoreKeys, setGlobal, savePref, DEFAULT_READER } from '../store';
 import { SURAHS_META, TRANSLATIONS, READERS } from '../data';
 import { useHifz } from '../hifzStore';
+import { QURAN_FONTS, useAppearance, setAppearance } from '../appearance';
 import { Icon, toAr } from './ornaments/Ornaments';
 import { juzRange } from './reader/ayahItems';
 import { readerName } from './reader/readerNames';
@@ -30,6 +31,7 @@ export function changeFontSize(next) {
 function DisplayPopover({ onClose }) {
   const [state] = useStore();
   const tr = coreTr(useTr());
+  const { qfont } = useAppearance();
   const { hifz, markWardDone, todayDone, streak } = useHifz();
   const ward = hifz.dailyWard;
   const wardName = ward ? surahName(ward.surah) : null;
@@ -58,8 +60,8 @@ function DisplayPopover({ onClose }) {
             style={{ '--p': ((state.fontSize - 16) / 32 * 100) + '%' }} />
           <button type="button" className={styles.step} onClick={() => changeFontSize(state.fontSize + 2)} aria-label={tr('تكبير الخط')} disabled={state.fontSize >= 48}>{tr('أ+')}</button>
         </div>
-        <p className={styles.preview} lang="ar" dir="rtl" style={{ fontFamily: state.fontStyle === 'uthmani' ? 'var(--f-quran)' : 'var(--f-ui)', fontSize: Math.min(state.fontSize, 34) }}>
-          ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ
+        <p className={styles.preview} lang="ar" dir="rtl" style={{ fontFamily: 'var(--f-quran)', fontSize: Math.min(state.fontSize, 34) }}>
+          {state.fontStyle === 'simple' ? 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ' : 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ'}
         </p>
       </div>
 
@@ -68,6 +70,16 @@ function DisplayPopover({ onClose }) {
         <div className="nq-seg" role="group" aria-labelledby="nqFontStyleLbl" style={{ display: 'flex' }}>
           <button type="button" style={{ flex: 1 }} aria-pressed={state.fontStyle === 'uthmani'} onClick={() => setFontStyle('uthmani')}>{tr('عثماني')}</button>
           <button type="button" style={{ flex: 1 }} aria-pressed={state.fontStyle !== 'uthmani'} onClick={() => setFontStyle('simple')}>{tr('مبسّط')}</button>
+        </div>
+      </div>
+
+      <div className={styles.field}>
+        <span className={styles.lbl} id="nqQFontLbl">{tr('خط المصحف')}</span>
+        <div className="nq-seg" role="group" aria-labelledby="nqQFontLbl" style={{ display: 'flex' }}>
+          {QURAN_FONTS.map(f => (
+            <button key={f.id} type="button" style={{ flex: 1, fontFamily: f.family, fontSize: '1.05rem' }} aria-pressed={qfont === f.id}
+              onClick={() => setAppearance({ qfont: f.id })}>{tr(f.name)}</button>
+          ))}
         </div>
       </div>
 

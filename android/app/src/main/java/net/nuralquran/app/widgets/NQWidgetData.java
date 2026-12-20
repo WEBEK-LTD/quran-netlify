@@ -17,9 +17,11 @@ import java.util.TreeSet;
  * src/tracker.js).
  *
  * The snapshot is written by the app: 31 days of prayer times, Hijri dates and notes, the verse
- * of the day, the khatma, hifz, tasbih and radio, every label in the app's language.
- * The state (tracker ticks, tasbih count) is changed by the widgets and merged with the app's
- * (per day, the newer change wins).
+ * of the day, the khatma, hifz, tasbih and radio, every label in the app's language. After those
+ * days (the app not opened for a while), and for a prayer widget set to another city, the days
+ * are worked out here from `loc` / `cities` (NQCalc: the app's own formulas).
+ * The state (tracker ticks, per-dhikr tasbih counts) is changed by the widgets and merged with
+ * the app's (per day / per dhikr, the newer change wins).
  */
 public final class NQWidgetData {
     public static final String[] SALAH = {"fajr", "dhuhr", "asr", "maghrib", "isha"};
@@ -31,12 +33,233 @@ public final class NQWidgetData {
 
     public final JSONObject snap;   // null when the app has not written anything yet
     public JSONObject state;
+    /** the days drawn: the snapshot's, carried on with computed ones (or all computed for another city) */
+    private final JSONArray days;
+    /** the place the days are for (the app's city, or the widget's own); null: no prayer city */
+    private final Loc loc;
+    private final String cityName;
 
     public NQWidgetData(String snapshotJson, String stateJson) {
         JSONObject s = null;
         try { if (snapshotJson != null && !snapshotJson.isEmpty()) s = new JSONObject(snapshotJson); } catch (Exception ignored) {}
         snap = s;
         state = parseState(stateJson);
+        JSONArray a = s == null ? null : s.optJSONArray("days");
+        days = a == null ? new JSONArray() : a;
+        loc = s == null ? null : Loc.from(s.optJSONObject("loc"), "", s.optString("city", ""), adjustOf(s));
+        cityName = s == null ? "" : s.optString("city", "");
+    }
+
+    private NQWidgetData(JSONObject snap, JSONObject state, JSONArray days, Loc loc, String cityName) {
+        this.snap = snap;
+        this.state = state;
+        this.days = days;
+        this.loc = loc;
+        this.cityName = cityName;
+    }
+
+    static int adjustOf(JSONObject snap) {
+        JSONObject l = snap == null ? null : snap.optJSONObject("loc");
+        return l == null ? 0 : Math.max(-2, Math.min(2, l.optInt("adjust", 0)));
+    }
+
+    // ── places ────────────────────────────────────────────────────────────────
+
+    /** a prayer city: the app's (`loc`) or one of `cities` (a widget's own setting) */
+    public static final class Loc {
+        public final String id, name, tz;
+        public final double lat, lon;
+        public final NQCalc.Method m;
+        public final int adjust;
+
+        Loc(String id, String name, double lat, double lon, String tz, NQCalc.Method m, int adjust) {
+            this.id = id; this.name = name; this.lat = lat; this.lon = lon; this.tz = tz; this.m = m; this.adjust = adjust;
+        }
+
+        /** {lat, lon, tz, m} (+ id, name) → a place; null when the coordinates are missing */
+        public static Loc from(JSONObject o, String id, String name, int adjust) {
+            if (o == null) return null;
+            double lat = o.optDouble("lat", Double.NaN), lon = o.optDouble("lon", Double.NaN);
+            if (Double.isNaN(lat) || Double.isNaN(lon)) return null;
+            return new Loc(o.optString("id", id), o.optString("name", name), lat, lon, o.optString("tz", ""), NQCalc.Method.from(o.optJSONObject("m")), adjust);
+        }
+
+        public JSONObject toJson() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("id", id); o.put("name", name); o.put("lat", lat); o.put("lon", lon); o.put("tz", tz); o.put("m", m.toJson());
+            } catch (Exception ignored) {}
+            return o;
+        }
+    }
+
+    /** the cities a prayer widget can be set to (recent ones first, then major cities) */
+    public List<Loc> cities() {
+        List<Loc> out = new ArrayList<>();
+        JSONArray a = snap == null ? null : snap.optJSONArray("cities");
+        int adj = adjustOf(snap);
+        for (int i = 0; a != null && i < a.length(); i++) {
+            Loc l = Loc.from(a.optJSONObject(i), "", "", adj);
+            if (l != null && !l.id.isEmpty()) out.add(l);
+        }
+        return out;
+    }
+
+    /**
+     * The snapshot's days carried on to cover yesterday … the day after tomorrow (in the city's
+     * zone): days the app did not write (it was not opened for a while) are worked out here.
+     * Without a prayer city, plain calendar days (Hijri date, verse, no times).
+     */
+    public NQWidgetData extended(long now) {
+        if (snap == null) return this;
+        TimeZone zone = loc == null ? TimeZone.getDefault() : NQCalc.zone(loc.tz);
+        int[] today = NQCalc.ymdIn(zone, now);
+        List<JSONObject> list = new ArrayList<>();
+        for (int i = 0; i < days.length(); i++) { JSONObject d = days.optJSONObject(i); if (d != null) list.add(d); }
+        boolean added = false;
+        for (int i = -1; i <= 2; i++) {
+            int[] ymd = NQCalc.addDays(today, i);
+            String key = NQCalc.dateKey(ymd);
+            boolean has = false;
+            for (JSONObject d : list) if (key.equals(d.optString("d"))) { has = true; break; }
+            if (has) continue;
+            JSONObject d = buildDay(loc, ymd);
+            if (d != null) { list.add(d); added = true; }
+        }
+        if (!added) return this;
+        return new NQWidgetData(snap, state, sorted(list), loc, cityName);
+    }
+
+    /** this data for another city: every day worked out for that place (the member's Hijri adjustment kept) */
+    public NQWidgetData forCity(Loc city, long now) {
+        if (snap == null || city == null) return this;
+        Loc l = new Loc(city.id, city.name, city.lat, city.lon, city.tz, city.m, adjustOf(snap));
+        int[] today = NQCalc.ymdIn(NQCalc.zone(l.tz), now);
+        List<JSONObject> list = new ArrayList<>();
+        for (int i = -1; i <= 2; i++) {
+            JSONObject d = buildDay(l, NQCalc.addDays(today, i));
+            if (d != null) list.add(d);
+        }
+        return new NQWidgetData(snap, state, sorted(list), l, l.name);
+    }
+
+    private static JSONArray sorted(List<JSONObject> list) {
+        java.util.Collections.sort(list, (x, y) -> Long.compare(x.optLong("start"), y.optLong("start")));
+        JSONArray a = new JSONArray();
+        for (JSONObject d : list) a.put(d);
+        return a;
+    }
+
+    /**
+     * One day as the app writes it (src/native/widgets.js buildSnapshot): times and their labels,
+     * the last third of the night, Duha, the next Fajr, the Hijri date and its note, Friday and the
+     * verse of the day. Times are left out where the sun never reaches the angle.
+     */
+    public JSONObject buildDay(Loc place, int[] ymd) {
+        try {
+            TimeZone zone = place == null ? TimeZone.getDefault() : NQCalc.zone(place.tz);
+            int[] next = NQCalc.addDays(ymd, 1);
+            JSONObject day = new JSONObject();
+            day.put("d", NQCalc.dateKey(ymd));
+            day.put("start", NQCalc.zonedTimeToMs(ymd, 0, 0, zone));
+            day.put("end", NQCalc.zonedTimeToMs(next, 0, 0, zone));
+            int wd = NQCalc.weekday(ymd);
+            day.put("wd", wd);
+            day.put("friday", wd == 5);
+
+            int[] h = NQCalc.hijri(ymd, place != null ? place.adjust : adjustOf(snap));
+            String month = h == null ? "" : t("hm_" + h[1]);   // (a snapshot before v2 has no month names)
+            if (h != null && !month.isEmpty()) {
+                day.put("hijri", num(h[2]) + " " + month + " " + num(h[0]));
+                day.put("hDay", num(h[2]));
+                day.put("hMonth", month + " " + num(h[0]));
+                day.put("note", hijriNote(h[1], h[2], wd));
+                day.put("ramadan", h[1] == 9 ? num(h[2]) : "");
+            } else {
+                day.put("hijri", ""); day.put("hDay", ""); day.put("hMonth", ""); day.put("note", ""); day.put("ramadan", "");
+            }
+
+            JSONArray ayahs = snap == null ? null : snap.optJSONArray("ayahs");
+            if (ayahs != null && ayahs.length() > 0) {
+                JSONObject a = ayahs.optJSONObject(NQCalc.dayOfYear(ymd) % ayahs.length());
+                if (a != null) day.put("ayah", a);
+            }
+
+            if (place == null) return day;
+            int[] mins = NQCalc.prayerMinutes(ymd[0], ymd[1], ymd[2], place.lat, place.lon, place.m, NQCalc.tzOffsetHours(zone, ymd[0], ymd[1], ymd[2]));
+            if (mins[0] < 0 || mins[5] < 0) return day;     // as the app: no Fajr or Isha → no times that day
+            JSONObject times = new JSONObject();
+            for (int i = 0; i < 6; i++) {
+                if (mins[i] < 0) continue;
+                JSONObject t = new JSONObject();
+                t.put("t", NQCalc.zonedTimeToMs(ymd, mins[i] / 60, mins[i] % 60, zone));
+                t.put("l", timeLabel(mins[i]));
+                times.put(NQCalc.KEYS[i], t);
+            }
+            day.put("times", times);
+            int[] nm = NQCalc.prayerMinutes(next[0], next[1], next[2], place.lat, place.lon, place.m, NQCalc.tzOffsetHours(zone, next[0], next[1], next[2]));
+            JSONObject maghrib = times.optJSONObject("maghrib");
+            if (nm[0] >= 0 && maghrib != null) {
+                long fajrNext = NQCalc.zonedTimeToMs(next, nm[0] / 60, nm[0] % 60, zone);
+                long lt = maghrib.getLong("t") + Math.round((fajrNext - maghrib.getLong("t")) * 2 / 3.0);
+                day.put("lastThird", stamp(lt, NQCalc.minutesIn(zone, lt)));
+                day.put("fajrNext", stamp(fajrNext, nm[0]));
+            }
+            JSONObject sunrise = times.optJSONObject("sunrise");
+            if (sunrise != null) {
+                long du = sunrise.getLong("t") + 15 * 60_000L;
+                day.put("duha", stamp(du, NQCalc.minutesIn(zone, du)));
+            }
+            return day;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private JSONObject stamp(long t, int minutes) throws org.json.JSONException {
+        JSONObject o = new JSONObject();
+        o.put("t", t);
+        o.put("l", timeLabel(minutes));
+        return o;
+    }
+
+    /** src/native/adhan/format.js fmtPrayerTime: 12-hour with am / pm (ar, en) or 24-hour, the snapshot's digits */
+    public String timeLabel(int minutes) {
+        int h = minutes / 60, mi = minutes % 60;
+        String mm = (mi < 10 ? "0" : "") + mi;
+        JSONObject l = snap == null ? null : snap.optJSONObject("L");
+        boolean h12 = l != null && l.has("h12") ? "1".equals(l.optString("h12")) : ("ar".equals(lang()) || "en".equals(lang()));
+        if (h12) {
+            String ap = h < 12 ? t("am") : t("pm");
+            if (ap.isEmpty()) ap = "ar".equals(lang()) ? (h < 12 ? "ص" : "م") : (h < 12 ? "AM" : "PM");
+            return digits((h % 12 == 0 ? 12 : h % 12) + ":" + mm) + " " + ap;
+        }
+        return digits((h < 10 ? "0" : "") + h + ":" + mm);
+    }
+
+    /** src/native/widgets.js hijriNote without the «occasion in N days» countdown */
+    public String hijriNote(int m, int d, int weekday) {
+        if (m == 12 && d == 9) return t("n_arafa");
+        if (m == 10 && d <= 3) return t("n_fitr");
+        if (m == 12 && d >= 10 && d <= 13) return t("n_adha");
+        if (m == 1 && d == 10) return t("n_ashura");
+        if (m != 9 && d >= 13 && d <= 15) return t("n_white");
+        if (m != 9 && m != 12 && d == 12) return t("n_whiteSoon");
+        if (m != 9 && weekday == 0) return t("n_mon");
+        if (m != 9 && weekday == 3) return t("n_thu");
+        return "";
+    }
+
+    /** the verse of the day: the day's, else from `ayahs` by the device's date */
+    public JSONObject ayah(long now) {
+        JSONObject d = day(now);
+        JSONObject a = d == null ? null : d.optJSONObject("ayah");
+        if (a != null && !a.optString("text").isEmpty()) return a;
+        JSONArray ayahs = snap == null ? null : snap.optJSONArray("ayahs");
+        if (ayahs == null || ayahs.length() == 0) return a;
+        int[] ymd = NQCalc.ymdIn(TimeZone.getDefault(), now);
+        JSONObject f = ayahs.optJSONObject(NQCalc.dayOfYear(ymd) % ayahs.length());
+        return f != null ? f : a;
     }
 
     // ── labels ────────────────────────────────────────────────────────────────
@@ -53,10 +276,13 @@ public final class NQWidgetData {
 
     public boolean rtl() { return snap == null || snap.optBoolean("rtl", true); }
     public String lang() { return snap == null ? "ar" : snap.optString("lang", "ar"); }
-    public String city() { return snap == null ? "" : snap.optString("city", ""); }
+    public String city() { return cityName; }
+    public Loc loc() { return loc; }
 
-    public String num(long n) {
-        String s = String.valueOf(n);
+    public String num(long n) { return digits(String.valueOf(n)); }
+
+    /** Latin digits → the snapshot's digit system (arab ٠-٩, arabext ۰-۹, latn) */
+    public String digits(String s) {
         String d = snap == null ? "arab" : snap.optString("digits", "latn");
         String table = "arab".equals(d) ? "٠١٢٣٤٥٦٧٨٩" : "arabext".equals(d) ? "۰۱۲۳۴۵۶۷۸۹" : null;
         if (table == null) return s;
@@ -77,10 +303,7 @@ public final class NQWidgetData {
 
     // ── days and prayers ──────────────────────────────────────────────────────
 
-    public JSONArray days() {
-        JSONArray a = snap == null ? null : snap.optJSONArray("days");
-        return a == null ? new JSONArray() : a;
-    }
+    public JSONArray days() { return days; }
 
     public JSONObject day(long now) {
         JSONArray a = days();
@@ -221,6 +444,11 @@ public final class NQWidgetData {
         return localKey(now - 3 * 3600_000L);
     }
 
+    /**
+     * The state (v2): {tracker:{days}, tasbihs:{id:{count, at}}, tasbih:{id, count, at}}.
+     * `tasbih` is the app's current dhikr (what state v1 knew); a v1 state's one count is
+     * carried into `tasbihs`.
+     */
     static JSONObject parseState(String json) {
         JSONObject s = null;
         try { if (json != null && !json.isEmpty()) s = new JSONObject(json); } catch (Exception ignored) {}
@@ -228,9 +456,23 @@ public final class NQWidgetData {
         try {
             if (s.optJSONObject("tracker") == null) s.put("tracker", new JSONObject());
             if (s.getJSONObject("tracker").optJSONObject("days") == null) s.getJSONObject("tracker").put("days", new JSONObject());
-            s.put("v", 1);
+            if (s.optJSONObject("tasbihs") == null) s.put("tasbihs", new JSONObject());
+            JSONObject tb = s.optJSONObject("tasbih");
+            String id = tb == null ? "" : tb.optString("id", "");
+            if (!id.isEmpty()) {
+                JSONObject c = s.getJSONObject("tasbihs").optJSONObject(id);
+                if (c == null || tb.optDouble("at", 0) > c.optDouble("at", 0)) s.getJSONObject("tasbihs").put(id, count(tb.optInt("count"), tb.optLong("at")));
+            }
+            s.put("v", 2);
         } catch (Exception ignored) {}
         return s;
+    }
+
+    static JSONObject count(int n, long at) throws org.json.JSONException {
+        JSONObject o = new JSONObject();
+        o.put("count", Math.max(0, n));
+        o.put("at", at);
+        return o;
     }
 
     JSONObject trackerDays() {
@@ -293,29 +535,63 @@ public final class NQWidgetData {
 
     // ── tasbih ────────────────────────────────────────────────────────────────
 
-    public int tasbihCount() {
-        JSONObject info = snap == null ? null : snap.optJSONObject("tasbih");
-        if (info == null) return 0;
-        JSONObject tb = state.optJSONObject("tasbih");
-        if (tb != null && tb.optString("id").equals(info.optString("id"))) return tb.optInt("count");
-        return info.optInt("count");
+    /** the app's current dhikr {id, text, target, count, list} or null */
+    public JSONObject tasbihInfo() { return snap == null ? null : snap.optJSONObject("tasbih"); }
+
+    /** a dhikr of the list by id; an empty or unknown id → the app's current one */
+    public JSONObject tasbihItem(String id) {
+        JSONObject info = tasbihInfo();
+        if (info == null) return null;
+        JSONArray list = info.optJSONArray("list");
+        if (id != null && !id.isEmpty() && list != null) {
+            for (int i = 0; i < list.length(); i++) {
+                JSONObject it = list.optJSONObject(i);
+                if (it != null && id.equals(it.optString("id"))) return it;
+            }
+        }
+        return info;
     }
 
-    public void tasbihIncrement(long now) {
-        JSONObject info = snap == null ? null : snap.optJSONObject("tasbih");
-        if (info == null) return;
+    /** the count of a dhikr: the state's (per dhikr), else the app's count in the snapshot */
+    public int tasbihCount(String id) {
+        JSONObject item = tasbihItem(id);
+        if (item == null) return 0;
+        String key = item.optString("id");
+        JSONObject ts = state.optJSONObject("tasbihs");
+        JSONObject c = ts == null ? null : ts.optJSONObject(key);
+        if (c != null) return Math.max(0, c.optInt("count"));
+        JSONObject tb = state.optJSONObject("tasbih");
+        if (tb != null && key.equals(tb.optString("id"))) return Math.max(0, tb.optInt("count"));
+        return Math.max(0, item.optInt("count"));
+    }
+
+    public int tasbihCount() { return tasbihCount(""); }
+
+    /** +1 on a dhikr (empty id: the app's current one); the legacy `tasbih` follows the app's current dhikr */
+    public void tasbihIncrement(String id, long now) {
+        JSONObject item = tasbihItem(id);
+        JSONObject info = tasbihInfo();
+        if (item == null || info == null) return;
+        String key = item.optString("id");
+        if (key.isEmpty()) return;
         try {
-            JSONObject tb = new JSONObject();
-            tb.put("id", info.optString("id"));
-            tb.put("count", tasbihCount() + 1);
-            tb.put("at", now);
-            state.put("tasbih", tb);
+            int n = tasbihCount(key) + 1;
+            JSONObject ts = state.optJSONObject("tasbihs");
+            if (ts == null) { ts = new JSONObject(); state.put("tasbihs", ts); }
+            ts.put(key, count(n, now));
+            if (key.equals(info.optString("id"))) {
+                JSONObject tb = count(n, now);
+                tb.put("id", key);
+                state.put("tasbih", tb);
+            }
         } catch (Exception ignored) {}
     }
 
+    public void tasbihIncrement(long now) { tasbihIncrement("", now); }
+
     // ── merge (the app's state ↔ the widgets') ───────────────────────────────
 
-    /** per day the newer change wins; the tasbih likewise. Returns the merged state. */
+    /** per day the newer change wins; per dhikr likewise. Returns the merged state. */
     public static JSONObject merge(JSONObject mine, JSONObject other) {
         JSONObject out = parseState(mine.toString());
         JSONObject o = parseState(other == null ? "" : other.toString());
@@ -331,9 +607,27 @@ public final class NQWidgetData {
                 if (m == null || d.optDouble("at", 0) > m.optDouble("at", 0)) days.put(k, d);
             }
             prune(days);
+            JSONObject ts = out.getJSONObject("tasbihs");
+            JSONObject ots = o.getJSONObject("tasbihs");
+            Iterator<String> ti = ots.keys();
+            while (ti.hasNext()) {
+                String k = ti.next();
+                JSONObject c = ots.optJSONObject(k);
+                if (c == null) continue;
+                JSONObject m = ts.optJSONObject(k);
+                if (m == null || c.optDouble("at", 0) > m.optDouble("at", 0)) ts.put(k, c);
+            }
             JSONObject tb = o.optJSONObject("tasbih");
             JSONObject mt = out.optJSONObject("tasbih");
             if (tb != null && (mt == null || tb.optDouble("at", 0) > mt.optDouble("at", 0))) out.put("tasbih", tb);
+            // the legacy count follows its dhikr's newest count
+            mt = out.optJSONObject("tasbih");
+            JSONObject c = mt == null ? null : ts.optJSONObject(mt.optString("id"));
+            if (c != null && c.optDouble("at", 0) > mt.optDouble("at", 0)) {
+                JSONObject n = count(c.optInt("count"), c.optLong("at"));
+                n.put("id", mt.optString("id"));
+                out.put("tasbih", n);
+            }
         } catch (Exception ignored) {}
         return out;
     }

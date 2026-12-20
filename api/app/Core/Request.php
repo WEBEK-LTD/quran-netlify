@@ -6,6 +6,8 @@ namespace NQ\Core;
 final class Request
 {
     public const MAX_BODY = 65536;
+    /** A piece of recitation for the recitation check: 16 kHz 16-bit mono WAV, up to ~25 s. */
+    public const MAX_RECITE = 900000;
 
     /**
      * The largest request body a route accepts (checked from Content-Length before routing).
@@ -13,6 +15,9 @@ final class Request
      */
     public static function bodyLimit(string $method, string $path): int
     {
+        if ($method === 'POST' && $path === '/recite/transcribe') {
+            return self::MAX_RECITE;
+        }
         return $method === 'POST' && self::isPhotoUpload($path) ? Avatar::MAX_REQUEST : self::MAX_BODY;
     }
 
@@ -129,18 +134,18 @@ final class Request
 
     private ?string $rawBody = null;
 
-    /** The raw request body (≤ 64 KB), e.g. to verify a webhook signature. */
-    public function raw(): string
+    /** The raw request body (≤ 64 KB unless $max says more), e.g. to verify a webhook signature. */
+    public function raw(int $max = self::MAX_BODY): string
     {
         if ($this->rawBody !== null) {
             return $this->rawBody;
         }
         $len = (int) ($this->headers['content-length'] ?? 0);
-        if ($len > self::MAX_BODY) {
+        if ($len > $max) {
             throw new ApiError(413, 'payload_too_large');
         }
-        $raw = (string) file_get_contents('php://input', false, null, 0, self::MAX_BODY + 1);
-        if (strlen($raw) > self::MAX_BODY) {
+        $raw = (string) file_get_contents('php://input', false, null, 0, $max + 1);
+        if (strlen($raw) > $max) {
             throw new ApiError(413, 'payload_too_large');
         }
         return $this->rawBody = $raw;
