@@ -120,7 +120,7 @@ done
 echo "   service: $(curl -s http://127.0.0.1:8765/health)"
 WAV=$(mktemp --suffix=.wav)
 "$PY" -c "import struct,sys,math;n=16000;d=b''.join(struct.pack('<h',int(3000*math.sin(i/9))) for i in range(n));sys.stdout.buffer.write(b'RIFF'+struct.pack('<I',36+2*n)+b'WAVEfmt '+struct.pack('<IHHIIHH',16,1,1,16000,32000,2,16)+b'data'+struct.pack('<I',2*n)+d)" > "$WAV"
-echo "   API: $(curl -s -X POST -H 'Content-Type: audio/wav' --data-binary @"$WAV" https://api.nuralquran.net/v1/recite/transcribe)"
+echo "   API: $(curl -s -X POST -H 'Content-Type: audio/wav' -H 'X-NQ-Client: app' --data-binary @"$WAV" https://api.nuralquran.net/v1/recite/transcribe)"
 echo "   phone files: $(curl -s -o /dev/null -w '%{http_code}' https://api.nuralquran.net/recite-pack/v1/phone.json)"
 rm -f "$WAV"
 echo "done. Status any time: systemctl status nq-recite — logs: journalctl -u nq-recite"
