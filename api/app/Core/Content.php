@@ -21,6 +21,7 @@ final class Content
         'story_media' => [],
         'quiz_kids' => [],
         'quiz_adults' => [],
+        'hisn' => ['title'],
     ];
 
     /** Largest `data` (JSON, bytes). The request body itself is capped at Request::MAX_BODY. */
@@ -62,6 +63,9 @@ final class Content
         if ($kind === 'story_media') {
             self::validateMedia($data);
         }
+        if ($kind === 'hisn') {
+            self::validateHisn($data);
+        }
         if ($kind === 'stories') {
             foreach (['sections', 'refs'] as $list) {
                 if (isset($data[$list]) && (!is_array($data[$list]) || ($data[$list] !== [] && !array_is_list($data[$list])))) {
@@ -77,6 +81,28 @@ final class Content
             throw ApiError::validation(['data' => 'البيانات أكبر من الحد المسموح (٦٤ ك.ب).']);
         }
         return $json;
+    }
+
+    /** hisn (a chapter of «حصن المسلم»): items [{ar, count 1–1000, source?}], at least one. */
+    private static function validateHisn(array $d): void
+    {
+        $items = $d['items'] ?? null;
+        if (!is_array($items) || $items === [] || !array_is_list($items)) {
+            throw ApiError::validation(['data.items' => 'أضف ذكراً واحداً على الأقل.']);
+        }
+        foreach ($items as $i => $x) {
+            $n = $i + 1;
+            if (!is_array($x) || !is_string($x['ar'] ?? null) || trim($x['ar']) === '') {
+                throw ApiError::validation(["data.items.$i" => "نص الذكر رقم $n مطلوب."]);
+            }
+            $c = $x['count'] ?? 1;
+            if (!is_int($c) || $c < 1 || $c > 1000) {
+                throw ApiError::validation(["data.items.$i.count" => "عدد مرات الذكر رقم $n يجب أن يكون من ١ إلى ١٠٠٠."]);
+            }
+            if (isset($x['source']) && (!is_string($x['source']) || mb_strlen($x['source']) > 500)) {
+                throw ApiError::validation(["data.items.$i.source" => "مصدر الذكر رقم $n غير صالح."]);
+            }
+        }
     }
 
     /** story_media: audio {narrator: [{title, url}]}, videos [{id}], image {thumb} — https links only. */

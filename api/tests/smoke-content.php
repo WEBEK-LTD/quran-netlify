@@ -93,11 +93,22 @@ check('story_media: bad YouTube id → 422', $m3['status'] === 422, desc($m3));
 $q = req('PUT', '/admin/content/quiz_kids/q1-' . $run, ['data' => ['q' => 'سؤال؟', 'choices' => ['أ', 'ب'], 'answer' => 0]], $tadm);
 check('quiz kinds accept items', $q['status'] === 200 && count(data(req('GET', '/content/quiz_kids'))['items'] ?? []) >= 1, desc($q));
 
+// hisn: a chapter of «حصن المسلم» — title + items [{ar, count 1–1000, source?}]
+$hisn = ['title' => ['ar' => 'دعاء لبس الثوب', 'en' => 'When getting dressed'], 'items' => [['ar' => 'الحمد لله الذي كساني هذا', 'count' => 1, 'source' => 'أبو داود']]];
+$h1 = req('PUT', '/admin/content/hisn/2', ['data' => $hisn, 'reviewed' => true], $tadm);
+check('hisn: a chapter is saved and reviewed', $h1['status'] === 200 && count(data(req('GET', '/content/hisn'))['items'] ?? []) >= 1, desc($h1));
+$h2 = req('PUT', '/admin/content/hisn/2', ['data' => ['title' => ['ar' => 'بلا أذكار'], 'items' => []]], $tadm);
+check('hisn: no items → 422', $h2['status'] === 422, desc($h2));
+$h3 = req('PUT', '/admin/content/hisn/2', ['data' => ['title' => ['ar' => 'عدد خاطئ'], 'items' => [['ar' => 'ذكر', 'count' => 0]]]], $tadm);
+check('hisn: count 0 → 422', $h3['status'] === 422, desc($h3));
+$h4 = req('PUT', '/admin/content/hisn/2', ['data' => ['items' => [['ar' => 'ذكر', 'count' => 3]]]], $tadm);
+check('hisn: no title → 422', $h4['status'] === 422, desc($h4));
+
 $log = data(req('GET', '/admin/log?per_page=50', null, $tadm));
 $acts = array_column($log['items'] ?? [], 'action');
 check('audit log: content.save / review / delete / restore', count(array_intersect(['content.save', 'content.review', 'content.delete', 'content.restore'], $acts)) === 4, implode(',', $acts));
 
 // leave nothing behind for a second run against the same database
-foreach ([['stories', 'nuh'], ['stories', 'new-story-' . $run], ['story_media', 'nuh'], ['quiz_kids', 'q1-' . $run]] as [$k, $i]) {
+foreach ([['stories', 'nuh'], ['stories', 'new-story-' . $run], ['story_media', 'nuh'], ['quiz_kids', 'q1-' . $run], ['hisn', '2']] as [$k, $i]) {
     req('POST', "/admin/content/{$k}/{$i}/restore", null, $tadm);
 }
