@@ -261,7 +261,7 @@ const ROWS = [
   ['مصحف', 'Mushaf', 'Mushaf', 'Mushaf', 'مصحف', 'Mushaf'],
   ['آية بآية', 'Ayah by ayah', 'Ayet ayet', 'Verset par verset', 'آیت بہ آیت', 'Ayat per ayat'],
   ['صفحة كاملة', 'Full page', 'Tam sayfa', 'Page entière', 'مکمل صفحہ', 'Halaman penuh'],
-  ['صفحات مصحف المدينة كما في المطبوع', 'The pages of the Madinah Mushaf, as printed', 'Medine Mushafı’nın basılı sayfaları', 'Les pages du Mushaf de Médine, comme à l’impression', 'مدینہ مصحف کے صفحات، جیسے چھپے ہوئے ہیں', 'Halaman Mushaf Madinah seperti cetakannya'],
+  ['صفحات المصحف كما في المطبوع', 'The Mushaf pages, as printed', 'Mushaf sayfaları, basıldığı gibi', 'Les pages du Mushaf, comme à l’impression', 'مصحف کے صفحات، جیسے چھپے ہوئے ہیں', 'Halaman mushaf seperti cetakannya'],
   ['ملء الشاشة', 'Full screen', 'Tam ekran', 'Plein écran', 'پوری اسکرین', 'Layar penuh'],
   ['إيقاف التلاوة مؤقتاً', 'Pause the recitation', 'Tilaveti duraklat', 'Mettre la récitation en pause', 'تلاوت روکیں', 'Jeda bacaan'],
   ['الاستماع للسورة', 'Listen to the surah', 'Sureyi dinle', 'Écouter la sourate', 'سورۃ سنیں', 'Dengarkan surah'],

@@ -1,34 +1,85 @@
-// «صفحة كاملة»: the printed Madani mushaf, one page at a time (604 pages, the print's own
-// 15 lines), turned with a swipe, the arrows or the buttons. Every ayah on the page is a target:
-// a tap recites from it, a long press (right click, context-menu key) opens its tools — the same
-// as the other views. The recited ayah is highlighted and the page follows the recitation.
+// «صفحة كاملة»: a printed mushaf, one page at a time (15 lines a page), turned with a swipe, the
+// arrows or the buttons. Madinah (Hafs, the print's own lines), Turkish (Diyanet, Hafs), Warsh and
+// Qalun (King Fahd Complex) — see src/mushaf/mushaf.js. In the Hafs mushafs every ayah on the page is
+// a target: a tap recites from it, a long press (right click, context-menu key) opens its tools — the
+// same as the other views; the recited ayah is highlighted and the page follows the recitation.
+// Warsh and Qalun number their ayahs differently, so they are for reading. Indo-Pak: 13 lines a page.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SURAHS_META } from '../../data';
 import { useTr, num, surahName } from '../../l10n';
 import { quranTr } from '../../locales/quran';
 import { Icon } from '../ornaments/Ornaments';
 import { BASMALA_TEXT } from './ayahItems';
-import { PAGES, loadPage, loadPageFont, prefetchPage, fontFamily, pageOf, juzOfPage, firstAyahOf, keptCount, downloadAll } from '../../mushaf/madani';
+import { EDITIONS, editionById, MADANI, loadMeta, loadPage, loadPageFont, prefetchPage, fontFamily, keptCount, downloadAll } from '../../mushaf/mushaf';
 import styles from './MushafPages.module.css';
 
 const LONG_PRESS_MS = 480;
-const LS_KEY = 'nq_mushaf_page';
-const LINE = 1.75;           // line height, in font sizes
-const WIDTH_EM = 19.3 + 1.4; // a full line of the print is up to 19 font sizes wide, plus the page's side padding
+const ED_KEY = 'nq_mushaf_edition';
+const pageKey = id => (id === 'madani' ? 'nq_mushaf_page' : `nq_mushaf_page_${id}`);
+const PAD_EM = 1.4;          // the page's side padding, in font sizes
 
-/** Is surah s (any of its ayahs) on page n? */
-function surahOnPage(s, n) {
-  const count = SURAHS_META[s - 1][2];
-  return pageOf(s, 1) <= n && n <= pageOf(s, count);
+// Which mushaf: chosen above the page, kept on the device. Switching keeps the place (the ayah that
+// opens the page shown).
+export default function MushafPages(props) {
+  const tr = quranTr(useTr());
+  const [edId, setEdId] = useState(() => {
+    try { return editionById(localStorage.getItem(ED_KEY) || 'madani').id; } catch { return 'madani'; }
+  });
+  const [meta, setMeta] = useState(() => (edId === 'madani' ? MADANI : null));
+  const [failed, setFailed] = useState(false);
+  const at = useRef(null);       // [surah, ayah] opening the page shown
+  useEffect(() => {
+    let alive = true;
+    setFailed(false);
+    if (!meta || meta.id !== edId) loadMeta(edId).then(m => { if (alive) setMeta(m); }).catch(() => { if (alive) setFailed(true); });
+    return () => { alive = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [edId]);
+  const choose = id => {
+    try { localStorage.setItem(ED_KEY, id); } catch {}
+    setEdId(id);
+  };
+  const ed = editionById(edId);
+  const picker = !props.immersive && (
+    <label className={styles.ed}>
+      <span>{tr('المصحف')}</span>
+      <select value={edId} onChange={e => choose(e.target.value)}>
+        {EDITIONS.map(x => <option key={x.id} value={x.id}>{tr(x.name)} · {tr(x.riwaya)}</option>)}
+      </select>
+    </label>
+  );
+  if (!meta || meta.id !== edId) {
+    return (
+      <div className={styles.wrap}>
+        {picker}
+        <article className={styles.page} aria-busy="true" dir="rtl">
+          {failed ? (
+            <div className={styles.msg} role="alert">
+              <p>{tr('تعذّر تحميل الصفحة. تحقّق من اتصالك بالإنترنت.')}</p>
+              <button type="button" className="nq-btn gold sm" onClick={() => choose('madani')}>{tr('مصحف المدينة')}</button>
+            </div>
+          ) : (
+            <div className={styles.skel} role="status" aria-label={tr('جاري تحميل الصفحة')}>
+              {Array.from({ length: 15 }, (_, i) => <i key={i} />)}
+            </div>
+          )}
+        </article>
+      </div>
+    );
+  }
+  return <PageView key={edId} {...props} meta={meta} ed={ed} picker={picker} at={at} tr={tr} />;
 }
 
-export default function MushafPages({ surah, ayah, playing, buffering, selected, follow, immersive, onAyah, onPage }) {
-  const tr = quranTr(useTr());
+function PageView({ surah, ayah, playing, buffering, selected, follow, immersive, onAyah, onPage, meta, ed, picker, at, tr }) {
+  const PAGES = meta.PAGES;
+  const id = meta.id;
+  const LINE = meta.LINE_EM;   // line height, in font sizes
   const [page, setPage] = useState(() => {
-    const p = pageOf(surah, ayah || 1);
+    if (at.current) return meta.pageOf(at.current[0], at.current[1]);   // another mushaf was open: same place
+    const p = meta.pageOf(surah, ayah || 1);
     try {
-      const kept = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-      if (kept && kept.n >= 1 && kept.n <= PAGES && surahOnPage(surah, kept.n) && (!ayah || ayah <= 1)) return kept.n;
+      const kept = JSON.parse(localStorage.getItem(pageKey(id)) || 'null');
+      if (kept && kept.n >= 1 && kept.n <= PAGES && meta.surahOn(surah, kept.n) && (!ayah || ayah <= 1)) return kept.n;
     } catch {}
     return p;
   });
@@ -36,7 +87,7 @@ export default function MushafPages({ surah, ayah, playing, buffering, selected,
   const [font, setFont] = useState(0);           // page whose font is ready
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
-  const [fs, setFs] = useState(30);
+  const [box, setBox] = useState(null);         // { w, h } the room for the page (h only in full screen)
   const wrap = useRef(null);
   const press = useRef(null);
   const suppress = useRef(0);
@@ -46,30 +97,32 @@ export default function MushafPages({ surah, ayah, playing, buffering, selected,
   useEffect(() => {
     let alive = true;
     setError(false);
-    loadPage(page).then(d => { if (alive) setData({ n: page, lines: d.l }); }).catch(() => { if (alive) setError(true); });
-    loadPageFont(page).then(ok => { if (alive && ok) setFont(page); });
-    const t = setTimeout(() => { prefetchPage(page + 1); prefetchPage(page - 1); prefetchPage(page + 2); }, 600);
-    try { localStorage.setItem(LS_KEY, JSON.stringify({ n: page, at: Date.now() })); } catch {}
+    loadPage(id, page).then(d => { if (alive) setData({ n: page, lines: d.l, w: d.w || 0 }); }).catch(() => { if (alive) setError(true); });
+    loadPageFont(meta, page).then(ok => { if (alive && ok) setFont(id === 'madani' ? page : -1); });   // -1: one font for every page
+    const t = setTimeout(() => { prefetchPage(meta, page + 1); prefetchPage(meta, page - 1); prefetchPage(meta, page + 2); }, 600);
+    try { localStorage.setItem(pageKey(id), JSON.stringify({ n: page, at: Date.now() })); } catch {}
     return () => { alive = false; clearTimeout(t); };
   }, [page, retry]);
 
   // tell the reader which surah / ayah this page opens with (title, «continue reading»)
   useEffect(() => {
-    const [s, a] = firstAyahOf(page);
-    onPage && onPage(page, s, a);
+    const [s, a] = meta.firstAyahOf(page);
+    at.current = [s, a];
+    // Warsh and Qalun count some ayahs differently: never point past the surah's last ayah elsewhere
+    onPage && onPage(page, s, Math.min(a, SURAHS_META[s - 1][2]));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
   // another surah picked elsewhere (the index, search, a link): open its page
   useEffect(() => {
-    if (!surahOnPage(surah, page)) setPage(pageOf(surah, ayah || 1));
+    if (!meta.surahOn(surah, page)) setPage(meta.pageOf(surah, ayah || 1));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [surah]);
 
   // follow the recitation onto the next page
   useEffect(() => {
-    if (!follow || !playing) return;
-    const p = pageOf(playing.s, playing.a);
+    if (!follow || !playing || !ed.hafs) return;
+    const p = meta.pageOf(playing.s, playing.a);
     if (p !== page) setPage(p);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [follow, playing && playing.s, playing && playing.a]);
@@ -78,12 +131,7 @@ export default function MushafPages({ surah, ayah, playing, buffering, selected,
   useEffect(() => {
     const el = wrap.current;
     if (!el) return undefined;
-    const fit = () => {
-      const w = el.clientWidth - 6;   // the page's borders
-      let f = w / WIDTH_EM;
-      if (immersive) f = Math.min(f, (window.innerHeight - 130) / (15 * LINE + 2.6));   // + the page's top line, number and padding
-      setFs(Math.max(12, Math.min(48, f)));
-    };
+    const fit = () => setBox({ w: el.clientWidth - 6, h: immersive ? window.innerHeight - 130 : 0 });   // - the page's borders
     fit();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
     if (ro) ro.observe(el);
@@ -166,17 +214,25 @@ export default function MushafPages({ surah, ayah, playing, buffering, selected,
   };
 
   const lines = data && data.n === page ? data.lines : null;
-  const withFont = font === page;
-  const juz = juzOfPage(page);
+  const withFont = font === page || font === -1;
+  const juz = meta.juzOfPage(page);
   const surahsHere = useMemo(() => {
-    if (!lines) return [firstAyahOf(page)[0]];
+    if (!lines) return [meta.firstAyahOf(page)[0]];
     const set = [];
     for (const l of lines) for (const k of l.k || []) if (!set.includes(k[0])) set.push(k[0]);
-    return set.length ? set : [firstAyahOf(page)[0]];
-  }, [lines, page]);
+    return set.length ? set : [meta.firstAyahOf(page)[0]];
+  }, [lines, page, meta]);
 
-  const isSel = (s, a) => !!selected && selected.s === s && selected.a === a;
-  const isPlay = (s, a) => !!playing && playing.s === s && playing.a === a;
+  // the font size: a full line fills the page's width (a dense page of the other mushafs a little smaller)
+  const widthEm = Math.max(meta.WIDTH_EM, (data && data.n === page && data.w) || 0) + PAD_EM;
+  let fs = box ? box.w / widthEm : 30;
+  if (box && box.h) fs = Math.min(fs, box.h / (meta.LINES * LINE + 2.6));   // + the page's top line, number and padding
+  fs = Math.max(12, Math.min(48, fs));
+
+  const live = ed.hafs;   // ayahs that listen and open their tools
+  const isSel = (s, a) => live && !!selected && selected.s === s && selected.a === a;
+  const isPlay = (s, a) => live && !!playing && playing.s === s && playing.a === a;
+  const edFont = id !== 'madani' && withFont ? `'${fontFamily(id, page)}'` : null;
 
   function renderLine(l, i) {
     if (l.t === 's') {
@@ -192,11 +248,12 @@ export default function MushafPages({ surah, ayah, playing, buffering, selected,
       );
     }
     if (l.t === 'b') {
-      return <div key={i} className={styles.basm} lang="ar" style={{ height: `${LINE}em` }}>{BASMALA_TEXT}</div>;
+      if (edFont) return <div key={i} className={`${styles.basm} ${styles.basmEd}`} lang="ar" style={{ fontFamily: edFont, '--lh': LINE }}>{meta.BASMALA}</div>;
+      return <div key={i} className={styles.basm} lang="ar" style={{ height: `${LINE}em` }}>{meta.BASMALA || BASMALA_TEXT}</div>;
     }
     if (l.t !== 'a') return <div key={i} style={{ height: `${LINE}em` }} />;
     // the line's glyph groups (or words, before the font is here) shared out between its ayahs
-    const toks = (withFont ? l.g : l.x).split(' ');
+    const toks = (withFont && l.g ? l.g : l.x).split(' ');
     const total = l.k.reduce((n, k) => n + k[2], 0);
     const runs = [];
     let at = 0;
@@ -204,20 +261,20 @@ export default function MushafPages({ surah, ayah, playing, buffering, selected,
       const part = toks.length === total ? toks.slice(at, at + n) : (runs.length ? [] : toks);
       at += n;
       if (!part.length) continue;
-      runs.push(
+      runs.push(live ? (
         <span key={`${s}:${a}`} data-s={s} data-a={a} role="button" tabIndex={0}
           className={`${styles.ay} ${isSel(s, a) ? styles.sel : ''} ${isPlay(s, a) ? styles.playing : ''} ${isPlay(s, a) && buffering ? styles.buffering : ''}`}
           aria-label={tr('{name} · الآية {n}', { name: surahName(s), n: num(a) })}>
           {part.join(' ')}
         </span>
-      );
+      ) : <span key={`${s}:${a}`}>{part.join(' ')}</span>);
       runs.push(' ');
     }
     runs.pop();
     return (
       <div key={i} className={`${styles.line} ${l.c ? styles.centre : ''} ${withFont ? '' : styles.plain}`}
-        style={withFont ? { fontFamily: `'${fontFamily(page)}'` } : undefined}
-        lang="ar" title={withFont ? undefined : undefined}>
+        style={withFont ? { fontFamily: `'${fontFamily(id, page)}'`, ...(LINE !== 1.75 ? { lineHeight: LINE, height: `${LINE}em` } : null) }
+          : LINE !== 1.75 ? { lineHeight: LINE / 0.6, height: `${LINE / 0.6}em` } : undefined} lang="ar">
         {runs}
       </div>
     );
@@ -225,6 +282,7 @@ export default function MushafPages({ surah, ayah, playing, buffering, selected,
 
   return (
     <div className={`${styles.wrap} ${immersive ? styles.full : ''}`} ref={wrap}>
+      {picker}
       <article className={styles.page} style={{ fontSize: `${fs}px` }}
         aria-label={tr('الصفحة {n}', { n: num(page) })} aria-busy={!lines} dir="rtl" {...handlers}>
         <div className={styles.top} style={{ fontSize: `${Math.max(11, fs * 0.36)}px` }}>
@@ -238,7 +296,7 @@ export default function MushafPages({ surah, ayah, playing, buffering, selected,
           </div>
         ) : (
           <div className={styles.skel} role="status" aria-label={tr('جاري تحميل الصفحة')}>
-            {Array.from({ length: 15 }, (_, i) => <i key={i} />)}
+            {Array.from({ length: meta.LINES }, (_, i) => <i key={i} />)}
           </div>
         )}
         <div className={styles.num} style={{ fontSize: `${Math.max(12, fs * 0.42)}px` }}>{num(page, 'ar')}</div>
@@ -256,17 +314,20 @@ export default function MushafPages({ surah, ayah, playing, buffering, selected,
         <button type="button" className="nq-ibtn" onClick={() => go(page + 1)} disabled={page >= PAGES}
           aria-label={tr('الصفحة التالية')} title={tr('الصفحة التالية')}><Icon name="back" className={styles.flip} /></button>
       </nav>
-      {!immersive && <KeepAll tr={tr} />}
+      {!immersive && !live && <p className={styles.note}>{tr('هذا المصحف للقراءة. الاستماع والتفسير وأدوات الآيات على ترقيم رواية حفص، فتجدها في مصحف المدينة والمصحف التركي.')}</p>}
+      {!immersive && <KeepAll key={id} tr={tr} meta={meta} ed={ed} />}
     </div>
   );
 }
 
-// «احفظ المصحف على جهازك»: every page for reading without internet (about 110 MB).
-function KeepAll({ tr }) {
+// «احفظ المصحف على جهازك»: every page of the mushaf shown, for reading without internet
+// (Madinah about 110 MB with its 604 fonts, the others about 3 MB).
+function KeepAll({ tr, meta, ed }) {
+  const PAGES = meta.PAGES;
   const [kept, setKept] = useState(null);
   const [run, setRun] = useState(null);     // { done, ctl } while downloading
   const [err, setErr] = useState(false);
-  useEffect(() => { let alive = true; keptCount().then(n => { if (alive) setKept(n); }); return () => { alive = false; }; }, []);
+  useEffect(() => { let alive = true; keptCount(meta).then(n => { if (alive) setKept(n); }); return () => { alive = false; }; }, []);
   const ctlRef = useRef(null);
   useEffect(() => () => { if (ctlRef.current) ctlRef.current.abort(); }, []);   // leaving the page stops it
   if (kept === null) return null;
@@ -277,10 +338,10 @@ function KeepAll({ tr }) {
     setErr(false);
     setRun({ done: kept, ctl });
     try {
-      await downloadAll((d) => setRun(r => (r ? { ...r, done: d } : r)), ctl.signal);
-      if (!ctl.signal.aborted) setKept(await keptCount());
+      await downloadAll(meta, (d) => setRun(r => (r ? { ...r, done: d } : r)), ctl.signal);
+      if (!ctl.signal.aborted) setKept(await keptCount(meta));
     } catch { if (!ctl.signal.aborted) setErr(true); }
-    setKept(await keptCount());
+    setKept(await keptCount(meta));
     setRun(null);
   }
   return (
@@ -295,12 +356,12 @@ function KeepAll({ tr }) {
         </>
       ) : (
         <>
-          <p>{kept > 0 ? tr('{n} صفحة محفوظة على جهازك.', { n: num(kept) }) + ' ' : ''}{tr('احفظ صفحات المصحف كلها لتقرأها دون إنترنت (نحو ١١٠ م.ب).')}</p>
+          <p>{kept > 0 ? tr('{n} صفحة محفوظة على جهازك.', { n: num(kept) }) + ' ' : ''}{tr('احفظ صفحات هذا المصحف كلها لتقرأها دون إنترنت (نحو {n} م.ب).', { n: num(ed.id === 'madani' ? 110 : ed.id === 'indopak' ? 4 : 3) })}</p>
           <button type="button" className="nq-btn ghost sm" onClick={start}><Icon name="download" />{tr('احفظ المصحف على جهازي')}</button>
           {err && <p role="alert">{tr('توقّف الحفظ. تحقّق من اتصالك ثم أعد المحاولة.')}</p>}
         </>
       )}
-      <small>{tr('خط مصحف المدينة النبوية ونصّه من مجمع الملك فهد لطباعة المصحف الشريف.')}</small>
+      <small>{tr(ed.credit)}</small>
     </div>
   );
 }
