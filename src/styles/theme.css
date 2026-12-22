@@ -228,3 +228,7 @@ a.nq-card:hover, button.nq-card:hover {
   :root:is([lang="en"],[lang="fr"],[lang="tr"],[lang="id"]) .nq-phero { padding-top:84px; }
   :root:is([lang="en"],[lang="fr"],[lang="tr"],[lang="id"]) .nq-phero h1 { font-size:clamp(1.8rem,8vw,2.4rem); }
 }
+
+/* «ملء الشاشة» in the Mushaf (src/reader/immersive.js): only the page is left */
+body.nq-immersive .nq-top, body.nq-immersive .nq-tabbar, body.nq-immersive [data-chrome] { display: none !important; }
+body.nq-immersive { padding-bottom: 0 !important; }

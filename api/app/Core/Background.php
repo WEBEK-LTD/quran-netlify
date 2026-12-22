@@ -60,6 +60,9 @@ final class Background
                 Rooms::tick();
             }
             Push::process(10, 4.0);
+            if ($tick) {
+                Geo::maintain();   // the country/city database: fetched once, then monthly (a few-hourly retry)
+            }
         } catch (\Throwable $e) {
             App::logThrowable($e);
         }

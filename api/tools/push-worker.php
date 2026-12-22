@@ -71,6 +71,7 @@ do {
         } catch (\Throwable $e) {
             fwrite(STDERR, 'housekeeping failed: ' . $e->getMessage() . "\n");
         }
+        NQ\Core\Geo::maintain();
         $ticked = true;
     }
     $s = Push::process($batch, 50.0);

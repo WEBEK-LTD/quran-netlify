@@ -1,6 +1,7 @@
 // Members (الأعضاء): search, filters, pagination, details, admin role, ban/unban, direct message.
 import { useState, useEffect, useRef, useCallback, useId } from 'react';
-import { listUsers, setUserAdmin, banUser, unbanUser, messageUser } from '../../adminApi';
+import { listUsers, setUserAdmin, banUser, unbanUser, messageUser, getUserSessions } from '../../adminApi';
+import { Place, Platform, PLATFORMS, GeoCredit } from './where';
 import { Icon, Badge8 } from '../../components/ornaments/Ornaments';
 import {
   styles, errMsg, useLoader, useDebounced, useNotice, useTimers,
@@ -10,6 +11,7 @@ import {
 
 const USERS_PER_PAGE = 25;
 const FILTERS = [['all', 'الكل'], ['admins', 'المشرفون'], ['active', 'النشطون'], ['banned', 'المحظورون']];
+const PLATFORM_FILTERS = [['', 'كل الأجهزة'], ['web', PLATFORMS.web.label], ['ios', PLATFORMS.ios.label], ['android', PLATFORMS.android.label]];
 
 function banInfo(u) {
   if (!u || !u.banned) return null;
@@ -21,10 +23,12 @@ export default function UsersTab({ currentUser }) {
   const [search, setSearch] = useState('');
   const q = useDebounced(search.trim(), 350);
   const [filter, setFilter] = useState('all');
+  const [platform, setPlatform] = useState('');
+  const [sort, setSort] = useState('');
   const [page, setPage] = useState(1);
-  useEffect(() => { setPage(1); }, [q, filter]);
+  useEffect(() => { setPage(1); }, [q, filter, platform, sort]);
 
-  const list = useLoader(() => listUsers({ q, filter, page, perPage: USERS_PER_PAGE }), [q, filter, page]);
+  const list = useLoader(() => listUsers({ q, filter, page, perPage: USERS_PER_PAGE, platform, sort }), [q, filter, page, platform, sort]);
   const items = list.data?.items || [];
   const total = list.data?.total ?? 0;
 
@@ -111,7 +115,7 @@ export default function UsersTab({ currentUser }) {
         title={self && u.is_admin ? 'لا يمكنك إزالة صلاحيتك بنفسك' : undefined}
         onClick={() => askToggleAdmin(u)}>
         <Icon name="shieldUser"/>
-        {busyAdmin ? 'جارٍ...' : u.is_admin ? 'إزالة الإشراف' : 'تعيين مشرفاً'}
+        <span className={inDrawer ? undefined : styles.actText}>{busyAdmin ? 'جارٍ...' : u.is_admin ? 'إزالة الإشراف' : 'تعيين مشرفاً'}</span>
       </button>
       <button type="button"
         className={`nq-btn sm ${banned ? styles.btnOutlineOk : styles.btnOutlineDanger}`}
@@ -119,7 +123,7 @@ export default function UsersTab({ currentUser }) {
         title={self ? 'لا يمكنك حظر نفسك' : undefined}
         onClick={() => banned ? askUnban(u) : setBanUserT(u)}>
         <Ico name={banned ? 'lock' : 'ban'}/>
-        {banned ? 'رفع الحظر' : 'حظر'}
+        <span className={inDrawer ? undefined : styles.actText}>{banned ? 'رفع الحظر' : 'حظر'}</span>
       </button>
       {inDrawer && (
         <button type="button" className={`nq-btn gold sm ${styles.wide}`} onClick={() => setMsgUser(u)}>
@@ -129,7 +133,7 @@ export default function UsersTab({ currentUser }) {
     </>;
   }
 
-  const filtered = filter !== 'all' || q;
+  const filtered = filter !== 'all' || q || platform;
 
   return (
     <div className={styles.tabContent}>
@@ -150,6 +154,18 @@ export default function UsersTab({ currentUser }) {
             <button key={v} type="button" aria-pressed={filter === v} onClick={() => setFilter(v)}>{l}</button>
           ))}
         </div>
+        <div className={`nq-seg ${styles.seg}`} role="group" aria-label="آخر جهاز استُخدم">
+          {PLATFORM_FILTERS.map(([v, l]) => (
+            <button key={v || 'all'} type="button" aria-pressed={platform === v} onClick={() => setPlatform(v)}>{l}</button>
+          ))}
+        </div>
+        <label className={styles.sortSel}>
+          <span>الترتيب</span>
+          <select className={styles.input} value={sort} onChange={e => setSort(e.target.value)}>
+            <option value="">الأحدث تسجيلاً</option>
+            <option value="last_seen">آخر نشاط</option>
+          </select>
+        </label>
       </div>
 
       {list.error && <ErrorBox message={list.error} onRetry={() => list.reload()}/>}
@@ -166,6 +182,7 @@ export default function UsersTab({ currentUser }) {
                       <th scope="col">العضو</th>
                       <th scope="col">الحالة</th>
                       <th scope="col">الآيات</th>
+                      <th scope="col">آخر دخول من</th>
                       <th scope="col">النشاط</th>
                       <th scope="col"><span className="nq-sr">الإجراءات</span></th>
                     </tr>
@@ -191,6 +208,12 @@ export default function UsersTab({ currentUser }) {
                             {!u.is_admin && !u.banned && !isSelf(u) && <Pill tone="muted">عضو</Pill>}
                           </td>
                           <td className={styles.cellNum} data-label="آية"><b className="nq-num">{fmtFull(u.ayahs_total || 0)}</b></td>
+                          <td className={styles.cellWhere}>
+                            <div className={styles.metaStack}>
+                              <Place country={u.country} city={u.city} empty="لم يُسجَّل بعد"/>
+                              <Platform platform={u.platform} device={u.device}/>
+                            </div>
+                          </td>
                           <td className={styles.cellMeta}>
                             <div className={styles.metaStack}>
                               <span>انضم {timeAgo(u.created_at)}</span>
@@ -278,7 +301,15 @@ function UserDrawer({ user: u, onClose, escDisabled, children }) {
           </div>
           <dl className={styles.drawerMeta}>
             <div><dt><Icon name="calendar"/>انضم</dt><dd>{fmtDate(u.created_at)}</dd></div>
-            {u.last_seen && <div><dt><Icon name="timer"/>آخر ظهور</dt><dd>{fmtDate(u.last_seen)}</dd></div>}
+            {u.last_seen && <div><dt><Icon name="timer"/>آخر نشاط</dt><dd>{fmtDate(u.last_seen)} · {timeAgo(u.last_seen)}</dd></div>}
+            <div><dt><Icon name="pin"/>آخر دخول من</dt><dd><Place country={u.country} city={u.city} empty="لم يُسجَّل بعد"/></dd></div>
+            <div><dt><Icon name="phone"/>الجهاز</dt><dd><Platform platform={u.platform} device={u.device}/></dd></div>
+            {(u.signup_country || u.signup_platform) && (
+              <div><dt><Icon name="calendar"/>سجّل من</dt><dd className={styles.metaStack}>
+                <Place country={u.signup_country}/>
+                {u.signup_platform && <Platform platform={u.signup_platform}/>}
+              </dd></div>
+            )}
             {u.gender && <div><dt><Icon name="user"/>الجنس</dt><dd>{GENDER[u.gender] || u.gender}</dd></div>}
             {u.show_on_leaderboard === false && <div><dt><Icon name="trophy"/>المتصدرون</dt><dd>مخفي من القائمة</dd></div>}
           </dl>
@@ -289,10 +320,42 @@ function UserDrawer({ user: u, onClose, escDisabled, children }) {
               <span>{ban.until ? `حتى ${fmtDate(ban.until)}` : 'حظر دائم'}</span>
             </div>
           )}
+          <UserSessions userId={u.id}/>
           <div className={styles.drawerActions}>{children}</div>
         </div>
       </aside>
     </Portal>
+  );
+}
+
+// The member's signed-in devices (each login): device, country/city, when it started and was last used.
+function UserSessions({ userId }) {
+  const ss = useLoader(() => getUserSessions(userId), [userId]);
+  const items = Array.isArray(ss.data) ? ss.data : [];
+  return (
+    <section className={styles.sessBox} aria-label="الأجهزة المسجّل دخولها">
+      <h3 className={styles.sessTitle}><Icon name="phone"/>الأجهزة المسجّل دخولها</h3>
+      {ss.loading ? <span className={styles.faint}>جارٍ التحميل...</span>
+        : ss.error ? <span className={styles.faint}>{ss.error}</span>
+        : items.length === 0 ? <span className={styles.faint}>لا توجد جلسات دخول فعّالة.</span>
+        : (
+          <ul className={styles.sessList}>
+            {items.map(s => (
+              <li key={s.id}>
+                <div className={styles.metaStack}>
+                  <b><bdi>{s.device || 'جهاز غير معروف'}</bdi>{s.app ? ' · التطبيق' : ''}{s.current ? ' · جلستك هذه' : ''}</b>
+                  <Place country={s.country} city={s.city} empty="المكان غير معروف"/>
+                </div>
+                <div className={`${styles.metaStack} ${styles.sessWhen}`}>
+                  <span>آخر استخدام {timeAgo(s.last_used_at)}</span>
+                  <span className={styles.faint}>دخل في {fmtDate(s.created_at)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      <GeoCredit/>
+    </section>
   );
 }
 

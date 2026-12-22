@@ -90,7 +90,7 @@ export default function Sidebar() {
           onClick={() => setGlobal({ sidebarOpen: false })} />
       )}
 
-      <aside ref={asideRef} className={`${styles.side} ${open ? styles.open : ''}`} aria-label={tr('فهرس المصحف')} id="nq-side">
+      <aside data-chrome="" ref={asideRef} className={`${styles.side} ${open ? styles.open : ''}`} aria-label={tr('فهرس المصحف')} id="nq-side">
         <div className={styles.head}>
           <span className="nq-eyebrow">{tr('فهرس المصحف')}</span>
           <button type="button" className={styles.close} onClick={() => setGlobal({ sidebarOpen: false })} aria-label={tr('إغلاق الفهرس')}>

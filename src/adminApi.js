@@ -19,8 +19,11 @@ export const getStats = () => api.get('/admin/stats');
 
 // ── Users ─────────────────────────────────────────────────────────────────────
 // filter: 'all' | 'admins' | 'banned' | 'active'
-export const listUsers = ({ q, filter = 'all', page = 1, perPage = 25 } = {}) =>
-  api.get('/admin/users' + qs({ q, filter, page, per_page: perPage }));
+export const listUsers = ({ q, filter = 'all', page = 1, perPage = 25, platform, country, sort } = {}) =>
+  api.get('/admin/users' + qs({ q, filter, page, per_page: perPage, platform, country, sort }));
+export const getUserSessions = (userId) => api.get(`/admin/users/${id(userId)}/sessions`);
+// range: 'live' (last 5 minutes) | 'day' | 'week'
+export const getVisitors = (range = 'live') => api.get('/admin/visitors' + qs({ range }));
 
 export const updateUser = (userId, patch) => api.patch(`/admin/users/${id(userId)}`, patch);
 export const setUserAdmin = (userId, isAdmin) => updateUser(userId, { is_admin: !!isAdmin });

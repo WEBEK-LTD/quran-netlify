@@ -159,7 +159,7 @@ export default function AIAssistant() {
   return (
     <>
       {/* Floating button */}
-      <button
+      <button data-chrome=""
         className={`${styles.fab} ${open ? styles.fabOpen : ''}`}
         onClick={() => setOpen(o => !o)}
         title={tr('المساعد')} aria-label={tr('المساعد')}

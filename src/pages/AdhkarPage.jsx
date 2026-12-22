@@ -2,7 +2,9 @@
 // Categories as gilded tabs; each dhikr a framed card (Quran in the Quran
 // face, everything else in Amiri) with a ring counter that is kept for today.
 import { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import styles from './AdhkarPage.module.css';
+import { HISN_GROUPS, useHisn, hisnCards, hisnTitle, hisnSearchIndex } from '../adhkar/hisn';
 import { normalizeArabic } from '../arabic';
 import { PageHero, Icon, Badge8, toAr } from '../components/ornaments/Ornaments';
 import { useTr, num, surahName } from '../l10n';
@@ -16,6 +18,7 @@ const CATEGORIES = [
   { id: 'daily',   icon: 'home',   name: 'أذكار يومية' },
   { id: 'special', icon: 'heart',  name: 'أدعية مأثورة' },
   { id: 'all',     icon: 'list',   name: 'الكل' },
+  { id: 'hisn',    icon: 'book',   name: 'حصن المسلم كاملاً' },
 ];
 
 const ADHKAR = [
@@ -183,7 +186,8 @@ function DhikrCard({ dhikr, cnt, expanded, onToggle, onInc, onReset, onCopy, cop
   const frac = maxCount ? Math.min(1, cnt / maxCount) : 0;
   const reps = typeof dhikr.count === 'number' ? (dhikr.count > 1 ? tr('{n} مرات', { n: toAr(dhikr.count) }) : tr('مرة واحدة')) : toAr(dhikr.count);
   // Source: Arabic as written; elsewhere the hadith collection is translated and Quran refs read "Surah Al-Baqarah 2:255"
-  const source = tr.lang === 'ar' || !dhikr.ref
+  const source = dhikr.hisn ? [tr('حصن المسلم'), dhikr.source].filter(Boolean).join(' · ')
+    : tr.lang === 'ar' || !dhikr.ref
     ? (tr.lang === 'ar' ? `${dhikr.cat === 'quran' || dhikr.id === 8 ? 'سورة ' : ''}${dhikr.source}` : tr(dhikr.source))
     : `${tr('سورة')} ${surahName(dhikr.ref[0], tr.lang)} ${num(dhikr.ref[0], tr.lang)}:${num(dhikr.ref[1], tr.lang)}`;
   const cat = CATEGORIES.find(c => c.id === dhikr.cat);
@@ -216,7 +220,7 @@ function DhikrCard({ dhikr, cnt, expanded, onToggle, onInc, onReset, onCopy, cop
         </button>
         <div className={styles.cInfo}>
           <b>{done ? tr('اكتمل، تقبّل الله') : cnt > 0 ? tr('{cnt} من {max}', { cnt: toAr(cnt), max: toAr(maxCount) }) : tr('اضغط الدائرة للعدّ')}</b>
-          {dhikr.source && <span className={styles.src}>{source}</span>}
+          {(dhikr.source || dhikr.hisn) && <span className={styles.src}>{source}</span>}
         </div>
         <div className={styles.acts}>
           {cnt > 0 && (
@@ -237,11 +241,25 @@ function DhikrCard({ dhikr, cnt, expanded, onToggle, onInc, onReset, onCopy, cop
 export default function AdhkarPage() {
   const tr = useTr();
   // ?cat=morning|evening|sleep… (the app's adhkar widget)
+  const [params, setParams] = useSearchParams();
+  const openId = params.get('hisn') || '';           // a chapter of «حصن المسلم» (?hisn=27)
   const [activeCategory, setActiveCategory] = useState(() => {
+    if (openId) return 'hisn';
     try { const c = new URLSearchParams(window.location.search).get('cat'); if (c && CATEGORIES.some(x => x.id === c)) return c; } catch {}
     return 'morning';
   });
   const [search, setSearch] = useState('');
+  const searching = !!search.trim();
+  const hisn = useHisn(activeCategory === 'hisn' || searching || !!openId);
+  const hisnIdx = useMemo(() => hisnSearchIndex(hisn), [hisn]);
+  const openCh = hisn && openId ? hisn.byId.get(openId) || null : null;
+  const openChapter = (id) => {
+    const next = new URLSearchParams(params);
+    if (id) next.set('hisn', String(id)); else next.delete('hisn');
+    setParams(next);
+    setSearch('');
+    try { window.scrollTo({ top: 0 }); } catch {}
+  };
   const [expanded, setExpanded] = useState(null);
   const [counters, setCounters] = useState(loadCounters);
   const [counterDay, setCounterDay] = useState(localDay);
@@ -270,10 +288,19 @@ export default function AdhkarPage() {
           if (`${tr(d.name)} ${cat ? tr(cat.name) : ''}`.toLocaleLowerCase().includes(lq)) ids.add(d.id);
         }
       }
-      return ADHKAR.filter(d => ids.has(d.id));
+      const out = ADHKAR.filter(d => ids.has(d.id));
+      // and the whole of «حصن المسلم»: a chapter whose title matches brings all its adhkar
+      const lq = search.trim().toLocaleLowerCase();
+      for (const x of hisnIdx) {
+        const titleHit = x.titleAr.includes(q) || (tr.lang !== 'ar' && x.titles.includes(lq));
+        const cards = hisnCards(x.ch, tr.lang);
+        cards.forEach((c, i) => { if (titleHit || x.items[i].includes(q)) out.push(c); });
+      }
+      return out;
     }
+    if (activeCategory === 'hisn') return openCh ? hisnCards(openCh, tr.lang) : [];
     return activeCategory === 'all' ? ADHKAR : ADHKAR.filter(d => d.cat === activeCategory);
-  }, [activeCategory, search, tr.lang]); // eslint-disable-line
+  }, [activeCategory, search, tr.lang, hisnIdx, openCh]); // eslint-disable-line
 
   function increment(id) {
     setCounters(prev => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
@@ -298,7 +325,7 @@ export default function AdhkarPage() {
     return !!(max && (counters[d.id] || 0) >= max);
   };
   const doneCount = filtered.filter(isDone).length;
-  const searching = !!search.trim();
+  const hisnIndex = activeCategory === 'hisn' && !searching && !openCh;
 
   return (
     <div className={styles.page}>
@@ -308,7 +335,7 @@ export default function AdhkarPage() {
         ayah="أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ"
         ayahRef={tr.lang === 'ar' || tr.lang === 'ur' ? 'سورة الرعد · ٢٨'
           : <><bdi lang="ar">سورة الرعد · ٢٨</bdi> · <bdi>{surahName(13, tr.lang)} 13:28</bdi></>}
-        sub={tr('أذكار الصباح والمساء والنوم والصلاة، وأدعية من القرآن والسنّة، مع عدّاد يحفظ تقدّمك لليوم.')}
+        sub={tr('أذكار الصباح والمساء والنوم والصلاة، وأدعية من القرآن والسنّة، وكتاب «حصن المسلم» كاملاً، مع عدّاد يحفظ تقدّمك لليوم.')}
       />
 
       <div className={`nq-wrap ${styles.wrap}`}>
@@ -323,11 +350,12 @@ export default function AdhkarPage() {
           </label>
           <div className={styles.tabs} role="group" aria-label={tr('أقسام الأذكار')}>
             {CATEGORIES.map(cat => {
-              const n = cat.id === 'all' ? ADHKAR.length : ADHKAR.filter(d => d.cat === cat.id).length;
+              const n = cat.id === 'all' ? ADHKAR.length : cat.id === 'hisn' ? (hisn ? hisn.chapters.reduce((a, c) => a + c.items.length, 0) : 267)
+                : ADHKAR.filter(d => d.cat === cat.id).length;
               const on = activeCategory === cat.id && !searching;
               return (
                 <button key={cat.id} type="button" className={`${styles.tab} ${on ? styles.tabOn : ''}`}
-                  aria-pressed={on} onClick={() => { setActiveCategory(cat.id); setSearch(''); }}>
+                  aria-pressed={on} onClick={() => { setActiveCategory(cat.id); setSearch(''); if (openId) openChapter(null); }}>
                   <Icon name={cat.icon} />
                   <span>{tr(cat.name)}</span>
                   <small className="nq-num">{toAr(n)}</small>
@@ -337,10 +365,18 @@ export default function AdhkarPage() {
           </div>
         </div>
 
+        {hisnIndex ? (
+          <HisnIndex hisn={hisn} tr={tr} onOpen={openChapter} />
+        ) : (<>
+        {activeCategory === 'hisn' && openCh && !searching && (
+          <button type="button" className={`nq-btn ghost sm ${styles.hisnBack}`} onClick={() => openChapter(null)}>
+            <Icon name="back" style={tr.dir === 'ltr' ? { transform: 'scaleX(-1)' } : undefined} />{tr('أبواب حصن المسلم')}
+          </button>
+        )}
         <div className={styles.catHead} aria-live="polite">
           <Badge8 icon={searching ? 'search' : activeCat?.icon} size={58} />
           <div className={styles.catText}>
-            <h2 className={styles.catName}>{searching ? tr('نتائج البحث') : tr(activeCat?.name || '')}</h2>
+            <h2 className={styles.catName}>{searching ? tr('نتائج البحث') : openCh ? hisnTitle(openCh, tr.lang) : tr(activeCat?.name || '')}</h2>
             <span className={styles.catCount}>{filtered.length === 1 ? tr('{n} ذكر', { n: toAr(1) }) : tr('{n} من الأذكار والأدعية', { n: toAr(filtered.length) })}</span>
           </div>
           {filtered.length > 0 && (
@@ -354,7 +390,9 @@ export default function AdhkarPage() {
           )}
         </div>
 
-        {filtered.length === 0 ? (
+        {filtered.length === 0 && activeCategory === 'hisn' && !searching ? (
+          <p className={styles.tip} role="status">{tr('لحظة…')}</p>
+        ) : filtered.length === 0 ? (
           <div className={`nq-card ${styles.empty}`}>
             <Badge8 icon="search" size={64} />
             <p>{tr('لا توجد نتائج مطابقة. جرّب كلمة أخرى.')}</p>
@@ -372,9 +410,61 @@ export default function AdhkarPage() {
             ))}
           </div>
         )}
+        {openCh && !searching && <HisnNext hisn={hisn} ch={openCh} tr={tr} onOpen={openChapter} />}
+        </>)}
 
         <p className={styles.tip}><Icon name="timer" />{tr('تُحفظ العدّادات على جهازك لليوم الحالي وتبدأ من جديد بعد منتصف الليل.')}</p>
       </div>
     </div>
+  );
+}
+
+// The index of «حصن المسلم»: its chapters by occasion, each a button that opens it.
+function HisnIndex({ hisn, tr, onOpen }) {
+  if (!hisn) return <p className={styles.tip} role="status">{tr('لحظة…')}</p>;
+  const total = hisn.chapters.reduce((a, c) => a + c.items.length, 0);
+  return (
+    <div className={styles.hisn}>
+      <div className={styles.catHead}>
+        <Badge8 icon="book" size={58} />
+        <div className={styles.catText}>
+          <h2 className={styles.catName}>{tr('حصن المسلم كاملاً')}</h2>
+          <span className={styles.catCount}>{tr('{c} باباً و{n} ذكراً من الكتاب والسنّة', { c: toAr(hisn.chapters.length), n: toAr(total) })}</span>
+        </div>
+      </div>
+      {hisn.groups.map(g => {
+        const meta = HISN_GROUPS[g.id] || HISN_GROUPS.added;
+        return (
+          <section key={g.id} className={styles.hisnSec} aria-labelledby={`hg-${g.id}`}>
+            <h3 id={`hg-${g.id}`} className={styles.hisnHead}><Icon name={meta.icon} />{tr(meta.name)}</h3>
+            <ul className={styles.hisnList}>
+              {g.chapters.map(ch => (
+                <li key={ch.id}>
+                  <button type="button" className={styles.hisnItem} onClick={() => onOpen(ch.id)}>
+                    <span className={`nq-num ${styles.hisnNum}`}>{toAr(ch.n || '')}</span>
+                    <span className={styles.hisnTitle}>{hisnTitle(ch, tr.lang)}</span>
+                    <small className="nq-num">{toAr(ch.items.length)}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      <p className={styles.tip}><Icon name="book" />{tr('من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله.')}</p>
+    </div>
+  );
+}
+
+// Previous / next chapter at the end of an open one.
+function HisnNext({ hisn, ch, tr, onOpen }) {
+  const order = hisn.groups.flatMap(g => g.chapters);
+  const i = order.findIndex(c => c.id === ch.id);
+  const prev = i > 0 ? order[i - 1] : null, next = i >= 0 && i < order.length - 1 ? order[i + 1] : null;
+  return (
+    <nav className={styles.hisnNav} aria-label={tr('أبواب حصن المسلم')}>
+      {prev ? <button type="button" className="nq-btn ghost sm" onClick={() => onOpen(prev.id)}>{tr('السابق')}: {hisnTitle(prev, tr.lang)}</button> : <span />}
+      {next && <button type="button" className="nq-btn ghost sm" onClick={() => onOpen(next.id)}>{tr('التالي')}: {hisnTitle(next, tr.lang)}</button>}
+    </nav>
   );
 }

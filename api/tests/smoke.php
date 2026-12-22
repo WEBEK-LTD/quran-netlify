@@ -244,6 +244,8 @@ if (isset($opt['install'])) {
         $cfg['trust_proxy'] = true;
         $cfg['mail_transport'] = 'log';
         $cfg['api_url'] = $BASE;
+        // the country/city database comes from tests/fake-upstream.php (never the real 64 MB package)
+        $cfg['geo_package'] = isset($opt['fake-upstream']) ? rtrim((string) $opt['fake-upstream'], '/') . '/geo/latest' : '';
         file_put_contents($cfgFile, "<?php\nreturn " . var_export($cfg, true) . ";\n");
         chmod($cfgFile, 0600);
         @unlink($LOCAL . '/storage/mail/mail.log');
@@ -1177,6 +1179,7 @@ require __DIR__ . '/smoke-community.php'; // voice rooms & community (needs --lo
 require __DIR__ . '/smoke-apple.php';     // Sign in with Apple (needs --local and --fake-upstream)
 require __DIR__ . '/smoke-live-activity.php'; // iOS Live Activity push-to-start (needs --local and --fake-upstream)
 require __DIR__ . '/smoke-content.php';   // editable content: stories, story_media, quiz (content_items)
+require __DIR__ . '/smoke-geo.php';       // visitors and members: country/city, platform, device, source
 require __DIR__ . '/smoke-recite.php';    // recitation check: WAV pieces to the listening service
 
 // ───────────────────────────────────────────────────────────────────────────

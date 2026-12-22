@@ -79,6 +79,8 @@ const ICONS = {
   download: '<path d="M12 4v11 M7.5 10.5 12 15l4.5-4.5 M5 19.5h14"/>',
   plus: '<path d="M12 5v14 M5 12h14"/>',
   live: '<circle cx="12" cy="11" r="2"/><path d="M8.5 14.5a5 5 0 0 1 0-7M15.5 7.5a5 5 0 0 1 0 7M5.6 17.4a9 9 0 0 1 0-12.8M18.4 4.6a9 9 0 0 1 0 12.8"/>',
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  page: '<path d="M6 3h12v18H6z"/><path d="M9 7h6M9 10.5h6M9 14h6M9 17.5h4"/>',
   dots: '<path d="M5.5 12h.01 M12 12h.01 M18.5 12h.01" stroke-width="3.2"/>',
   quiz: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.6a2.5 2.5 0 0 1 4.9.6c0 1.8-2.5 2.2-2.5 4 M12 17.3v.2"/>',
   mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0 M12 18v2.8 M8.8 20.8h6.4"/>',

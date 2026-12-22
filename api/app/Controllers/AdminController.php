@@ -8,9 +8,12 @@ use NQ\Core\ApiError;
 use NQ\Core\Apple;
 use NQ\Core\Auth;
 use NQ\Core\Db;
+use NQ\Core\Device;
+use NQ\Core\Geo;
 use NQ\Core\Http;
 use NQ\Core\Integrations;
 use NQ\Core\Mailer;
+use NQ\Core\Migrations;
 use NQ\Core\Push;
 use NQ\Core\Reply;
 use NQ\Core\Request;
@@ -101,13 +104,26 @@ final class AdminController
             $where[] = 'u.last_seen_at >= ?';
             $params[] = Db::now(-7 * 86400);
         }
+        $where_ = Migrations::ready();
+        $platform = (string) $r->q('platform', '');
+        if ($where_ && in_array($platform, Device::PLATFORMS, true)) {
+            $where[] = 'u.platform = ?';
+            $params[] = $platform;
+        }
+        $country = strtoupper((string) $r->q('country', ''));
+        if ($where_ && preg_match('/^[A-Z]{2}$/', $country)) {
+            $where[] = 'u.country = ?';
+            $params[] = $country;
+        }
+        $order = $r->q('sort', '') === 'last_seen' ? 'u.last_seen_at IS NULL, u.last_seen_at DESC, u.id DESC' : 'u.id DESC';
+        $where_cols = $where_ ? ', u.country, u.city, u.platform, u.device, u.signup_country, u.signup_platform' : '';
         $from = "FROM users u LEFT JOIN bans b ON b.user_id = u.id AND b.scope = 'app' AND (b.until IS NULL OR b.until > ?)";
         $w = ' WHERE ' . implode(' AND ', $where);
         $total = (int) Db::value("SELECT COUNT(*) {$from}{$w}", array_merge([$now], $params));
         $rows = Db::all(
             'SELECT ' . Auth::userCols() . ", b.user_id AS ban_uid, b.reason AS ban_reason, b.until AS ban_until,
-                (SELECT COUNT(*) FROM reading_log l WHERE l.user_id = u.id) AS ayahs_total
-             {$from}{$w} ORDER BY u.id DESC LIMIT ? OFFSET ?",
+                (SELECT COUNT(*) FROM reading_log l WHERE l.user_id = u.id) AS ayahs_total{$where_cols}
+             {$from}{$w} ORDER BY {$order} LIMIT ? OFFSET ?",
             array_merge([$now], $params, [$per, $off])
         );
         $items = array_map(static function (array $u): array {
@@ -117,9 +133,102 @@ final class AdminController
                 'banned_until' => $u['ban_uid'] !== null ? Db::iso($u['ban_until']) : null,
                 'last_seen' => Db::iso($u['last_seen_at']),
                 'ayahs_total' => (int) $u['ayahs_total'],
+                'country' => $u['country'] ?? null,
+                'city' => $u['city'] ?? null,
+                'platform' => $u['platform'] ?? null,
+                'device' => $u['device'] ?? null,
+                'signup_country' => $u['signup_country'] ?? null,
+                'signup_platform' => $u['signup_platform'] ?? null,
             ];
         }, $rows);
         return V::paginated($items, $page, $per, $total);
+    }
+
+    /** A member's signed-in devices: device, country/city (looked up now; the address itself isn't returned), start and last use. */
+    public static function userSessions(Request $r): array
+    {
+        Auth::requireAdmin($r);
+        $u = self::targetUser($r);
+        $rows = Db::all(
+            'SELECT id, created_at, last_used_at, ip, user_agent FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY last_used_at DESC LIMIT 20',
+            [(int) $u['id'], Db::now()]
+        );
+        return array_map(static function (array $s) use ($r): array {
+            $geo = Geo::lookup((string) $s['ip']);
+            return [
+                'id' => (int) $s['id'],
+                'current' => $r->sessionId !== null && (int) $s['id'] === (int) $r->sessionId,
+                'device' => Device::label((string) $s['user_agent']) ?: null,
+                'app' => !str_contains((string) $s['user_agent'], 'Safari/') && preg_match('/iPhone|iPad|Android/', (string) $s['user_agent']) === 1,
+                'country' => $geo['country'] ?? null,
+                'city' => $geo['city'] ?? null,
+                'created_at' => Db::iso($s['created_at']),
+                'last_used_at' => Db::iso($s['last_used_at']),
+            ];
+        }, $rows);
+    }
+
+    // ── Visitors ─────────────────────────────────────────────────────────────
+
+    /**
+     * Who is on the site/app: «live» (the last 5 minutes), «day» or «week» — each visitor's page, where they came from,
+     * country/city, web/iOS/Android and device, with totals by country, source, platform and page.
+     */
+    public static function visitors(Request $r): array
+    {
+        Auth::requireAdmin($r);
+        $range = (string) $r->q('range', 'live');
+        $secs = ['live' => 300, 'day' => 86400, 'week' => 7 * 86400][$range] ?? 300;
+        $since = Db::now(-$secs);
+        $geo = Geo::status();
+        if (!Migrations::ready()) {
+            return ['range' => $range, 'total' => 0, 'signed_in' => 0, 'items' => [], 'by_country' => [], 'by_city' => [],
+                'by_source' => [], 'by_platform' => [], 'by_page' => [], 'geo' => $geo];
+        }
+        $tot = Db::one('SELECT COUNT(*) AS n, COALESCE(SUM(user_id IS NOT NULL), 0) AS s FROM presence WHERE last_seen >= ?', [$since]) ?? ['n' => 0, 's' => 0];
+        $group = static function (string $expr, int $limit) use ($since): array {
+            return array_map(static fn (array $x): array => ['key' => $x['k'], 'count' => (int) $x['n']], Db::all(
+                "SELECT {$expr} AS k, COUNT(*) AS n FROM presence WHERE last_seen >= ? GROUP BY k ORDER BY n DESC LIMIT {$limit}",
+                [$since]
+            ));
+        };
+        $cities = array_map(static fn (array $x): array => ['country' => $x['country'], 'city' => $x['city'], 'count' => (int) $x['n']], Db::all(
+            'SELECT country, city, COUNT(*) AS n FROM presence WHERE last_seen >= ? AND city IS NOT NULL GROUP BY country, city ORDER BY n DESC LIMIT 15',
+            [$since]
+        ));
+        $rows = Db::all(
+            'SELECT p.visitor_id, p.user_id, p.path, p.started_at, p.pages, p.source, p.country, p.city, p.platform, p.device, p.last_seen,
+                    u.name AS user_name, u.email AS user_email
+             FROM presence p LEFT JOIN users u ON u.id = p.user_id
+             WHERE p.last_seen >= ? ORDER BY p.last_seen DESC LIMIT 200',
+            [$since]
+        );
+        $items = array_map(static fn (array $p): array => [
+            'id' => substr(hash('sha256', (string) $p['visitor_id']), 0, 10),
+            'user' => $p['user_id'] !== null ? ['id' => (int) $p['user_id'], 'name' => (string) $p['user_name'], 'email' => (string) $p['user_email']] : null,
+            'path' => (string) $p['path'],
+            'source' => $p['source'],
+            'country' => $p['country'],
+            'city' => $p['city'],
+            'platform' => $p['platform'],
+            'device' => $p['device'],
+            'pages' => (int) $p['pages'],
+            'started_at' => Db::iso($p['started_at']),
+            'last_seen' => Db::iso($p['last_seen']),
+            'online' => strtotime($p['last_seen'] . ' UTC') >= time() - 120,
+        ], $rows);
+        return [
+            'range' => $range,
+            'total' => (int) $tot['n'],
+            'signed_in' => (int) $tot['s'],
+            'items' => $items,
+            'by_country' => $group('country', 30),
+            'by_city' => $cities,
+            'by_source' => $group('source', 20),
+            'by_platform' => $group('platform', 5),
+            'by_page' => $group('path', 20),
+            'geo' => $geo,
+        ];
     }
 
     public static function updateUser(Request $r): array

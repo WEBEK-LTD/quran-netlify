@@ -8,3 +8,4 @@ storage/schema-*.version
 storage/avatars/
 storage/cache/
 storage/*.lock
+storage/geo/

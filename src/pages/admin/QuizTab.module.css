@@ -56,3 +56,4 @@
   .opt > :global(.nq-ibtn) { grid-column:2; grid-row:2 / span 2; }
   .sel { flex:1 1 140px; }
 }
+.up { transform: rotate(180deg); }
