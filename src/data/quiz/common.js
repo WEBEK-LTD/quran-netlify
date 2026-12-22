@@ -10,7 +10,7 @@
 //   options: [6] free text · {n} a number · {s} a surah name · {p} a prophet's name · {c} a companion's name · {tf} true/false
 //   src: { k: 'q', s, a, b?, v }  Quran surah:ayah (to ayah b); v = words the ayah must contain
 //                                  (scripts/test-quiz.mjs checks them against the Mushaf text)
-//        { k: 'h', book, n }      hadith: collection + number (Bukhari / Muslim first)
+//        { k: 'h', book, n, v? }  hadith: collection + number (Bukhari / Muslim), v = words of the hadith
 //        { k: 'r', ref }          a well-known reference (REFS below), or { k: 'r', t: [6] }
 // Quotes of the Quran are written between ﴿ ﴾ in Arabic, also inside the other languages,
 // and the test checks each one against the referenced ayah(s).
@@ -34,7 +34,9 @@ export function PICK(id, cat, level, o, x, src) {
 }
 
 export const Qr = (s, a, v, b) => (b ? { k: 'q', s, a, b, v } : { k: 'q', s, a, v });
-export const H = (book, n) => ({ k: 'h', book, n });
+// v (optional, required in new questions): a few words of the hadith as it reads in the collection
+// under that number; scripts/test-quiz.mjs checks them against scripts/seo-data/quiz-hadith.json.
+export const H = (book, n, v) => (v ? { k: 'h', book, n, v } : { k: 'h', book, n });
 export const R = ref => ({ k: 'r', ref });
 
 // Hadith collections shown in the source line.

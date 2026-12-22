@@ -23,6 +23,11 @@ const ROWS = [
   ['احفظ المصحف على جهازي', 'Save the Mushaf on my device', 'Mushaf’ı cihazıma kaydet', 'Enregistrer le Mushaf sur mon appareil', 'مصحف میرے آلے پر محفوظ کریں', 'Simpan mushaf di perangkat saya'],
   ['توقّف الحفظ. تحقّق من اتصالك ثم أعد المحاولة.', 'Saving stopped. Check your connection and try again.', 'Kaydetme durdu. Bağlantınızı kontrol edip tekrar deneyin.', 'L’enregistrement s’est arrêté. Vérifiez votre connexion et réessayez.', 'محفوظ کرنا رک گیا۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔', 'Penyimpanan terhenti. Periksa koneksi lalu coba lagi.'],
   ['خط مصحف المدينة النبوية ونصّه من مجمع الملك فهد لطباعة المصحف الشريف.', 'The Madinah Mushaf script and text are from the King Fahd Glorious Quran Printing Complex.', 'Medine Mushafı’nın hattı ve metni Kral Fahd Kur’an-ı Kerim Basım Kompleksi’ne aittir.', 'L’écriture et le texte du Mushaf de Médine proviennent du Complexe du Roi Fahd pour l’impression du Saint Coran.', 'مدینہ مصحف کا خط اور متن شاہ فہد قرآن کریم پرنٹنگ کمپلیکس کا ہے۔', 'Khat dan teks Mushaf Madinah dari Kompleks Percetakan Al-Quran Raja Fahd.'],
+  // ── zooming the printed page ──
+  ['حجم الصفحة', 'Page size', 'Sayfa boyutu', 'Taille de la page', 'صفحے کا سائز', 'Ukuran halaman'],
+  ['تكبير الصفحة', 'Zoom in', 'Sayfayı büyüt', 'Agrandir la page', 'صفحہ بڑا کریں', 'Perbesar halaman'],
+  ['تصغير الصفحة', 'Zoom out', 'Sayfayı küçült', 'Réduire la page', 'صفحہ چھوٹا کریں', 'Perkecil halaman'],
+  ['الحجم الأصلي', 'Original size', 'Asıl boyut', 'Taille d’origine', 'اصل سائز', 'Ukuran asli'],
   // ── the other printed mushafs ──
   ['المصحف', 'Mushaf', 'Mushaf', 'Mushaf', 'مصحف', 'Mushaf'],
   ['مصحف المدينة', 'Madinah Mushaf', 'Medine Mushafı', 'Mushaf de Médine', 'مدینہ مصحف', 'Mushaf Madinah'],

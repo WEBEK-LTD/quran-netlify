@@ -8,11 +8,13 @@ import { resolve } from 'node:path';
 import { SURAHS_META } from '../src/data.js';
 import { LANGS, PROPHETS } from '../src/data/quiz/common.js';
 import { validateQuestion, checkTuple, checkSource, normAr, dupKey, quotesOf, CATEGORIES } from '../src/data/quiz/validate.js';
-import { generatedAdults } from '../src/data/quiz/generated.js';
+import { generatedAdults, generatedKids, juzOf } from '../src/data/quiz/generated.js';
 
 const root = resolve(import.meta.dirname, '..');
 const MUSHAF = JSON.parse(readFileSync(resolve(root, 'scripts/seo-data/quran-uthmani-hafs.json'), 'utf8'));
 const FACTS = JSON.parse(readFileSync(resolve(root, 'scripts/seo-data/surah-facts.json'), 'utf8'));
+// The text of every hadith the banks cite, by collection and number (built by scripts/quiz-hadith.mjs).
+const HADITH = JSON.parse(readFileSync(resolve(root, 'scripts/seo-data/quiz-hadith.json'), 'utf8'));
 const quizDir = resolve(root, 'src/data/quiz');
 const bankFiles = readdirSync(quizDir).filter(f => /^(kids|adults)-.+\.js$/.test(f));
 
@@ -22,6 +24,7 @@ for (const f of bankFiles) {
   BANKS[f.startsWith('kids') ? 'kids' : 'adults'].push(...mod.default.map(q => ({ ...q, _file: f })));
 }
 BANKS.adults.push(...generatedAdults().map(q => ({ ...q, _file: 'generated.js' })));
+BANKS.kids.push(...generatedKids().map(q => ({ ...q, _file: 'generated.js' })));
 const ALL = [...BANKS.kids.map(q => ['kids', q]), ...BANKS.adults.map(q => ['adults', q])];
 const label = q => `${q._file} ${q.id}`;
 
@@ -39,8 +42,8 @@ test('the Mushaf text and SURAHS_META agree (114 surahs, 6236 ayahs)', () => {
 });
 
 test('banks have the expected size', () => {
-  assert.ok(BANKS.kids.length >= 110, `kids: ${BANKS.kids.length}`);
-  assert.ok(BANKS.adults.length >= 230, `adults: ${BANKS.adults.length}`);
+  assert.ok(BANKS.kids.length >= 500, `kids: ${BANKS.kids.length}`);
+  assert.ok(BANKS.adults.length >= 500, `adults: ${BANKS.adults.length}`);
 });
 
 test('every question matches the schema, in all 6 languages', () => {
@@ -110,8 +113,20 @@ test('every ﴿quote﴾ is found word for word in the cited ayah(s)', () => {
   assert.deepEqual(errs, []);
 });
 
+test('every hadith source with words (v) has them under that number', () => {
+  const errs = [];
+  for (const [, q] of ALL) {
+    const s = q.src;
+    if (s.k !== 'h' || !s.v) continue;
+    const text = (HADITH[s.book] || {})[String(s.n)];
+    if (!text) errs.push(`${label(q)}: ${s.book} ${s.n} missing from quiz-hadith.json (run scripts/quiz-hadith.mjs)`);
+    else if (!normAr(text).includes(normAr(s.v))) errs.push(`${label(q)}: «${s.v}» is not in ${s.book} ${s.n}`);
+  }
+  assert.deepEqual(errs, []);
+});
+
 test('questions built from the Mushaf data give the right answers', () => {
-  for (const q of BANKS.adults.filter(x => x.src.gen)) {
+  for (const q of [...BANKS.adults, ...BANKS.kids].filter(x => x.src.gen)) {
     const s = q.src.s, right = q.o[q.a];
     if (q.src.gen === 'count') assert.equal(right.n, MUSHAF[s - 1].length, q.id);
     else if (q.src.gen === 'order') assert.equal(right.n, s, q.id);
@@ -119,8 +134,15 @@ test('questions built from the Mushaf data give the right answers', () => {
       const place = FACTS.find(f => f.n === s).place;
       assert.equal(right[0], place === 'makkah' ? 'مكية' : 'مدنية', q.id);
       assert.equal(SURAHS_META[s - 1][3], right[0], q.id);
+    } else if (q.src.gen === 'juz') {
+      assert.equal(right.n, juzOf(s), q.id);
+      assert.equal(right.n, FACTS.find(f => f.n === s).juz[0], q.id);
+    } else if (q.src.gen === 'next') {
+      assert.equal(right.s, q.src.after + 1, q.id);
+      assert.equal(right.s, s, q.id);
     } else assert.fail(`unknown generated kind ${q.src.gen}`);
     for (let i = 0; i < q.o.length; i++) if (i !== q.a && 'n' in right) assert.notEqual(q.o[i].n, right.n, q.id);
+    for (let i = 0; i < q.o.length; i++) if (i !== q.a && 's' in right) assert.notEqual(q.o[i].s, right.s, q.id);
   }
 });
 
@@ -188,6 +210,13 @@ test('engine: daily set is the same for everyone that day, scoring and stars', a
   assert.equal(E.starsFor(0, 10), 0);
   assert.ok(E.pointsFor({ correct: true, combo: 0, timeFrac: 1, timed: true }) > E.pointsFor({ correct: true, combo: 0, timeFrac: 0.1, timed: true }));
   assert.equal(E.pointsFor({ correct: false, combo: 3 }), 0);
+  // rounds bring questions not asked yet before any repeat
+  const pool = bank.slice(0, 30);
+  const seen = new Set(pool.slice(0, 25).map(q => q.id));
+  const round = E.pickRound(pool, { n: 10, seen });
+  assert.equal(round.length, 10);
+  assert.equal(round.filter(q => !seen.has(q.id)).length, 5, 'the 5 unseen questions all come first');
+  assert.equal(new Set(round.map(q => q.id)).size, 10, 'no question twice in a round');
   assert.equal(E.nextStreak({ last: '2027-03-01', n: 4 }, '2027-03-02').n, 5);
   assert.equal(E.nextStreak({ last: '2027-03-01', n: 4 }, '2027-03-03').n, 1);
   assert.equal(E.nextStreak({ last: '2027-02-28', n: 2 }, '2027-03-01').n, 3);

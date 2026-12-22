@@ -101,8 +101,15 @@
   /* leave the bottom-left corner to the assistant's floating button */
   .dock { gap: 6px; padding: 7px 8px 7px 10px; border-radius: 18px; inset-inline-start: auto; left: 80px; right: 10px; width: auto; }
   .rName { display: none; }
-  .close { display: none; }            /* moved into the options menu */
-  .menuClose { display: inline-flex !important; }
+  /* the close button: a small round ✕ on the dock's corner, always in sight */
+  .close {
+    position: absolute; top: -11px; inset-inline-end: -7px; z-index: 2;
+    width: 26px; height: 26px; border-radius: 50%; color: var(--text);
+    background: var(--surface); border: var(--bw) solid var(--line2); box-shadow: var(--shadow);
+  }
+  .close::before { content: ""; position: absolute; inset: -9px; }   /* a finger-sized target */
+  .close :global(.nq-ico) { width: 14px; height: 14px; }
+  .close:hover { color: var(--gold); background: var(--surface); }
   .rc { display: none; }
   .meta b { font-size: .82rem; }
   .meta small { display: none; }
