@@ -85,11 +85,37 @@ export function optionOrder(q, rand = Math.random) {
   return q.type === 'tf' ? idx : shuffle(idx, rand);
 }
 
-/** n questions for a round: optional category / max level, easier first. */
-export function pickRound(bank, { n = 10, cat = null, level = null, maxLevel = null, rand = Math.random } = {}) {
+/** n questions for a round: optional category / max level, easier first. Questions in `seen`
+ *  (ids asked before on this device) come only once every other question of the pool has been asked. */
+export function pickRound(bank, { n = 10, cat = null, level = null, maxLevel = null, rand = Math.random, seen = null } = {}) {
   let pool = bank.filter(q => (!cat || q.cat === cat) && (level == null || q.level === level) && (maxLevel == null || q.level <= maxLevel));
   if (pool.length < n && level != null) pool = bank.filter(q => (!cat || q.cat === cat) && q.level <= level);
-  return shuffle(pool, rand).slice(0, n).sort((a, b) => a.level - b.level);
+  const fresh = seen ? shuffle(pool.filter(q => !seen.has(q.id)), rand) : shuffle(pool, rand);
+  const again = seen ? shuffle(pool.filter(q => seen.has(q.id)), rand) : [];
+  return [...fresh, ...again].slice(0, n).sort((a, b) => a.level - b.level);
+}
+
+// ── questions already asked on this device (so a round brings new ones) ──
+const SEEN_KEY = 'nq_quiz_seen_v1';
+const SEEN_MAX = 4000;
+/** → Set of question ids asked before for an audience. */
+export function loadSeen(aud) {
+  try { return new Set((JSON.parse(localStorage.getItem(SEEN_KEY) || '{}')[aud]) || []); } catch { return new Set(); }
+}
+/** Remember the questions of a round. When every question of a pool has been asked, that pool starts
+ *  over: the ids of the pool are forgotten (pool = the questions the round could have drawn from). */
+export function markSeen(aud, ids, pool = null) {
+  try {
+    const all = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}');
+    let list = (all[aud] || []).filter(id => !ids.includes(id));
+    list.push(...ids);
+    if (pool && pool.length && pool.every(id => list.includes(id))) {
+      const drop = new Set(pool);
+      list = list.filter(id => !drop.has(id));
+    }
+    all[aud] = list.slice(-SEEN_MAX);
+    localStorage.setItem(SEEN_KEY, JSON.stringify(all));
+  } catch {}
 }
 /** Survival: the whole bank, easy levels first, shuffled within each level. */
 export function survivalQueue(bank, rand = Math.random) {

@@ -11,7 +11,7 @@ import { loadBundled, loadKidsGames } from '../data/quiz';
 import { CATEGORIES, LEVELS, validateQuestion } from '../data/quiz/validate';
 import { useRemoteContent } from '../content/remoteContent';
 import {
-  BADGES, MODES, dailySet, loadProgress, localDay, masteryOf, pickRound, recordRound,
+  BADGES, MODES, dailySet, loadProgress, loadSeen, localDay, markSeen, masteryOf, pickRound, recordRound,
   resetProgress, saveProgress, starsFor, unlockedLevel,
 } from '../quiz/engine';
 import { CAT_ICON, CAT_LABEL, LEVEL_LABEL, Lantern, Medal } from './quiz/shared';
@@ -88,14 +88,20 @@ export default function QuizPage() {
   const start = useCallback((mode, { cat = null, level = null } = {}) => {
     if (!bank || !bank.length) return;
     let questions;
+    const seen = loadSeen(aud);
     if (mode === 'daily') questions = dailySet(bank, today, MODES.daily.n);
-    else if (mode === 'category') questions = pickRound(bank, { n: MODES.category.n, cat, level });
-    else if (mode === 'time') questions = pickRound(bank, { n: MODES.time.n });
+    else if (mode === 'category') questions = pickRound(bank, { n: MODES.category.n, cat, level, seen });
+    else if (mode === 'time') questions = pickRound(bank, { n: MODES.time.n, seen });
     else questions = bank;
     if (!questions.length) return;
+    // remember them: the next rounds bring questions not asked yet, until the whole pool has been asked
+    if (mode === 'category' || mode === 'time') {
+      const pool = bank.filter(q => mode !== 'category' || (q.cat === cat && (level == null || q.level === level))).map(q => q.id);
+      markSeen(aud, questions.map(q => q.id), pool);
+    }
     const title = mode === 'category' ? `${tr(CAT_LABEL[cat])} · ${tr(LEVEL_LABEL[level])}` : tr(MODE_TITLE[mode]);
     setView({ name: 'play', mode, cat, level, questions, title, key: Date.now() });
-  }, [bank, today, tr]);
+  }, [bank, today, tr, aud]);
 
   const record = useCallback(round => {
     const { progress: p, newBadges, unlocked } = recordRound(loadProgress(), { aud, maxLevel, today, ...round });
