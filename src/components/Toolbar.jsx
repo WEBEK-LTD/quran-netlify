@@ -189,7 +189,7 @@ export default function Toolbar({ view, onView, onPrev, onNext, onListen, onFull
       <div className={`nq-seg ${styles.views}`} role="group" aria-label={tr('طريقة العرض')}>
         <button type="button" aria-pressed={view === 'mushaf'} onClick={() => onView('mushaf')}><Icon name="book" />{tr('مصحف')}</button>
         <button type="button" aria-pressed={view === 'ayah'} onClick={() => onView('ayah')}><Icon name="list" />{tr('آية بآية')}</button>
-        <button type="button" aria-pressed={view === 'page'} onClick={() => onView('page')} title={tr('صفحات مصحف المدينة كما في المطبوع')}><Icon name="page" />{tr('صفحة كاملة')}</button>
+        <button type="button" aria-pressed={view === 'page'} onClick={() => onView('page')} title={tr('صفحات المصحف كما في المطبوع')}><Icon name="page" />{tr('صفحة كاملة')}</button>
       </div>
 
       <div className={styles.acts}>

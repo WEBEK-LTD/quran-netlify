@@ -1,4 +1,4 @@
-/* «صفحة كاملة»: one page of the printed Madani mushaf */
+/* «صفحة كاملة»: one page of a printed mushaf */
 .wrap { width: 100%; min-width: 0; max-width: 860px; margin-inline: auto; margin-top: 6px; display: grid; gap: 10px; }
 .page {
   position: relative; padding: .5em .7em .35em; border-radius: 6px; color: var(--text);
@@ -25,6 +25,8 @@
 .head svg path { vector-effect: non-scaling-stroke; }
 .head h2 { position: relative; margin: 0; font-family: var(--f-title); font-size: .8em; color: var(--text); font-weight: 700; line-height: 1; }
 .basm { display: grid; place-items: center; font-family: var(--f-quran); font-size: .85em; line-height: 1; height: 2.0588em !important; }
+/* the other mushafs: the basmala in the mushaf's own font and size */
+.basmEd { font-size: 1em; line-height: var(--lh, 1.75); height: calc(var(--lh, 1.75) * 1em) !important; }
 
 .ay { border-radius: .25em; cursor: pointer; transition: background .2s, color .2s; outline: none; }
 @media (hover: hover) { .ay:hover { background: var(--hl); } }
@@ -57,3 +59,8 @@
 .keep small { font-size: .74rem; opacity: .8; }
 .bar { display: block; width: min(320px, 90%); height: 6px; border-radius: 6px; background: var(--raise); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--gold); transition: width .3s; }
+
+/* which mushaf (above the page) and the note under a mushaf that is for reading */
+.ed { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: .9rem; min-width: 0; }
+.ed select { min-width: 0; max-width: 100%; padding: 7px 10px; border-radius: 10px; border: var(--bw) solid var(--line2); background: var(--raise); color: var(--text); font: inherit; }
+.note { margin: 0; text-align: center; color: var(--muted); font-size: .84rem; line-height: 1.7; padding: 0 8px; }
