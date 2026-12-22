@@ -22,6 +22,13 @@ CREATE TABLE IF NOT EXISTS users (
   created_at          DATETIME NOT NULL,
   updated_at          DATETIME NULL,
   last_seen_at        DATETIME NULL,
+  -- where the member last used the site/app from (country + city from the IP, never the IP) and on what
+  country             CHAR(2) CHARACTER SET ascii NULL,
+  city                VARCHAR(80) NULL,
+  platform            VARCHAR(10) CHARACTER SET ascii NULL,
+  device              VARCHAR(80) NULL,
+  signup_country      CHAR(2) CHARACTER SET ascii NULL,
+  signup_platform     VARCHAR(10) CHARACTER SET ascii NULL,
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email),
   UNIQUE KEY uq_users_google_sub (google_sub),
@@ -288,6 +295,14 @@ CREATE TABLE IF NOT EXISTS presence (
   user_id    INT UNSIGNED NULL,
   path       VARCHAR(255) NOT NULL DEFAULT '/',
   last_seen  DATETIME NOT NULL,
+  -- the current visit (a new one starts after 30 minutes away); country + city from the IP, never the IP
+  started_at DATETIME NULL,
+  pages      SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  source     VARCHAR(60) NULL,
+  country    CHAR(2) CHARACTER SET ascii NULL,
+  city       VARCHAR(80) NULL,
+  platform   VARCHAR(10) CHARACTER SET ascii NULL,
+  device     VARCHAR(80) NULL,
   PRIMARY KEY (visitor_id),
   KEY ix_presence_last_seen (last_seen),
   CONSTRAINT fk_presence_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE

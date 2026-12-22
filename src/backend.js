@@ -343,11 +343,27 @@ const PRESENCE_GAP_MS = 8000;
 let _presenceLast = (() => { try { return Number(sessionStorage.getItem('nq_presence_at')) || 0; } catch { return 0; } })();
 let _presenceTimer = null;
 let _presencePath = '/';
+// Where this visit came from (the dashboard's «source»): a campaign name (?utm_source=…) or the other site's
+// address; nothing when typed, from a bookmark or inside the app. The server keeps it only for a new visit.
+const _presenceRef = (() => {
+  try {
+    const utm = new URLSearchParams(window.location.search).get('utm_source');
+    if (utm) return utm.slice(0, 60);
+    if (document.referrer) {
+      const h = new URL(document.referrer).hostname;
+      if (h && h !== window.location.hostname) return h;
+    }
+  } catch {}
+  return '';
+})();
+function presencePlatform() {
+  try { return (window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || 'web'; } catch { return 'web'; }
+}
 function sendPresence() {
   _presenceTimer = null;
   _presenceLast = Date.now();
   try { sessionStorage.setItem('nq_presence_at', String(_presenceLast)); } catch {}
-  return api.post('/presence', { visitor_id: getVisitorId(), path: _presencePath }).catch(() => null);
+  return api.post('/presence', { visitor_id: getVisitorId(), path: _presencePath, platform: presencePlatform(), ref: _presenceRef }).catch(() => null);
 }
 export function pingPresence(path) {
   _presencePath = String(path || '/').slice(0, 200);

@@ -14,7 +14,7 @@ namespace NQ\Core;
 final class Migrations
 {
     /** Bump when a step is added below. */
-    public const VERSION = 8;
+    public const VERSION = 9;
 
     /** Whether every column of VERSION is known to exist (false only when an upgrade failed). */
     private static bool $ready = true;
@@ -73,6 +73,29 @@ final class Migrations
         self::makeNullable('devices', 'user_id', 'INT UNSIGNED NULL');
         self::addColumn('devices', 'lang', 'VARCHAR(5) NULL AFTER app_version');
         self::addColumn('broadcasts', 'push_count', 'INT UNSIGNED NULL AFTER expires_at');
+        // v9: the dashboard's «where from, on what»: members' last country/city/platform/device (and at signup),
+        //     and each visit's start, page count, source, country/city, platform and device (never the IP)
+        foreach ([
+            ['country', 'CHAR(2) CHARACTER SET ascii NULL AFTER last_seen_at'],
+            ['city', 'VARCHAR(80) NULL AFTER country'],
+            ['platform', 'VARCHAR(10) CHARACTER SET ascii NULL AFTER city'],
+            ['device', 'VARCHAR(80) NULL AFTER platform'],
+            ['signup_country', 'CHAR(2) CHARACTER SET ascii NULL AFTER device'],
+            ['signup_platform', 'VARCHAR(10) CHARACTER SET ascii NULL AFTER signup_country'],
+        ] as [$col, $def]) {
+            self::addColumn('users', $col, $def);
+        }
+        foreach ([
+            ['started_at', 'DATETIME NULL AFTER last_seen'],
+            ['pages', 'SMALLINT UNSIGNED NOT NULL DEFAULT 1 AFTER started_at'],
+            ['source', 'VARCHAR(60) NULL AFTER pages'],
+            ['country', 'CHAR(2) CHARACTER SET ascii NULL AFTER source'],
+            ['city', 'VARCHAR(80) NULL AFTER country'],
+            ['platform', 'VARCHAR(10) CHARACTER SET ascii NULL AFTER city'],
+            ['device', 'VARCHAR(80) NULL AFTER platform'],
+        ] as [$col, $def]) {
+            self::addColumn('presence', $col, $def);
+        }
     }
 
     private static function makeNullable(string $table, string $column, string $definition): void

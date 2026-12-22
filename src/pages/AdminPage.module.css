@@ -148,6 +148,7 @@
 
 /* analytics */
 .analyticsGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.visGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .chartWide { grid-column:1/-1; }
 .barChart { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; height:240px; }
 .barAxis { display:flex; flex-direction:column; justify-content:space-between; padding-bottom:26px; color:var(--faint); font-size:.72rem; text-align:end; line-height:1; }
@@ -700,3 +701,52 @@ textarea.input { resize:vertical; min-height:84px; }
   .cmGroupRow :global(.nq-btn) { flex:1 1 auto; }
   .cmFilters > .seg { width:100%; }
 }
+
+/* ── where from, on what (الأعضاء + الزوار) ──────────────────────────────────── */
+.place { display:inline-flex; align-items:center; gap:6px; min-width:0; }
+.platform { display:inline-flex; align-items:center; flex-wrap:wrap; gap:4px 8px; font-size:.82rem; }
+.platTag { display:inline-flex; align-items:center; gap:4px; padding:1px 8px; border-radius:999px; font-size:.75rem; font-weight:600; border:var(--bw) solid var(--line); background:var(--raise); color:var(--muted); white-space:nowrap; }
+.platTag :global(.nq-ico) { width:13px; height:13px; }
+.plat_ios { color:var(--info,#3b82f6); border-color:color-mix(in srgb,var(--info,#3b82f6) 35%,transparent); }
+.plat_android { color:var(--ok); border-color:color-mix(in srgb,var(--ok) 40%,transparent); }
+.cellWhere { font-size:.84rem; min-width:180px; }
+.sortSel { display:inline-flex; align-items:center; gap:8px; font-size:.85rem; color:var(--muted); }
+.sortSel select { width:auto; min-height:40px; padding:6px 10px; }
+.pageName { display:inline-flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; }
+.pageName bdi { font-size:.78rem; }
+.geoCredit { margin:4px 0 0; font-size:.76rem; color:var(--faint); }
+.geoCredit a { color:inherit; text-decoration:underline; }
+.sessBox { display:grid; gap:10px; padding-top:6px; }
+.sessTitle { display:flex; align-items:center; gap:8px; margin:0; font-size:.92rem; font-weight:700; }
+.sessTitle :global(.nq-ico) { width:17px; height:17px; color:var(--gold); }
+.sessList { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.sessList li { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:10px 12px; border-radius:12px; border:var(--bw) solid var(--line); background:var(--raise); font-size:.84rem; }
+.sessList b { font-weight:600; }
+.sessWhen { text-align:end; color:var(--muted); }
+.hbarWide { grid-template-columns:minmax(0,9rem) minmax(0,1fr) 44px; }
+.hbarWide .hbarLabel { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tableScroll { overflow-x:auto; margin:0 -4px; }
+.visTable { min-width:860px; }
+.visTable td { font-size:.85rem; vertical-align:top; }
+.visWho { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
+.dotOn, .dotOff { width:9px; height:9px; border-radius:50%; flex:none; }
+.dotOn { background:var(--ok); box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent); }
+.dotOff { background:var(--line2); }
+@media (max-width:1180px) {
+  .cellWhere { grid-column:1/-1; min-width:0; }
+}
+@media (max-width:520px) {
+  .hbarWide { grid-template-columns:minmax(0,7rem) minmax(0,1fr) 36px; }
+}
+/* wide-but-not-card screens: the row's admin/ban buttons keep their icon (the label stays for screen readers) */
+@media (min-width:1181px) and (max-width:1560px) {
+  .actText { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .cellWhere { min-width:150px; max-width:220px; }
+}
+@media (max-width:760px) {
+  .tableScroll { overflow:visible; margin:0; }
+  .visTable { min-width:0; }
+  .visTable td { font-size:.84rem; }
+}
+.mLabel { display:none; color:var(--faint); }
+@media (max-width:760px) { .mLabel { display:inline; } }

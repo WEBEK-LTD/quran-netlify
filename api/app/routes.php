@@ -193,6 +193,8 @@ return static function (Router $r): void {
     // Admin
     $r->get('/admin/stats', [Admin::class, 'stats']);
     $r->get('/admin/users', [Admin::class, 'users']);
+    $r->get('/admin/users/{id}/sessions', [Admin::class, 'userSessions']);
+    $r->get('/admin/visitors', [Admin::class, 'visitors']);
     $r->patch('/admin/users/{id}', [Admin::class, 'updateUser']);
     $r->post('/admin/users/{id}/ban', [Admin::class, 'ban']);
     $r->delete('/admin/users/{id}/ban', [Admin::class, 'unban']);

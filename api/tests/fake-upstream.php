@@ -18,6 +18,8 @@ declare(strict_types=1);
  *   /apple/auth/token                 → Apple token endpoint stand-in: code «nq-connectivity-test» → 400 invalid_grant
  *                                       (invalid_client while <state>/apple-bad-client exists), other codes → a refresh token
  *   /apple/auth/revoke                → Apple revoke stand-in (503 while <state>/apple-down exists)
+ *   /geo/latest, /geo/package.tgz     → the country/city database package (npm registry stand-in, tests/fixtures/geo/);
+ *                                       the announced checksum is wrong while <state>/geo-bad-sum exists
  *   LiveKit / FCM / APNs requests are appended as JSON lines (headers + body) to <state>/livekit.log and <state>/push.log,
  *   Apple token / revoke requests (form fields) to <state>/apple.log.
  * <state> is sys_get_temp_dir()/nq-fake-upstream-<port>; every request path is appended to <state>/requests.log
@@ -30,6 +32,20 @@ $state = sys_get_temp_dir() . '/nq-fake-upstream-' . ($_SERVER['SERVER_PORT'] ??
 file_put_contents($state . '/requests.log', $path . "\n", FILE_APPEND);
 $self = 'http://127.0.0.1:' . ($_SERVER['SERVER_PORT'] ?? '0');
 
+if ($path === '/geo/latest') {
+    $sum = hash_file('sha512', $fx . '/geo/package.tgz', true);
+    if (is_file($state . '/geo-bad-sum')) {
+        $sum = hash('sha512', 'not the package', true);
+    }
+    header('Content-Type: application/json');
+    echo json_encode(['version' => '9.9.9', 'dist' => ['tarball' => $self . '/geo/package.tgz', 'integrity' => 'sha512-' . base64_encode($sum)]]);
+    return;
+}
+if ($path === '/geo/package.tgz') {
+    header('Content-Type: application/octet-stream');
+    readfile($fx . '/geo/package.tgz');
+    return;
+}
 if (str_starts_with($path, '/apple/')) {
     appleRoute($path, $state);
     return;

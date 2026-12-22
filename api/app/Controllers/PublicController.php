@@ -5,7 +5,10 @@ namespace NQ\Controllers;
 
 use NQ\Core\ApiError;
 use NQ\Core\Db;
+use NQ\Core\Device;
+use NQ\Core\Geo;
 use NQ\Core\Integrations;
+use NQ\Core\Migrations;
 use NQ\Core\Push;
 use NQ\Core\RateLimit;
 use NQ\Core\Reply;
@@ -131,6 +134,11 @@ final class PublicController
         return $out;
     }
 
+    /** A visit ends after this long without a page (the next page starts a new one, with its own source). */
+    private const VISIT_GAP = 1800;
+    /** Visits kept for the dashboard's «last 7 days». */
+    private const VISITS_KEPT = 7 * 86400;
+
     public static function presence(Request $r): \stdClass
     {
         $b = $r->body();
@@ -141,13 +149,46 @@ final class PublicController
         $path = V::str($b, 'path', 255, false, 0) ?? '/';
         RateLimit::hit('presence', ['visitor:' . $vid]);
         $uid = $r->user !== null ? (int) $r->user['id'] : null;
+        $now = Db::now();
+        if (!Migrations::ready()) {
+            Db::exec(
+                'INSERT INTO presence (visitor_id, user_id, path, last_seen) VALUES (?, ?, ?, ?)
+                 ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), path = VALUES(path), last_seen = VALUES(last_seen)',
+                [$vid, $uid, $path, $now]
+            );
+            return Reply::empty();
+        }
+        $platform = Device::platform($r, is_string($b['platform'] ?? null) ? $b['platform'] : null);
+        $device = Device::label($r->userAgent()) ?: null;
+        $source = Device::source(is_string($b['ref'] ?? null) ? $b['ref'] : null);
+        $geo = Geo::lookup($r->ip);
+        $country = $geo['country'] ?? null;
+        $city = $geo['city'] ?? null;
+        $gap = Db::now(-self::VISIT_GAP);
+        // last_seen is assigned last: the IF()s before it still see the previous visit's time
         Db::exec(
-            'INSERT INTO presence (visitor_id, user_id, path, last_seen) VALUES (?, ?, ?, ?)
-             ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), path = VALUES(path), last_seen = VALUES(last_seen)',
-            [$vid, $uid, $path, Db::now()]
+            'INSERT INTO presence (visitor_id, user_id, path, started_at, pages, source, country, city, platform, device, last_seen)
+             VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+               user_id = VALUES(user_id),
+               pages = IF(last_seen < ? OR started_at IS NULL, 1, IF(path = VALUES(path), pages, LEAST(pages + 1, 65000))),
+               source = IF(last_seen < ? OR started_at IS NULL, VALUES(source), source),
+               started_at = IF(last_seen < ? OR started_at IS NULL, VALUES(started_at), started_at),
+               path = VALUES(path), country = VALUES(country), city = VALUES(city),
+               platform = VALUES(platform), device = VALUES(device), last_seen = VALUES(last_seen)',
+            [$vid, $uid, $path, $now, $source, $country, $city, $platform, $device, $now, $gap, $gap, $gap]
         );
+        if ($uid !== null) {
+            Db::exec(
+                'UPDATE users SET country = ?, city = ?, platform = ?, device = ?, last_seen_at = ?,
+                   signup_country = IF(signup_platform IS NULL AND created_at >= ?, ?, signup_country),
+                   signup_platform = IF(signup_platform IS NULL AND created_at >= ?, ?, signup_platform)
+                 WHERE id = ?',
+                [$country, $city, $platform, $device, $now, Db::now(-3600), $country, Db::now(-3600), $platform, $uid]
+            );
+        }
         if (random_int(1, 100) === 1) {
-            Db::exec('DELETE FROM presence WHERE last_seen < ?', [Db::now(-86400)]);
+            Db::exec('DELETE FROM presence WHERE last_seen < ?', [Db::now(-self::VISITS_KEPT)]);
         }
         return Reply::empty();
     }
