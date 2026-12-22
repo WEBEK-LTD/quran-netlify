@@ -43,7 +43,17 @@
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 .msg { display: grid; justify-items: center; gap: 14px; padding: 2em .5em; text-align: center; color: var(--muted); font-size: 15px; font-family: var(--f-ui); }
 
-.nav { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.nav { display: flex; align-items: center; justify-content: center; gap: 10px 14px; flex-wrap: wrap; }
+.zoom { display: flex; align-items: center; gap: 4px; }
+.zoomVal { min-width: 3.6em; padding: 6px 4px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer; }
+.zoomVal:not(:disabled):hover { color: var(--gold); background: var(--hl); }
+.zoomVal:disabled { cursor: default; opacity: 1; }
+
+/* zoomed in: the page is wider than the room and scrolls sideways; a drag moves around it */
+.scroller { min-width: 0; max-width: 100%; }
+.zoomed { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.zoomed .page { touch-action: pan-x pan-y; }
+.full .zoomed { justify-self: stretch; }
 .flip { transform: scaleX(-1); }
 .jump { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .9rem; }
 .jump input { width: 4.2em; text-align: center; padding: 6px 4px; border-radius: 10px; border: var(--bw) solid var(--line2); background: var(--raise); color: var(--text); font: inherit; }
@@ -64,3 +74,4 @@
 .ed { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-size: .9rem; min-width: 0; }
 .ed select { min-width: 0; max-width: 100%; padding: 7px 10px; border-radius: 10px; border: var(--bw) solid var(--line2); background: var(--raise); color: var(--text); font: inherit; }
 .note { margin: 0; text-align: center; color: var(--muted); font-size: .84rem; line-height: 1.7; padding: 0 8px; }
+.zoomed .page { max-width: none; }

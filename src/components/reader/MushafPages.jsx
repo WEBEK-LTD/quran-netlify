@@ -4,7 +4,7 @@
 // a target: a tap recites from it, a long press (right click, context-menu key) opens its tools — the
 // same as the other views; the recited ayah is highlighted and the page follows the recitation.
 // Warsh and Qalun number their ayahs differently, so they are for reading. Indo-Pak: 13 lines a page.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { SURAHS_META } from '../../data';
 import { useTr, num, surahName } from '../../l10n';
 import { quranTr } from '../../locales/quran';
@@ -17,6 +17,10 @@ const LONG_PRESS_MS = 480;
 const ED_KEY = 'nq_mushaf_edition';
 const pageKey = id => (id === 'madani' ? 'nq_mushaf_page' : `nq_mushaf_page_${id}`);
 const PAD_EM = 1.4;          // the page's side padding, in font sizes
+// zoom: ×1 is a full line across the room there is; bigger, the page scrolls both ways
+const ZOOM_KEY = 'nq_mushaf_zoom';
+const Z_MIN = 1, Z_MAX = 2.5, Z_STEP = 0.25;
+const clampZoom = z => Math.round(Math.max(Z_MIN, Math.min(Z_MAX, z)) * 100) / 100;
 
 // Which mushaf: chosen above the page, kept on the device. Switching keeps the place (the ayah that
 // opens the page shown).
@@ -92,6 +96,83 @@ function PageView({ surah, ayah, playing, buffering, selected, follow, immersive
   const press = useRef(null);
   const suppress = useRef(0);
   const swipe = useRef(null);
+  const scroller = useRef(null);
+  const article = useRef(null);
+  const [zoom, setZoomState] = useState(() => {
+    try { const z = parseFloat(localStorage.getItem(ZOOM_KEY)); return z >= Z_MIN && z <= Z_MAX ? z : 1; } catch { return 1; }
+  });
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+  const focus = useRef(null);      // the point (fraction of the page's width) to keep in view while zooming
+  const setZoom = (z, keep = true) => {
+    z = clampZoom(z);
+    if (z === zoomRef.current) return;
+    const el = scroller.current;
+    if (el && el.scrollWidth > 0) {
+      const fromLeft = el.scrollWidth - el.clientWidth + el.scrollLeft;   // right-to-left: scrollLeft runs 0 → negative
+      focus.current = (fromLeft + el.clientWidth / 2) / el.scrollWidth;
+    }
+    zoomRef.current = z;
+    setZoomState(z);
+    if (keep) { try { localStorage.setItem(ZOOM_KEY, String(z)); } catch {} }
+  };
+  // after a zoom: the same part of the page stays in the middle
+  useLayoutEffect(() => {
+    const el = scroller.current, f = focus.current;
+    focus.current = null;
+    if (!el || f == null) return;
+    const fromLeft = f * el.scrollWidth - el.clientWidth / 2;
+    el.scrollLeft = fromLeft - (el.scrollWidth - el.clientWidth);
+  }, [zoom]);
+  // a new page opens at its start (the right) when zoomed in
+  useLayoutEffect(() => { if (scroller.current) scroller.current.scrollLeft = 0; }, [page]);
+
+  // two fingers: pinch to zoom (the browser's own zoom is held back on the page only)
+  const pinch = useRef(null);
+  useEffect(() => {
+    const el = article.current;
+    if (!el) return undefined;
+    const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const start = e => {
+      if (e.touches.length !== 2) return;
+      pinch.current = { d: dist(e.touches) || 1, z: zoomRef.current };
+      cancelPress();
+      swipe.current = null;
+    };
+    const move = e => {
+      const p = pinch.current;
+      if (!p || e.touches.length !== 2) return;
+      e.preventDefault();
+      setZoom(p.z * dist(e.touches) / p.d, false);
+    };
+    const end = e => {
+      if (!pinch.current || e.touches.length >= 2) return;
+      pinch.current = null;
+      suppress.current = Date.now() + 500;
+      const z = zoomRef.current < 1.06 ? 1 : zoomRef.current;
+      zoomRef.current = -1;   // save even when the value did not change
+      setZoom(z);
+    };
+    // trackpads pinch as a wheel with Ctrl held
+    const wheel = e => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      setZoom(zoomRef.current * Math.exp(-e.deltaY / 200));
+    };
+    el.addEventListener('touchstart', start, { passive: true });
+    el.addEventListener('touchmove', move, { passive: false });
+    el.addEventListener('touchend', end);
+    el.addEventListener('touchcancel', end);
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => {
+      el.removeEventListener('touchstart', start);
+      el.removeEventListener('touchmove', move);
+      el.removeEventListener('touchend', end);
+      el.removeEventListener('touchcancel', end);
+      el.removeEventListener('wheel', wheel);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // load the page and its font; the next and previous ones in the background
   useEffect(() => {
@@ -146,8 +227,12 @@ function PageView({ surah, ayah, playing, buffering, selected, follow, immersive
     const onKey = e => {
       const t = e.target;
       if (t instanceof Element && t.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(page + 1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); go(page - 1); }
+      else if (e.key === '+' || e.key === '=') { e.preventDefault(); setZoom(zoom + Z_STEP); }
+      else if (e.key === '-') { e.preventDefault(); setZoom(zoom - Z_STEP); }
+      else if (e.key === '0') { e.preventDefault(); setZoom(1); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -180,7 +265,8 @@ function PageView({ surah, ayah, playing, buffering, selected, follow, immersive
       onAyah(t.s, t.a, 'tools');
     },
     onPointerDown(e) {
-      swipe.current = { x: e.clientX, y: e.clientY, at: Date.now() };
+      // zoomed in, a drag moves around the page: turn pages with the buttons or the arrows
+      swipe.current = zoom > 1 || pinch.current ? null : { x: e.clientX, y: e.clientY, at: Date.now() };
       if (e.button !== 0 || e.pointerType === 'mouse') return;
       const t = target(e);
       if (!t) return;
@@ -203,7 +289,7 @@ function PageView({ surah, ayah, playing, buffering, selected, follow, immersive
       cancelPress();
       const sw = swipe.current;
       swipe.current = null;
-      if (!sw) return;
+      if (!sw || pinch.current || Date.now() < suppress.current) return;
       const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - sw.at < 800) {
         suppress.current = Date.now() + 400;
@@ -227,7 +313,8 @@ function PageView({ surah, ayah, playing, buffering, selected, follow, immersive
   const widthEm = Math.max(meta.WIDTH_EM, (data && data.n === page && data.w) || 0) + PAD_EM;
   let fs = box ? box.w / widthEm : 30;
   if (box && box.h) fs = Math.min(fs, box.h / (meta.LINES * LINE + 2.6));   // + the page's top line, number and padding
-  fs = Math.max(12, Math.min(48, fs));
+  fs = Math.max(12, Math.min(48, fs)) * zoom;
+  const zoomed = zoom > 1;
 
   const live = ed.hafs;   // ayahs that listen and open their tools
   const isSel = (s, a) => live && !!selected && selected.s === s && selected.a === a;
@@ -283,7 +370,9 @@ function PageView({ surah, ayah, playing, buffering, selected, follow, immersive
   return (
     <div className={`${styles.wrap} ${immersive ? styles.full : ''}`} ref={wrap}>
       {picker}
-      <article className={styles.page} style={{ fontSize: `${fs}px` }}
+      <div className={`${styles.scroller} ${zoomed ? styles.zoomed : ''}`} ref={scroller}>
+      <article ref={article} className={styles.page}
+        style={{ fontSize: `${fs}px`, ...(zoomed ? { width: `${Math.ceil(fs * widthEm + 6)}px` } : null) }}
         aria-label={tr('الصفحة {n}', { n: num(page) })} aria-busy={!lines} dir="rtl" {...handlers}>
         <div className={styles.top} style={{ fontSize: `${Math.max(11, fs * 0.36)}px` }}>
           <span>{surahsHere.map(s => tr('سورة {name}', { name: surahName(s) })).join(' · ')}</span>
@@ -301,6 +390,7 @@ function PageView({ surah, ayah, playing, buffering, selected, follow, immersive
         )}
         <div className={styles.num} style={{ fontSize: `${Math.max(12, fs * 0.42)}px` }}>{num(page, 'ar')}</div>
       </article>
+      </div>
 
       <nav className={styles.nav} aria-label={tr('صفحات المصحف')}>
         <button type="button" className="nq-ibtn" onClick={() => go(page - 1)} disabled={page <= 1}
@@ -313,6 +403,14 @@ function PageView({ surah, ayah, playing, buffering, selected, follow, immersive
         </label>
         <button type="button" className="nq-ibtn" onClick={() => go(page + 1)} disabled={page >= PAGES}
           aria-label={tr('الصفحة التالية')} title={tr('الصفحة التالية')}><Icon name="back" className={styles.flip} /></button>
+        <span className={styles.zoom} role="group" aria-label={tr('حجم الصفحة')}>
+          <button type="button" className="nq-ibtn" onClick={() => setZoom(zoom - Z_STEP)} disabled={zoom <= Z_MIN}
+            aria-label={tr('تصغير الصفحة')} title={tr('تصغير الصفحة')}><Icon name="zoomOut" /></button>
+          <button type="button" className={styles.zoomVal} onClick={() => setZoom(1)} disabled={!zoomed}
+            aria-label={tr('الحجم الأصلي')} title={tr('الحجم الأصلي')}>{num(Math.round(zoom * 100))}٪</button>
+          <button type="button" className="nq-ibtn" onClick={() => setZoom(zoom + Z_STEP)} disabled={zoom >= Z_MAX}
+            aria-label={tr('تكبير الصفحة')} title={tr('تكبير الصفحة')}><Icon name="zoomIn" /></button>
+        </span>
       </nav>
       {!immersive && !live && <p className={styles.note}>{tr('هذا المصحف للقراءة. الاستماع والتفسير وأدوات الآيات على ترقيم رواية حفص، فتجدها في مصحف المدينة والمصحف التركي.')}</p>}
       {!immersive && <KeepAll key={id} tr={tr} meta={meta} ed={ed} />}
