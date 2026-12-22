@@ -169,3 +169,14 @@
 @media (max-width: 400px) {
   .cart small { display: none; }
 }
+
+/* ── Full screen (every view) ─────────────────────────────────────────── */
+.immersive { padding-top: calc(max(10px, env(safe-area-inset-top)) + 46px); }
+.exitFull {
+  position: fixed; z-index: 60; top: max(10px, env(safe-area-inset-top)); inset-inline-end: 10px;
+  width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--line2); background: color-mix(in srgb, var(--bg) 80%, transparent); color: var(--muted);
+  opacity: .6; transition: opacity .2s;
+}
+.exitFull:hover, .exitFull:focus-visible { opacity: 1; }
+.exitFull :global(.nq-ico) { width: 20px; height: 20px; }

@@ -29,12 +29,14 @@ import AyahActions from './reader/AyahActions';
 import { engine, toggleAudio as toggleEngine } from '../audio/controller';
 import { preconnectAudio } from '../audio/offline';
 import Toolbar from './Toolbar';
+import MushafPages from './reader/MushafPages';
+import { setImmersive, useImmersive } from '../reader/immersive';
 import styles from './Reader.module.css';
 import barStyles from './reader/AyahActions.module.css';
 
 const VIEW_KEY = 'nq_reader_view';
 function readView() {
-  try { return localStorage.getItem(VIEW_KEY) === 'ayah' ? 'ayah' : 'mushaf'; } catch { return 'mushaf'; }
+  try { const v = localStorage.getItem(VIEW_KEY); return v === 'ayah' || v === 'page' ? v : 'mushaf'; } catch { return 'mushaf'; }
 }
 const reducedMotion = () =>
   (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
@@ -172,6 +174,8 @@ export default function Reader() {
   const suppressClick = useRef(0);
   const prevAudioSurah = useRef(state.audioSurah);
   const [followTick, setFollowTick] = useState(0);
+  const immersive = useImmersive();
+  const pendingAyah = useRef(null);                     // a tap in «صفحة كاملة» on an ayah of another surah
 
   function setView(v) {
     setViewState(v);
@@ -186,6 +190,16 @@ export default function Reader() {
 
   // Debounced PUT /me/progress — cleared on unmount
   useEffect(() => () => clearTimeout(progressTimer.current), []);
+  // full screen ends with the reader, and with Esc / the back button
+  useEffect(() => () => setImmersive(false), []);
+  useEffect(() => {
+    if (!immersive) return undefined;
+    const onKey = e => { if (e.key === 'Escape' && !barOpen && !state.showTafsir) setImmersive(false); };
+    const onBack = e => { if (!barOpen && !state.showTafsir) { e.preventDefault(); setImmersive(false); } };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('nq-native-back', onBack);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('nq-native-back', onBack); };
+  }, [immersive, barOpen, state.showTafsir]);
   // The first tap should not wait for DNS + TLS to the audio host
   useEffect(() => { preconnectAudio(); }, []);
 
@@ -441,6 +455,31 @@ export default function Reader() {
     if (!state.highlightMode) setSel(null);
   }
 
+  // «صفحة كاملة»: a tap / long press on an ayah (its surah may not be the one loaded yet)
+  function pageAyah(s, a, kind) {
+    if (s !== state.currentSurah || loadedSurah !== s || loading) {
+      pendingAyah.current = { s, a, kind };
+      if (s !== state.currentSurah) setGlobal({ currentSurah: s, currentAyah: a, scrollToAyah: null });
+      return;
+    }
+    const item = built.items.find(i => i.kufi === a);
+    if (!item) return;
+    if (kind === 'tools') openTools(item); else playFrom(item);
+  }
+  useEffect(() => {
+    const p = pendingAyah.current;
+    if (!p || loading || loadedSurah !== p.s || state.currentSurah !== p.s) return;
+    pendingAyah.current = null;
+    const item = built.items.find(i => i.kufi === p.a);
+    if (item) { if (p.kind === 'tools') openTools(item); else playFrom(item); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, loadedSurah, built]);
+  // the page turned: the surah it opens with becomes the reader's surah (title, last read)
+  function pageTurned(n, s, a) {
+    if (s !== getGlobal().currentSurah) setGlobal({ currentSurah: s, currentAyah: a, scrollToAyah: null });
+    try { localStorage.setItem('nq_lastRead', JSON.stringify({ surah: s, ayah: a, at: Date.now() })); } catch {}
+  }
+
   // ── delegated pointer / keyboard handling for every ayah of the page ──
   const itemFromEvent = e => {
     const el = e.target instanceof Element ? e.target.closest('[data-uid]') : null;
@@ -601,9 +640,17 @@ export default function Reader() {
   );
 
   return (
-    <main id="main" className={`${styles.center} ${audioOn ? styles.withDock : ''}`}>
-      <Toolbar view={view} onView={setView} onListen={listen}
-        onPrev={() => goToSurah(surah - 1)} onNext={() => goToSurah(surah + 1)} />
+    <main id="main" className={`${styles.center} ${audioOn ? styles.withDock : ''} ${immersive ? styles.immersive : ''}`}>
+      {!immersive && (
+        <Toolbar view={view} onView={setView} onListen={listen} onFull={() => setImmersive(true)}
+          onPrev={() => goToSurah(surah - 1)} onNext={() => goToSurah(surah + 1)} />
+      )}
+      {immersive && (
+        <button type="button" className={styles.exitFull} onClick={() => setImmersive(false)}
+          aria-label={tr('الخروج من ملء الشاشة')} title={tr('الخروج من ملء الشاشة')}>
+          <Icon name="x" />
+        </button>
+      )}
 
       <span id={HINT_ID} className="nq-sr">{tr('اضغط للاستماع من هذه الآية، واضغط مطوّلاً لبقية الأدوات')}</span>
 
@@ -644,6 +691,16 @@ export default function Reader() {
         </article>
       )}
 
+      {/* ── The printed page (Madani mushaf, 604 pages) ── */}
+      {view === 'page' && (
+        <MushafPages surah={surah} ayah={state.currentAyah} immersive={immersive}
+          playing={playingK ? { s: surah, a: playingK } : (audioOn && state.audioSurah && !state.audioBasmala && state.audioSurah !== surah ? { s: state.audioSurah, a: state.audioAyah } : null)}
+          buffering={!!state.audioBuffering}
+          selected={sel && (barOpen || state.highlightMode) ? { s: surah, a: sel.kufi } : null}
+          follow={!!state.followAudio && !!state.isPlaying}
+          onAyah={pageAyah} onPage={pageTurned} />
+      )}
+
       {/* ── Ayah-by-ayah view ── */}
       {view === 'ayah' && (
         <section className={styles.list} aria-label={tr('آيات سورة {name}', { name: sName })} aria-busy={loading} {...(ready ? listHandlers : {})}>
@@ -672,7 +729,7 @@ export default function Reader() {
       )}
 
       {/* ── Between surahs ── */}
-      {ready && (
+      {ready && view !== 'page' && !immersive && (
         <nav className={styles.endNav} aria-label={tr('التنقل بين السور')}>
           {surah > 1 ? (
             <button type="button" className={`nq-card ${styles.endBtn}`} onClick={() => goToSurah(surah - 1)}>

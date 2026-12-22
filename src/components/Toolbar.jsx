@@ -153,7 +153,7 @@ function DisplayPopover({ onClose }) {
 
 const BAR_KEYS = ['currentSurah', 'isPlaying', 'sidebarOpen'];
 
-export default function Toolbar({ view, onView, onPrev, onNext, onListen }) {
+export default function Toolbar({ view, onView, onPrev, onNext, onListen, onFull }) {
   const state = useStoreKeys(BAR_KEYS);
   const tr = coreTr(useTr());
   const [pop, setPop] = useState(false);
@@ -189,6 +189,7 @@ export default function Toolbar({ view, onView, onPrev, onNext, onListen }) {
       <div className={`nq-seg ${styles.views}`} role="group" aria-label={tr('طريقة العرض')}>
         <button type="button" aria-pressed={view === 'mushaf'} onClick={() => onView('mushaf')}><Icon name="book" />{tr('مصحف')}</button>
         <button type="button" aria-pressed={view === 'ayah'} onClick={() => onView('ayah')}><Icon name="list" />{tr('آية بآية')}</button>
+        <button type="button" aria-pressed={view === 'page'} onClick={() => onView('page')} title={tr('صفحات مصحف المدينة كما في المطبوع')}><Icon name="page" />{tr('صفحة كاملة')}</button>
       </div>
 
       <div className={styles.acts}>
@@ -196,6 +197,11 @@ export default function Toolbar({ view, onView, onPrev, onNext, onListen }) {
           aria-label={state.isPlaying ? tr('إيقاف التلاوة مؤقتاً') : tr('الاستماع للسورة')} title={state.isPlaying ? tr('إيقاف مؤقت') : tr('استماع للسورة')}>
           <Icon name={state.isPlaying ? 'pause' : 'head'} />
         </button>
+        {onFull && (
+          <button type="button" className="nq-ibtn" onClick={onFull} aria-label={tr('ملء الشاشة')} title={tr('ملء الشاشة')}>
+            <Icon name="expand" />
+          </button>
+        )}
         <div className={styles.popWrap} ref={popRef}>
           <button type="button" className={`nq-ibtn ${pop ? styles.on : ''}`} aria-label={tr('حجم الخط والعرض')}
             title={tr('حجم الخط والعرض')} aria-expanded={pop} aria-haspopup="dialog" onClick={() => setPop(v => !v)}>

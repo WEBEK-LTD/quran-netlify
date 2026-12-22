@@ -3,7 +3,7 @@
 //   dist/nq_adhan_<id>.caf     iOS notification sounds (≤ 30 s). The local-notifications
 //                              plugin looks them up at the root of the web assets.
 // Only recordings listed in src/native/adhan/available.json are copied.
-import { readFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
+import { readFileSync, mkdirSync, copyFileSync, existsSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -21,3 +21,7 @@ for (const id of ids) {
   n++;
 }
 console.log(`app web assets: ${n} adhan recording(s) copied into dist/`);
+// The printed mushaf pages (110 MB) stay on the website: the app fetches a page from
+// nuralquran.net the first time it is opened and keeps it (src/mushaf/madani.js).
+rmSync(resolve(dist, 'mushaf'), { recursive: true, force: true });
+console.log('app web assets: dist/mushaf left out (served from the website)');

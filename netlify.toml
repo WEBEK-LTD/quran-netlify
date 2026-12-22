@@ -198,3 +198,11 @@
   for = "/.well-known/assetlinks.json"
   [headers.values]
     Content-Type = "application/json"
+
+# The printed Madani mushaf pages and their fonts (public/mushaf/, scripts/build-mushaf.py):
+# never change once built, and the app (another origin) fetches them too.
+[[headers]]
+  for = "/mushaf/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000, immutable"
+    Access-Control-Allow-Origin = "*"
