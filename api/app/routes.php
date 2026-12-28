@@ -202,6 +202,8 @@ return static function (Router $r): void {
     $r->get('/admin/broadcasts', [Admin::class, 'broadcasts']);
     $r->post('/admin/broadcasts', [Admin::class, 'createBroadcast']);
     $r->get('/admin/broadcasts/reach', [Admin::class, 'broadcastReach']);
+    $r->get('/admin/occasion-push', [Admin::class, 'occasionPush']);
+    $r->put('/admin/occasion-push', [Admin::class, 'saveOccasionPush']);
     $r->delete('/admin/broadcasts/{id}', [Admin::class, 'deleteBroadcast']);
     $r->get('/admin/settings', [Admin::class, 'settings']);
     $r->put('/admin/settings', [Admin::class, 'saveSettings']);

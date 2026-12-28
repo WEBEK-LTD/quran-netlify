@@ -5,6 +5,9 @@
 .text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .text b { font-family: var(--f-title); font-size: 1.2rem; color: var(--gold); line-height: 1.35; }
 .text span { color: var(--muted); font-size: .92rem; line-height: 1.7; }
+.share { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: var(--bw) solid var(--gold); background: transparent; color: var(--gold); font: inherit; font-weight: 600; font-size: .86rem; cursor: pointer; }
+.share :global(svg) { width: 1.05em; height: 1.05em; }
+.share:hover { background: var(--gold); color: var(--bg); }
 .more { flex: none; color: var(--gold); font-weight: 600; font-size: .88rem; text-decoration: underline; text-underline-offset: 3px; }
 .close { position: absolute; top: 8px; inset-inline-end: 8px; width: 36px; height: 36px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; }
 .close:hover { color: var(--gold); background: var(--raise); }
@@ -13,4 +16,6 @@
 @media (max-width: 640px) {
   .bar { width: calc(100% - 24px); align-items: flex-start; }
   .more { display: none; }
+  .bar { flex-wrap: wrap; }
+  .share { order: 3; margin-inline-start: 58px; padding: 6px 12px; }
 }

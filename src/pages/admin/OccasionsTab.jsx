@@ -8,6 +8,7 @@ import { Icon } from '../../components/ornaments/Ornaments';
 import { OCCASIONS } from '../../data/occasions';
 import { HIJRI_MONTHS } from '../../hijri';
 import { listAdmin, saveItem, deleteItem, restoreItem } from '../../content/adminContent';
+import { api } from '../../apiClient';
 import qs from './QuizTab.module.css';
 import {
   styles, useLoader, useNotice, TabHeader, SectionCard, Pill, Ico, Kpi,
@@ -95,6 +96,7 @@ export default function OccasionsTab() {
             <Kpi icon="check" label="تمت المراجعة" value={`${reviewed} / ${live.length}`} onClick={() => setStatus('reviewed')} />
             <Kpi icon="timer" label="بانتظار المراجعة" value={live.length - reviewed} tone="warn" onClick={() => setStatus('pending')} />
           </div>
+          <AutoPush onError={m => showNotice('err', m)} onSaved={m => showNotice('ok', m)} />
           <SectionCard icon="list" title="المناسبات"
             action={<button type="button" className="nq-btn gold sm" onClick={() => setEditing({ isNew: true, id: `occ-${Date.now().toString(36)}` })}><Icon name="plus" />إضافة مناسبة</button>}>
             <div className={`nq-seg ${styles.seg}`} role="group" aria-label="حالة المراجعة">
@@ -279,3 +281,63 @@ function Editor({ entry, newId, onBack, onSave, onDelete, onRestore }) {
     </div>
   );
 }
+
+// ── the automatic greeting sent by the server on the morning of an occasion (api/app/Core/OccasionPush.php) ──
+const NAMES_AR = { 'hijri-new-year': 'رأس السنة الهجرية', ramadan: 'أول رمضان', 'eid-fitr': 'عيد الفطر', arafah: 'يوم عرفة', 'eid-adha': 'عيد الأضحى' };
+const AR_D = '٠١٢٣٤٥٦٧٨٩';
+const arNum = n => String(n).replace(/\d/g, d => AR_D[d]);
+const dayLabel = iso => { try { return new Date(`${iso}T12:00:00Z`).toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); } catch { return iso; } };
+function AutoPush({ onError, onSaved }) {
+  const st = useLoader(() => api.get('/admin/occasion-push'), []);
+  const [busy, setBusy] = useState(false);
+  const d = st.data;
+  async function save(patch, msg) {
+    setBusy(true);
+    try { await api.put('/admin/occasion-push', patch); onSaved(msg); await st.reload({ silent: true }); }
+    catch (e) { onError(errMsg(e)); } finally { setBusy(false); }
+  }
+  if (st.error) return <ErrorLine message={`تعذّر تحميل إعداد التهنئة التلقائية (${st.error}). ارفع ملفات الخادم الجديدة أولًا.`} onRetry={() => st.reload()} />;
+  if (!d) return null;
+  const cfg = d.config;
+  return (
+    <SectionCard icon="bell" title="التهنئة التلقائية على الهواتف"
+      action={<button type="button" role="switch" aria-checked={cfg.on} className={`nq-btn ${cfg.on ? 'gold' : 'ghost'} sm`} disabled={busy}
+        onClick={() => save({ on: !cfg.on }, cfg.on ? 'أُوقفت التهنئة التلقائية' : 'شُغّلت التهنئة التلقائية')}>{cfg.on ? 'مفعّلة' : 'متوقفة'}</button>}>
+      <p className={qs.apMuted} style={{ marginTop: 0 }}>
+        صباح أول رمضان والعيدين ويوم عرفة ورأس السنة الهجرية يُرسل إشعار التهنئة (بنصّ المناسبة المعتمد هنا وبلغة كل جهاز) إلى الهواتف
+        المسجّلة على نسخ التطبيق الأقدم من {d.local_since} — النسخ الأحدث ترسل التهنئة من الهاتف نفسه في الوقت الذي يختاره صاحبه.
+        الهواتف التي يصلها الآن: <b>{arNum(d.reach)}</b>.
+      </p>
+      <label className={qs.apMuted} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        وقت الإرسال (بتوقيت مكة):
+        <select value={cfg.hour} disabled={busy} onChange={e => save({ hour: +e.target.value }, 'حُفظ وقت الإرسال')}>
+          {Array.from({ length: 18 }, (_, i) => i + 5).map(h => <option key={h} value={h}>{arNum(h > 12 ? h - 12 : h)}:٠٠ {h < 12 ? 'ص' : 'م'}</option>)}
+        </select>
+      </label>
+      <ul className={qs.list} style={{ marginTop: 12 }}>
+        {d.upcoming.map(u => (
+          <li key={u.key} className={qs.item} style={{ cursor: 'default' }}>
+            <span className={qs.itemTop}>
+              <Pill tone="gold">{NAMES_AR[u.id] || u.id} {arNum(u.hy)}هـ</Pill>
+              {u.sent_at ? <Pill tone="ok" icon="check">أُرسلت</Pill> : u.skip ? <Pill tone="danger">لن تُرسل</Pill> : <Pill tone="info" icon="timer">ستُرسل</Pill>}
+              {u.shift !== 0 && <Pill tone="warn">{u.shift > 0 ? 'مؤجّلة يومًا' : 'مقدّمة يومًا'}</Pill>}
+            </span>
+            <span className={qs.itemQ}>{dayLabel(u.send_day)} — {u.title}</span>
+            {!u.sent_at && (
+              <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+                {[[-1, 'قبلها بيوم'], [0, 'في موعدها'], [1, 'بعدها بيوم']].map(([n, l]) => (
+                  <button key={n} type="button" className={`nq-btn ${u.shift === n ? 'gold' : 'ghost'} sm`} disabled={busy}
+                    onClick={() => { const shift = { ...cfg.shift }; if (n) shift[u.key] = n; else delete shift[u.key]; save({ shift }, 'حُفظ الموعد'); }}>{l}</button>
+                ))}
+                <button type="button" className="nq-btn ghost sm" disabled={busy}
+                  onClick={() => { const skip = { ...cfg.skip }; if (u.skip) delete skip[u.key]; else skip[u.key] = true; save({ skip }, u.skip ? 'ستُرسل التهنئة' : 'لن تُرسل هذه التهنئة'); }}>{u.skip ? 'إرسالها' : 'عدم إرسالها'}</button>
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className={qs.apMuted}>التاريخ بحسب تقويم أم القرى؛ إن أُعلن العيد أو رمضان بعد الموعد أو قبله بيوم غيّره من هنا قبل الإرسال.</p>
+    </SectionCard>
+  );
+}
+

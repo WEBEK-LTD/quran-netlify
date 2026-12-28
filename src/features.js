@@ -26,6 +26,7 @@ export const FEATURE_GROUPS = [
     { key: 'adhkar', path: '/adhkar', icon: 'moon', title: 'الأذكار والأدعية', desc: 'الصباح والمساء والنوم وبعد الصلاة' },
     { key: 'tasbih', path: '/tasbih', icon: 'beads', title: 'السبحة', desc: 'عدّاد تسبيح بأهداف يومية' },
     { key: 'calendar', path: '/calendar', icon: 'calendar', title: 'التقويم الهجري', desc: 'السنة الهجرية والميلادية، والمناسبات وأيام الصيام' },
+    { key: 'imsakiya', path: '/imsakiya', icon: 'moon', title: 'إمساكية رمضان', desc: 'مواعيد الإمساك والإفطار لمدينتك طوال رمضان' },
     { key: 'hadith', path: '/hadith', icon: 'scroll', title: 'الأحاديث', desc: 'الصحيحان والسنن والأربعون النووية، بدرجة كل حديث' },
   ]},
   { id: 'hifz', title: 'الحفظ والختمات', items: [

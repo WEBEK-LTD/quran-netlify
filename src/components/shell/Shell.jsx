@@ -394,6 +394,7 @@ export function SiteFooter() {
           <li><Link to="/prayer-times">{tr('مواقيت الصلاة')}</Link></li><li><Link to="/qibla">{tr('القبلة')}</Link></li>
           <li><Link to="/adhkar">{tr('الأذكار')}</Link></li><li><Link to="/tasbih">{tr('السبحة')}</Link></li>
           <li><Link to="/calendar">{tr('التقويم الهجري')}</Link></li>
+          <li><Link to="/imsakiya">{tr('إمساكية رمضان')}</Link></li>
         </ul></div>
         <div><h4>{tr('عن الموقع')}</h4><ul>
           <li><Link to="/help">{tr('شرح الاستخدام')}</Link></li><li><Link to="/support">{tr('الدعم')}</Link></li>

@@ -72,6 +72,11 @@ do {
             fwrite(STDERR, 'housekeeping failed: ' . $e->getMessage() . "\n");
         }
         NQ\Core\Geo::maintain();
+        try {
+            NQ\Core\OccasionPush::tick();   // Eid / Ramadan greeting, once, on its morning (Makkah time)
+        } catch (\Throwable $e) {
+            fwrite(STDERR, 'occasion push failed: ' . $e->getMessage() . "\n");
+        }
         $ticked = true;
     }
     $s = Push::process($batch, 50.0);

@@ -1,0 +1,4 @@
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.names label { min-width: 0; display: grid; gap: 4px; font-size: .84rem; color: var(--muted); }
+.names input { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; font-size: .95rem; padding: 9px 12px; border-radius: 12px; border: var(--bw) solid var(--line2); background: var(--surface); color: var(--text); }
+@media (max-width: 480px) { .names { grid-template-columns: 1fr; } }

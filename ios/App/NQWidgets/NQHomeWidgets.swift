@@ -179,7 +179,7 @@ struct NQHijriWidget: Widget {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else { NQSetupView(snap: s) }
             }
-            .modifier(NQFamilyFrame(snap: s, url: "nuralquran://prayer-times"))
+            .modifier(NQFamilyFrame(snap: s, url: "nuralquran://calendar"))
         }
         .configurationDisplayName("التقويم الهجري")
         .description("التاريخ الهجري وأقرب مناسبة")

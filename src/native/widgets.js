@@ -33,6 +33,8 @@ import { readSchool, onPrayChange } from '../prayerPrefs';
 import { zonedDate, addDays, zonedTimeToMs, dateKey } from './adhan/schedule';
 import { fmtPrayerTime } from './adhan/format';
 import { hijriParts, hijriMonthName, hijriAdjustment } from '../hijri';
+import { greetingFor, fastReminderFor, upcomingOccasions, dayInfo, occText } from '../calendar';
+import { occasionsNow } from '../content/occasions';
 import { getDailyAyah, FEATURED_AYAHS } from '../dailyAyahs';
 import { PRESETS } from '../tasbihPresets';
 import { readTracker, mergeTracker, onTracker, setDaySource, SUNNAH } from '../tracker';
@@ -88,6 +90,23 @@ function hijriNote(h, weekday, daysToOccasion, lang) {
   if (h.m !== 9 && weekday === 3) return t('غدًا صيام الخميس');
   const next = daysToOccasion.filter(o => o.n > 0).sort((a, b) => a.n - b.n)[0];
   return next ? t(next.key, { d: daysPhrase(next.n, lang) }) : '';
+}
+
+// The note from the occasions list (src/data/occasions.js + the sheikh's edits from the dashboard):
+// the greeting on its days, the occasion of the day, a white day, tomorrow's fast, else the next occasion.
+function occasionNote(civil, list, adjust, lang) {
+  const t = (k, v) => translate(lang, k, v);
+  const g = greetingFor(civil, list, adjust);
+  if (g) return occText(g.o.title, lang, { year: num(g.h.y, lang) });
+  const info = dayInfo(civil, list, adjust);
+  const today = info.occasions.find(x => x.i === 0 && x.o.kind !== 'reminder');
+  if (today) return occText(today.o.name, lang);
+  if (info.reasons.includes('fast-white')) return t('من الأيام البيض — سنة الصيام');
+  const tomorrow = new Date(civil.getFullYear(), civil.getMonth(), civil.getDate() + 1);
+  const fast = fastReminderFor(tomorrow, list, undefined, adjust);
+  if (fast) return occText(fast.eveTitle, lang, { year: '' });
+  const next = upcomingOccasions(tomorrow, list, { count: 1, adjust, kinds: ['eid', 'season', 'fast'] })[0];
+  return next ? t('{name} بعد {d}', { name: occText(next.o.name, lang), d: daysPhrase(next.inDays + 1, lang) }) : '';
 }
 
 /** the calculation parameters the widgets need for an aladhan method id (src/praytimes.js METHODS) */
@@ -148,6 +167,8 @@ export async function buildSnapshot(now = Date.now()) {
       return { key: o.key, at: -1 };
     });
     let nextTimes = null;
+    let occList = null;
+    try { occList = occasionsNow(); } catch { occList = null; }
     for (let i = 0; i < DAYS; i++) {
       const day = addDays(start, i);
       const times = i === 0 || !nextTimes ? timesFor(city, day) : nextTimes;
@@ -182,7 +203,7 @@ export async function buildSnapshot(now = Date.now()) {
         hijri: `${n(h.d)} ${hijriMonthName(h.m, lang)} ${n(h.y)}`,
         hDay: n(h.d),
         hMonth: `${hijriMonthName(h.m, lang)} ${n(h.y)}`,
-        note: hijriNote(h, weekday, occ.map(o => ({ key: o.key, n: o.at >= 0 ? o.at - i : -1 })), lang),
+        note: (occList && occasionNote(civil, occList, adjust, lang)) || hijriNote(h, weekday, occ.map(o => ({ key: o.key, n: o.at >= 0 ? o.at - i : -1 })), lang),
         ramadan: h.m === 9 ? n(h.d) : '',
         friday: weekday === 5,
         times: tt,

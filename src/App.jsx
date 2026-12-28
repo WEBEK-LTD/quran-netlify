@@ -14,6 +14,7 @@ import Toast           from './components/Toast';
 import AIAssistant     from './components/AIAssistant';
 import QuickNoteWidget from './components/QuickNoteWidget';
 import ShareCard       from './components/ShareCard';
+import GreetingShare   from './components/GreetingShare';
 import LoginPage       from './pages/LoginPage';
 import SignupPage      from './pages/SignupPage';
 import DashboardPage   from './pages/DashboardPage';
@@ -41,6 +42,7 @@ const ChildSafetyPage = lazy(() => import('./pages/ChildSafetyPage'));
 import { OccasionGreeting } from './components/OccasionBar';
 const AppPage = lazy(() => import('./pages/AppPage'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage'));
+const ImsakiyaPage = lazy(() => import('./pages/ImsakiyaPage'));
 import NotFoundPage    from './pages/NotFoundPage';
 const RadioPage = lazy(() => import('./pages/RadioPage'));
 const ProphetsPage = lazy(() => import('./pages/ProphetsPage'));
@@ -274,6 +276,7 @@ export default function App() {
         <Route path="/child-safety" element={<FullLayout><ChildSafetyPage /></FullLayout>} />
         <Route path="/app"          element={<FullLayout><AppPage /></FullLayout>} />
         <Route path="/calendar"     element={<FullLayout><CalendarPage /></FullLayout>} />
+        <Route path="/imsakiya"     element={<FullLayout><ImsakiyaPage /></FullLayout>} />
         <Route path="/prayer-times" element={<FullLayout><PrayerTimesPage /></FullLayout>} />
         <Route path="/qibla"        element={<FullLayout><QiblaPage /></FullLayout>} />
         <Route path="/adhkar"       element={<FullLayout><AdhkarPage /></FullLayout>} />
@@ -311,6 +314,7 @@ export default function App() {
       {/* the share dialog opens only on request, so it is there on the home page too
           (its «شارك كصورة» on آية اليوم); not in the admin or the sign-in return */}
       {!path.startsWith('/admin') && path !== '/auth/callback' && <ExtraBoundary><ShareCard /></ExtraBoundary>}
+      {!path.startsWith('/admin') && <ExtraBoundary><GreetingShare /></ExtraBoundary>}
     </>
   );
 }

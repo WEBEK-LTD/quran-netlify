@@ -1,0 +1,52 @@
+/* ─── إمساكية رمضان (/imsakiya) ─────────────────────────────────────────────── */
+.page { padding-bottom: 24px; }
+.wrap { padding-top: 28px; display: grid; gap: 22px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.year { display: flex; align-items: center; gap: 10px; }
+.year b { font-family: var(--f-title); font-size: 1.35rem; min-width: 110px; text-align: center; }
+.prev { transform: rotate(-90deg); }
+.next { transform: rotate(90deg); }
+:global([dir="ltr"]) .prev { transform: rotate(90deg); }
+:global([dir="ltr"]) .next { transform: rotate(-90deg); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.empty { display: grid; justify-items: center; text-align: center; gap: 12px; padding: 28px 20px; }
+.empty > :global(svg) { width: 34px; height: 34px; color: var(--gold); }
+.empty p { margin: 0; color: var(--muted); max-width: 460px; }
+
+.todayCards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tcard { padding: 14px 16px; border-radius: 18px; display: grid; gap: 4px; }
+.tcard small { color: var(--muted); font-size: .84rem; }
+.tcard b { font-family: var(--f-title); font-size: 1.35rem; }
+.iftar { border-color: var(--gold); background: var(--hl); }
+.iftar b { color: var(--gold); }
+
+.tableWrap { overflow-x: auto; border-radius: 18px; border: var(--bw) solid var(--line); background: var(--surface); }
+.table { width: 100%; border-collapse: collapse; font-size: .92rem; white-space: nowrap; }
+.table th, .table td { padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--line); }
+.table thead th { position: sticky; top: 0; background: var(--raise); color: var(--muted); font-weight: 600; font-size: .82rem; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table .hl { color: var(--gold); font-weight: 700; }
+.odd td:first-child b { color: var(--gold); }
+.odd td:first-child b::after { content: ' ★'; font-size: .7em; }
+.now td { background: var(--hl); }
+.now td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+:global([dir="rtl"]) .now td:first-child { box-shadow: inset -3px 0 0 var(--gold); }
+
+.note { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); font-size: .9rem; margin: 0; line-height: 1.8; }
+.note > :global(svg) { flex: none; color: var(--gold); margin-top: 4px; }
+.link { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .todayCards { grid-template-columns: 1fr 1fr; }
+  .todayCards > :last-child { grid-column: 1 / -1; }
+  .opt { display: none; }
+  .table th, .table td { padding: 9px 6px; font-size: .84rem; }
+}
+@media print {
+  .bar, .note, .todayCards { display: none !important; }
+  .opt { display: table-cell !important; }
+  .tableWrap { border: 0; overflow: visible; }
+  .table { font-size: 10pt; }
+  .table th, .table td { padding: 4px 6px; }
+}

@@ -57,3 +57,7 @@
   .sel { flex:1 1 140px; }
 }
 .up { transform: rotate(180deg); }
+
+/* the automatic occasion greeting card (OccasionsTab) */
+.apMuted { color: var(--muted); font-size: .9rem; line-height: 1.8; }
+.apMuted select { font: inherit; padding: 6px 10px; border-radius: 10px; border: var(--bw) solid var(--line2); background: var(--surface); color: var(--text); }

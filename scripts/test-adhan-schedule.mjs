@@ -17,7 +17,7 @@ const ALL_ON = { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true }
 const wall = (ms, tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(ms));
 const plan = (over = {}) => buildPlan({
   now: Date.UTC(2026, 10, 23, 8, 0),          // 23 Nov 2026 10:00 Cairo
-  settings: normalizeSettings({ enabled: true, ...over.settings }),
+  settings: normalizeSettings({ enabled: true, kahf: false, ...over.settings }),   // Friday reminder: own test
   alarms: over.alarms || ALL_ON,
   city: over.city === undefined ? CAIRO : over.city,
   getTimes: d => localTimes(over.city || CAIRO, d),
@@ -179,4 +179,31 @@ test('occasions: greeting at 09:00 and the fasting reminder at 21:00 the evening
     getTimes: () => null, deviceTz: '', limit: ANDROID_BUDGET, occasionsFor });
   assert.equal(off.filter(x => x.kind === 'occasion').length, 0);
   assert.ok(off.some(x => x.kind === 'fast'));
+});
+
+test('Ramadan: suhoor before Fajr and iftar at Maghrib (city clock), odd nights, Friday Al-Kahf', async () => {
+  const { hijriParts, hijriToDate } = await import('../src/hijri.js');
+  const hijriFor = ({ y, mo, d }) => hijriParts(new Date(y, mo - 1, d, 12), 0);
+  const d20 = hijriToDate(1448, 9, 19, 0);            // the 19th of Ramadan 1448
+  const now = new Date(d20.getFullYear(), d20.getMonth(), d20.getDate(), 1).getTime();
+  const base = { now, alarms: ALL_ON, city: CAIRO, getTimes: d => localTimes(CAIRO, d), deviceTz: '', limit: 500, hijriFor };
+  const p = buildPlan({ ...base, settings: normalizeSettings({ enabled: false, dailyAyah: false, wird: false, days: 14, suhoorBefore: 30 }) });
+  const suhoor = p.filter(x => x.kind === 'suhoor'), iftar = p.filter(x => x.kind === 'iftar');
+  assert.ok(suhoor.length >= 9 && iftar.length >= 9, 'every Ramadan day, even with the adhan off');
+  suhoor.forEach(x => {
+    const fajr = localTimes(CAIRO, { y: +x.date.slice(0, 4), mo: +x.date.slice(5, 7), d: +x.date.slice(8, 10) }).Fajr;
+    assert.equal(wall(x.at + 30 * 60000, 'Africa/Cairo').slice(-5), fajr);
+    assert.equal(x.id % 20, 14);
+  });
+  iftar.forEach(x => assert.equal(x.id % 20, 15));
+  assert.ok(![...suhoor, ...iftar].some(x => hijriFor({ y: +x.date.slice(0, 4), mo: +x.date.slice(5, 7), d: +x.date.slice(8, 10) }).m !== 9), 'only in Ramadan');
+  const nights = p.filter(x => x.kind === 'qadr').map(x => x.payload.night);
+  assert.deepEqual(nights, [21, 23, 25, 27, 29]);
+  p.filter(x => x.kind === 'qadr').forEach(x => assert.equal(wall(x.at, 'America/New_York').slice(-5), '22:00'));
+  const kahf = p.filter(x => x.kind === 'kahf');
+  assert.ok(kahf.length >= 1);
+  kahf.forEach(x => { assert.equal(new Date(x.date + 'T12:00:00Z').getUTCDay(), 5); assert.equal(wall(x.at, 'America/New_York').slice(-5), '10:00'); });
+  const off = buildPlan({ ...base, settings: normalizeSettings({ enabled: false, dailyAyah: false, wird: false, days: 14, suhoor: false, iftar: false, qadr: false, kahf: false }) });
+  assert.equal(off.length, 0);
+  assert.ok(p.every(x => isPlanId(x.id)));
 });

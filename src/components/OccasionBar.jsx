@@ -30,6 +30,9 @@ export function OccasionGreeting() {
         <b>{occText(g.o.title, tr.lang, { year })}</b>
         <span>{occText(g.o.body, tr.lang, { year })}</span>
       </div>
+      <button type="button" className={styles.share} onClick={() => window.dispatchEvent(new CustomEvent('shareGreeting', { detail: { o: g.o, year } }))}>
+        <Icon name="share" /><span>{tr('شارك التهنئة')}</span>
+      </button>
       <Link to="/calendar" className={styles.more}>{tr('التقويم')}</Link>
       <button type="button" className={styles.close} aria-label={tr('إغلاق')} onClick={() => {
         setClosed(tag);

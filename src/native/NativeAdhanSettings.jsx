@@ -11,7 +11,7 @@ import { useTr, num } from '../l10n';
 import { Icon } from '../components/ornaments/Ornaments';
 import { isIOS, isAndroid } from './platform';
 import { readSettings, writeSettings, onSettings, readAlarms } from './adhan/settings';
-import { PRAYERS, REMINDER_CHOICES, wirdOn } from './adhan/schedule';
+import { PRAYERS, REMINDER_CHOICES, SUHOOR_CHOICES, wirdOn } from './adhan/schedule';
 import {
   reschedule, notificationPermission, requestNotificationPermission, exactAlarmStatus, openExactAlarmSettings,
   sendTestNotification,
@@ -233,6 +233,44 @@ export default function NativeAdhanSettings(props) {
             aria-label={tr(label)} onClick={() => writeSettings({ [k]: !s[k] })} />
         </div>
       ))}
+      {/* Friday and Ramadan */}
+      <div className={styles.field}>
+        <span>{tr('تذكير بسورة الكهف يوم الجمعة')}</span>
+        <span className={styles.inline}>
+          <button type="button" role="switch" className={styles.tog} aria-checked={s.kahf}
+            aria-label={tr('تذكير بسورة الكهف يوم الجمعة')} onClick={() => writeSettings({ kahf: !s.kahf })} />
+          <input type="time" value={s.kahfTime} disabled={!s.kahf} aria-label={tr('وقت تذكير سورة الكهف')}
+            onChange={e => e.target.value && writeSettings({ kahfTime: e.target.value })} />
+        </span>
+      </div>
+      <div className={styles.field}>
+        <span>{tr('تذكير السحور في رمضان')}
+          <small className={styles.small}>{noCity ? tr('حدّد مدينتك ليُحسب وقت الفجر والمغرب.') : tr('بحسب وقت الفجر في مدينتك.')}</small>
+        </span>
+        <span className={styles.inline}>
+          <button type="button" role="switch" className={styles.tog} aria-checked={s.suhoor}
+            aria-label={tr('تذكير السحور في رمضان')} onClick={() => writeSettings({ suhoor: !s.suhoor })} />
+          <select value={s.suhoorBefore} disabled={!s.suhoor} aria-label={tr('وقت تذكير السحور')} onChange={e => writeSettings({ suhoorBefore: +e.target.value })}>
+            {SUHOOR_CHOICES.map(m => <option key={m} value={m}>{tr('قبل الفجر بـ{n} دقيقة', { n: num(m) })}</option>)}
+          </select>
+        </span>
+      </div>
+      <div className={`${styles.field} ${styles.sub}`}>
+        <span>{tr('دعاء الإفطار عند أذان المغرب في رمضان')}</span>
+        <button type="button" role="switch" className={styles.tog} aria-checked={s.iftar}
+          aria-label={tr('دعاء الإفطار عند أذان المغرب في رمضان')} onClick={() => writeSettings({ iftar: !s.iftar })} />
+      </div>
+      <div className={styles.field}>
+        <span>{tr('تذكير بليالي الوتر في العشر الأواخر')}
+          <small className={styles.small}>{tr('ليالي ٢١ و٢٣ و٢٥ و٢٧ و٢٩ من رمضان، تحرّيًا لليلة القدر.')}</small>
+        </span>
+        <span className={styles.inline}>
+          <button type="button" role="switch" className={styles.tog} aria-checked={s.qadr}
+            aria-label={tr('تذكير بليالي الوتر في العشر الأواخر')} onClick={() => writeSettings({ qadr: !s.qadr })} />
+          <input type="time" value={s.qadrTime} disabled={!s.qadr} aria-label={tr('وقت تذكير ليالي الوتر')}
+            onChange={e => e.target.value && writeSettings({ qadrTime: e.target.value })} />
+        </span>
+      </div>
     </>
   );
 

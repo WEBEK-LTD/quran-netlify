@@ -92,6 +92,10 @@
   from = "/calendar"
   to = "/seo/app/calendar.html"
   status = 200
+[[redirects]]
+  from = "/imsakiya"
+  to = "/seo/app/imsakiya.html"
+  status = 200
 # Admin: the app shell with <meta name="robots" content="noindex, nofollow">
 [[redirects]]
   from = "/admin"

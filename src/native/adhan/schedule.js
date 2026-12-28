@@ -12,6 +12,7 @@
 export const PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 export const MODES = ['adhan', 'notify', 'silent'];
 export const REMINDER_CHOICES = [0, 10, 15, 30];
+export const SUHOOR_CHOICES = [15, 30, 45, 60, 90];   // minutes before Fajr
 export const IOS_PENDING_LIMIT = 64;
 export const IOS_BUDGET = 60;          // 4 slots kept free (snooze, test, rooms)
 export const ANDROID_BUDGET = 160;     // AlarmManager allows ~500 per app; stay far below
@@ -19,7 +20,8 @@ export const DEFAULT_DAYS = 10;
 
 // Notification ids (32-bit ints, stable per day/slot so a re-plan replaces them):
 //   1 000 000 + dayNumber × 20 + slot     slot 0–4 prayer, 5–9 reminder, 10 daily ayah, 11 daily ward,
-//                                         12 occasion greeting, 13 fasting reminder (for the next day)
+//                                         12 occasion greeting, 13 fasting reminder (for the next day),
+//                                         14 suhoor, 15 iftar (Ramadan), 16 Surat Al-Kahf (Friday), 17 Laylat al-Qadr (odd nights)
 //   2 000 000 000                         snooze (one at a time)
 //   2 000 000 001                         «send a test notification» (settings)
 export const ID_BASE = 1_000_000;
@@ -103,6 +105,13 @@ export const DEFAULT_SETTINGS = {
   fastWhite: true,                      // the white days (13–15 of each Hijri month)
   fastSpecial: true,                    // Arafah, Ashura, Tasu'a, the six of Shawwal, the eve of Ramadan
   fastTime: '21:00',                    // device wall clock, the evening before
+  suhoor: true,                         // Ramadan: suhoor reminder before Fajr (city clock)
+  suhoorBefore: 45,                     // minutes before Fajr (SUHOOR_CHOICES)
+  iftar: true,                          // Ramadan: at Maghrib, with the iftar supplication
+  kahf: true,                           // Friday: Surat Al-Kahf
+  kahfTime: '10:00',                    // device wall clock
+  qadr: true,                           // the odd nights of the last ten of Ramadan
+  qadrTime: '22:00',                    // device wall clock, the evening the night begins
   days: DEFAULT_DAYS,
 };
 
@@ -115,7 +124,10 @@ export function normalizeSettings(s) {
   if (!/^\d{2}:\d{2}$/.test(o.wirdTime)) o.wirdTime = DEFAULT_SETTINGS.wirdTime;
   if (!/^\d{2}:\d{2}$/.test(o.occasionTime)) o.occasionTime = DEFAULT_SETTINGS.occasionTime;
   if (!/^\d{2}:\d{2}$/.test(o.fastTime)) o.fastTime = DEFAULT_SETTINGS.fastTime;
-  ['occasions', 'fastMonThu', 'fastWhite', 'fastSpecial'].forEach(k => { o[k] = !!o[k]; });
+  if (!/^\d{2}:\d{2}$/.test(o.kahfTime)) o.kahfTime = DEFAULT_SETTINGS.kahfTime;
+  if (!/^\d{2}:\d{2}$/.test(o.qadrTime)) o.qadrTime = DEFAULT_SETTINGS.qadrTime;
+  o.suhoorBefore = SUHOOR_CHOICES.includes(+o.suhoorBefore) ? +o.suhoorBefore : DEFAULT_SETTINGS.suhoorBefore;
+  ['occasions', 'fastMonThu', 'fastWhite', 'fastSpecial', 'suhoor', 'iftar', 'kahf', 'qadr'].forEach(k => { o[k] = !!o[k]; });
   o.wird = o.wird === null || o.wird === undefined ? null : !!o.wird;
   o.days = Math.min(14, Math.max(1, Math.round(+o.days) || DEFAULT_DAYS));
   o.enabled = !!o.enabled; o.dailyAyah = !!o.dailyAyah; o.breakthrough = !!o.breakthrough;
@@ -152,9 +164,11 @@ export function effectiveMode(settings, alarms, prayer) {
  * @param {function} [o.occasionsFor] (dateParts) → { greet: any|null, fastTomorrow: any|null } — the occasion
  *                                    greeting of that day and the fast of the next day (src/calendar.js); the
  *                                    member's choices (settings.occasions / fast*) are applied by the caller
+ * @param {function} [o.hijriFor]     (dateParts) → { y, m, d } Hijri date of that day (src/hijri.js hijriParts,
+ *                                    with the member's adjustment) — Ramadan reminders and the odd nights
  * @returns {Array<{id, kind, at, prayer?, mode?, minutesBefore?, time?, date, payload?}>}
  */
-export function buildPlan({ now, settings, alarms, city, getTimes, dailyAyahFor, deviceTz = '', limit, ward = null, occasionsFor = null }) {
+export function buildPlan({ now, settings, alarms, city, getTimes, dailyAyahFor, deviceTz = '', limit, ward = null, occasionsFor = null, hijriFor = null }) {
   const s = normalizeSettings(settings);
   const out = [];
   const minLead = 5000;   // never schedule something due in < 5 s
@@ -219,6 +233,47 @@ export function buildPlan({ now, settings, alarms, city, getTimes, dailyAyahFor,
       if (o.fastTomorrow) {
         const at = zonedTimeToMs(day, s.fastTime, deviceTz);
         if (at > now + minLead) out.push({ id: planId(day, 13), kind: 'fast', at, date: dateKey(day), payload: o.fastTomorrow });
+      }
+    }
+  }
+
+  // Ramadan: suhoor before Fajr and iftar at Maghrib, on the city's clock (independent of the adhan switch)
+  if (hijriFor && city && (s.suhoor || s.iftar)) {
+    const start = zonedDate(city.tz, now);
+    for (let i = 0; i < s.days; i++) {
+      const day = addDays(start, i);
+      let h = null, times = null;
+      try { h = hijriFor(day); } catch { h = null; }
+      if (!h || h.m !== 9) continue;
+      try { times = getTimes(day); } catch { times = null; }
+      if (!times) continue;
+      if (s.suhoor) {
+        const at = zonedTimeToMs(day, times.Fajr, city.tz) - s.suhoorBefore * 60000;
+        if (isFinite(at) && at > now + minLead) out.push({ id: planId(day, 14), kind: 'suhoor', at, minutesBefore: s.suhoorBefore, time: String(times.Fajr).slice(0, 5), date: dateKey(day), payload: { d: h.d } });
+      }
+      if (s.iftar) {
+        const at = zonedTimeToMs(day, times.Maghrib, city.tz);
+        if (isFinite(at) && at > now + minLead) out.push({ id: planId(day, 15), kind: 'iftar', at, time: String(times.Maghrib).slice(0, 5), date: dateKey(day), payload: { d: h.d } });
+      }
+    }
+  }
+
+  // Friday: Surat Al-Kahf · the evening an odd night of the last ten begins (20 → the 21st night …)
+  if (s.kahf || (hijriFor && s.qadr)) {
+    const start = zonedDate(deviceTz, now);
+    for (let i = 0; i < s.days; i++) {
+      const day = addDays(start, i);
+      if (s.kahf && new Date(Date.UTC(day.y, day.mo - 1, day.d)).getUTCDay() === 5) {
+        const at = zonedTimeToMs(day, s.kahfTime, deviceTz);
+        if (at > now + minLead) out.push({ id: planId(day, 16), kind: 'kahf', at, date: dateKey(day) });
+      }
+      if (hijriFor && s.qadr) {
+        let h = null;
+        try { h = hijriFor(day); } catch { h = null; }
+        if (h && h.m === 9 && h.d >= 20 && h.d <= 28 && h.d % 2 === 0) {
+          const at = zonedTimeToMs(day, s.qadrTime, deviceTz);
+          if (at > now + minLead) out.push({ id: planId(day, 17), kind: 'qadr', at, date: dateKey(day), payload: { night: h.d + 1 } });
+        }
       }
     }
   }

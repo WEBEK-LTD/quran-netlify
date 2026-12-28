@@ -107,7 +107,10 @@ export default function CalendarPage() {
             <b aria-live="polite">{yearLabel}</b>
             <button type="button" className="nq-ibtn" onClick={() => step(1)} aria-label={tr('السنة التالية')}><Icon name="chev" className={styles.next} /></button>
           </div>
-          <button type="button" className="nq-btn ghost sm" onClick={goToday}><Icon name="pin" />{tr('اليوم')}</button>
+          <div className={styles.barEnd}>
+            <Link to="/imsakiya" className="nq-btn ghost sm"><Icon name="moon" />{tr('إمساكية رمضان')}</Link>
+            <button type="button" className="nq-btn ghost sm" onClick={goToday}><Icon name="pin" />{tr('اليوم')}</button>
+          </div>
         </div>
 
         <section className={styles.sec} aria-labelledby="cal-occ">
@@ -136,6 +139,8 @@ export default function CalendarPage() {
             })}
           </ul>
         </section>
+
+        <Converter lang={lang} tr={tr} adjust={adjust} fmtH={fmtH} fmtG={fmtG} onOpen={setOpen} />
 
         <div className={styles.legend} aria-hidden="true">
           <span><i className={styles.lgOcc} />{tr('مناسبة')}</span>
@@ -218,6 +223,12 @@ function DayDetails({ date, list, adjust, lang, tr, fmtG, fmtH, onClose }) {
           <div key={o.id} className={styles.sheetOcc}>
             <b>{occText(o.name, lang)}</b>
             {o.note && <p>{occText(o.note, lang)}</p>}
+            {o.greet && Array.isArray(o.title) && (
+              <button type="button" className={`nq-btn ghost sm ${styles.sheetShare}`}
+                onClick={() => window.dispatchEvent(new CustomEvent('shareGreeting', { detail: { o, year: `${num(info.h.y, lang)} ${ERA_H[lang] || ''}`.trim() } }))}>
+                <Icon name="share" />{tr('شارك التهنئة')}
+              </button>
+            )}
           </div>
         ))}
         {info.fast === 'forbidden' && <p className={styles.tagNo}>{tr('لا يجوز صيام هذا اليوم.')}</p>}
@@ -228,5 +239,59 @@ function DayDetails({ date, list, adjust, lang, tr, fmtG, fmtH, onClose }) {
         {!special.length && !info.fast && <p className={styles.sheetSub}>{tr('لا توجد مناسبة في هذا اليوم.')}</p>}
       </div>
     </div>
+  );
+}
+
+// ── date converter: Gregorian → Hijri and Hijri → Gregorian, for any date ──────
+const pad = n => String(n).padStart(2, '0');
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function Converter({ lang, tr, adjust, fmtH, fmtG, onOpen }) {
+  const [mode, setMode] = useState('g2h');
+  const [g, setG] = useState(() => isoOf(new Date()));
+  const [h, setH] = useState(() => hijriParts(new Date(), adjust));
+  let result = null, date = null;
+  if (mode === 'g2h') {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(g);
+    if (m && +m[1] >= 600 && +m[1] <= 2500) {
+      date = new Date(+m[1], +m[2] - 1, +m[3]);
+      result = fmtH(hijriParts(date, adjust));
+    }
+  } else if (h.y >= 1 && h.y <= 1900) {
+    const len = hijriMonthLength(h.y, h.m);
+    date = hijriToDate(h.y, h.m, Math.min(h.d, len), adjust);
+    result = fmtG(date, { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  return (
+    <section className={`nq-card ${styles.conv}`} aria-labelledby="cal-conv">
+      <div className={styles.convHead}>
+        <h2 id="cal-conv" className={styles.title}>{tr('تحويل التاريخ')}</h2>
+        <div className="nq-seg" role="tablist">
+          <button type="button" role="tab" aria-selected={mode === 'g2h'} className={mode === 'g2h' ? 'on' : ''} onClick={() => setMode('g2h')}>{tr('من ميلادي إلى هجري')}</button>
+          <button type="button" role="tab" aria-selected={mode === 'h2g'} className={mode === 'h2g' ? 'on' : ''} onClick={() => setMode('h2g')}>{tr('من هجري إلى ميلادي')}</button>
+        </div>
+      </div>
+      <div className={styles.convRow}>
+        {mode === 'g2h' ? (
+          <input type="date" value={g} onChange={e => setG(e.target.value)} aria-label={tr('التاريخ الميلادي')} />
+        ) : (
+          <span className={styles.convH}>
+            <select value={h.d} onChange={e => setH({ ...h, d: +e.target.value })} aria-label={tr('اليوم')}>
+              {Array.from({ length: 30 }, (_, i) => <option key={i} value={i + 1}>{num(i + 1, lang)}</option>)}
+            </select>
+            <select value={h.m} onChange={e => setH({ ...h, m: +e.target.value })} aria-label={tr('الشهر')}>
+              {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{hijriMonthName(i + 1, lang)}</option>)}
+            </select>
+            <input type="number" min="1" max="1900" value={h.y} onChange={e => setH({ ...h, y: +e.target.value || 0 })} aria-label={tr('السنة')} />
+          </span>
+        )}
+        <span className={styles.convEq} aria-hidden="true">=</span>
+        {result ? (
+          <button type="button" className={styles.convOut} onClick={() => date && onOpen(date)}>
+            <b>{result}</b>
+            <small>{fmtG(date, { weekday: 'long' })}{mode === 'g2h' ? '' : ` · ${fmtH(hijriParts(date, adjust))}`}</small>
+          </button>
+        ) : <span className={styles.convOut}>—</span>}
+      </div>
+    </section>
   );
 }

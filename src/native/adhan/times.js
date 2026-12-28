@@ -65,6 +65,12 @@ async function fetchMonth(city, y, mo, timeout = 8000) {
   }
 }
 
+/** A month of api.aladhan.com times for display (the Ramadan imsakiya): not cached, so the
+ *  adhan's own month cache is left alone. { day: { Fajr, … } } or null. */
+export function fetchMonthTimes(city, y, mo) {
+  return readCal(city, y, mo) ? Promise.resolve(readCal(city, y, mo)) : fetchMonth(city, y, mo);
+}
+
 /** Fetch (when online) the months the plan needs; keeps only recent months for this city. */
 export async function prefetchMonths(city, months) {
   if (!city) return;

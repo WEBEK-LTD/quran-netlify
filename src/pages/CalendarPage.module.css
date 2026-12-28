@@ -3,6 +3,7 @@
 .wrap { padding-top: 28px; display: grid; gap: 28px; }
 
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: calc(var(--header-h, 64px) + 6px); z-index: 5; padding: 10px; margin: -10px; border-radius: 18px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); }
+.barEnd { display: flex; gap: 8px; flex-wrap: wrap; }
 .year { display: flex; align-items: center; gap: 10px; }
 .year b { font-family: var(--f-title); font-size: 1.35rem; min-width: 110px; text-align: center; }
 /* the chevron icon points down */
@@ -34,6 +35,18 @@
 .tagFast { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
 .tagNo { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
 .tagRam { color: var(--gold); background: var(--hl); }
+
+/* date converter */
+.conv { padding: 18px; border-radius: 20px; display: grid; gap: 14px; }
+.convHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.convRow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.convRow input, .convRow select { font: inherit; padding: 10px 12px; border-radius: 12px; border: var(--bw) solid var(--line2); background: var(--surface); color: var(--text); }
+.convRow input[type="number"] { width: 96px; }
+.convH { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.convEq { color: var(--gold); font-size: 1.4rem; font-weight: 700; }
+.convOut { display: grid; gap: 2px; text-align: start; padding: 10px 14px; border-radius: 14px; background: var(--hl); border: var(--bw) solid var(--line2); color: inherit; font: inherit; cursor: pointer; min-width: 200px; }
+.convOut b { font-family: var(--f-title); font-size: 1.25rem; color: var(--gold); }
+.convOut small { color: var(--muted); }
 
 /* legend */
 .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: .84rem; }
@@ -77,6 +90,7 @@
 .sheetOcc { padding: 12px 14px; border-radius: 14px; background: var(--hl); display: grid; gap: 4px; }
 .sheetOcc b { color: var(--gold); font-family: var(--f-title); font-size: 1.15rem; }
 .sheetOcc p { margin: 0; line-height: 1.8; font-size: .92rem; }
+.sheetShare { justify-self: start; margin-top: 6px; }
 .sheetFast { display: grid; gap: 4px; }
 .sheetFast b { color: var(--ok); }
 .sheetFast ul { margin: 0; padding-inline-start: 20px; color: var(--muted); }

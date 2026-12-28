@@ -166,6 +166,18 @@ final class PushText
      */
     public static function payload(array $p, ?string $lang): array
     {
+        // a message written in every language (the occasion greetings): pick the device's
+        if (is_array($p['i18n'] ?? null)) {
+            $l = self::lang($lang);
+            $m = is_array($p['i18n'][$l] ?? null) ? $p['i18n'][$l] : (is_array($p['i18n']['ar'] ?? null) ? $p['i18n']['ar'] : []);
+            unset($p['i18n']);
+            foreach (['title', 'body'] as $k) {
+                if (is_string($m[$k] ?? null) && $m[$k] !== '') {
+                    $p[$k] = $m[$k];
+                }
+            }
+            return $p;
+        }
         foreach (['title', 'body'] as $k) {
             if (isset($p[$k]) && is_string($p[$k])) {
                 $p[$k] = self::tr($p[$k], $lang);

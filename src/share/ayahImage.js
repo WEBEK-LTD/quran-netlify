@@ -359,3 +359,6 @@ export async function renderAyahImage(p) {
     canvas.toBlob(b => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/png');
   });
 }
+
+// shared with the greeting card (src/share/greetingImage.js)
+export { frame, divider, star, goldGrad, loadLogo, wait, C as SHARE_COLORS, F_TITLE, F_UI };

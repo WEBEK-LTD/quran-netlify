@@ -393,7 +393,7 @@ public final class NQWidgets {
                     text(v, R.id.nq_sub, day.optString("hMonth"));
                     text(v, R.id.nq_foot, day.optString("note"));
                 }
-                url = "nuralquran://prayer-times";
+                url = "nuralquran://calendar";
                 break;
             }
             case SUNNAH: {

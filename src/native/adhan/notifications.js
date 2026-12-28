@@ -30,7 +30,7 @@ import { showAdhanMoment } from './moment';
 import { fmtPrayerTime } from './format';
 import { greetingFor, fastReminderFor, occText } from '../../calendar';
 import { occasionsNow, refreshOccasions } from '../../content/occasions';
-import { hijriAdjustment } from '../../hijri';
+import { hijriAdjustment, hijriParts } from '../../hijri';
 
 const PRAYER_AR = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
 const SMALL_ICON = 'ic_stat_nq';
@@ -218,6 +218,22 @@ function toNotification(e, ctx) {
       extra: { nq: 'wird', surah: w ? w.surah : 0, ayah: w ? w.startAyah || 1 : 0 },
     };
   }
+  if (e.kind === 'suhoor' || e.kind === 'iftar' || e.kind === 'kahf' || e.kind === 'qadr') {
+    const lang = getLang();
+    const row = (occasionsNow() || []).find(o => o && o.id === (e.kind === 'qadr' ? 'qadr-night' : e.kind)) || {};
+    const vars = { n: num(e.minutesBefore || 0), t: e.time ? fmtPrayerTime(e.time, lang) : '', night: num((e.payload && e.payload.night) || 0) };
+    const title = occText(row.eveTitle, lang, vars);
+    const body = occText(row.eveBody, lang, vars);
+    return {
+      ...base,
+      isExactNotification: e.kind === 'iftar' || e.kind === 'suhoor' ? exact : false,
+      title, body, largeBody: body,
+      channelId: ios ? undefined : CH_OCCASION,
+      sound: ios ? 'default' : undefined,
+      threadIdentifier: 'ramadan', group: 'ramadan',
+      extra: { nq: e.kind },
+    };
+  }
   if (e.kind === 'occasion' || e.kind === 'fast') {
     const lang = getLang();
     const o = e.payload || {};
@@ -280,7 +296,7 @@ async function doReschedule() {
 
   // data the plan needs: aladhan months (online) and the daily ayah texts
   const now = Date.now();
-  if (city && settings.enabled) {
+  if (city && (settings.enabled || settings.suhoor || settings.iftar)) {
     const d0 = zonedDate(city.tz, now), d1 = addDays(d0, settings.days);
     const months = [{ y: d0.y, mo: d0.mo }];
     if (d1.mo !== d0.mo || d1.y !== d0.y) months.push({ y: d1.y, mo: d1.mo });
@@ -304,6 +320,7 @@ async function doReschedule() {
     limit: isIOS() ? IOS_BUDGET : ANDROID_BUDGET,
     ward,
     occasionsFor,
+    hijriFor: ({ y, mo, d }) => hijriParts(new Date(y, mo - 1, d, 12), hijriAdjustment()),
   });
   const ctx = { settings, city, exact: exactStatus === 'granted', ward };
   const notifications = plan.map(e => toNotification(e, ctx));
@@ -399,7 +416,9 @@ export async function initAdhan() {
     }
     if (x.nq === 'snooze' && actionId === 'snooze') { await snooze(x); leaveIfLaunchedByAction(); return; }
     if (x.nq === 'ayah') { navigate('/daily-ayah'); return; }
-    if (x.nq === 'occasion') { navigate('/calendar'); return; }
+    if (x.nq === 'occasion' || x.nq === 'qadr') { navigate('/calendar'); return; }
+    if (x.nq === 'kahf') { navigate('/reader?surah=18&ayah=1'); return; }
+    if (x.nq === 'suhoor' || x.nq === 'iftar') { navigate('/imsakiya'); return; }
     if (x.nq === 'wird') { navigate(x.surah ? `/reader?surah=${x.surah}&ayah=${x.ayah || 1}` : '/hifz'); return; }
     if (x.nq === 'test') return;
     if (x.nq === 'reminder' || x.nq === 'snooze') navigate('/prayer-times');

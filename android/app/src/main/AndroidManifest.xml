@@ -46,6 +46,7 @@
                 <data android:pathPrefix="/hadith" />
                 <data android:pathPrefix="/tasbih" />
                 <data android:pathPrefix="/calendar" />
+                <data android:pathPrefix="/imsakiya" />
                 <data android:pathPrefix="/quiz" />
                 <data android:pathPrefix="/radio" />
                 <data android:pathPrefix="/daily-ayah" />

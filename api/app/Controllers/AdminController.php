@@ -14,6 +14,7 @@ use NQ\Core\Http;
 use NQ\Core\Integrations;
 use NQ\Core\Mailer;
 use NQ\Core\Migrations;
+use NQ\Core\OccasionPush;
 use NQ\Core\Push;
 use NQ\Core\Reply;
 use NQ\Core\Request;
@@ -320,6 +321,22 @@ final class AdminController
         return array_map(static fn (array $b): array => PublicController::broadcastShape($b) + [
             'push_count' => isset($b['push_count']) ? (int) $b['push_count'] : null,
         ], Db::all('SELECT * FROM broadcasts ORDER BY id DESC LIMIT 500'));
+    }
+
+    /** GET /admin/occasion-push — the automatic Eid / Ramadan greeting: settings, coming occasions, phones reached. */
+    public static function occasionPush(Request $r): array
+    {
+        Auth::requireAdmin($r);
+        return ['config' => OccasionPush::config(), 'upcoming' => OccasionPush::upcoming(6), 'reach' => count(OccasionPush::deviceIds()), 'local_since' => OccasionPush::LOCAL_SINCE];
+    }
+
+    /** PUT /admin/occasion-push {on?, hour?, shift?: {key: -1|1}, skip?: {key: true}} */
+    public static function saveOccasionPush(Request $r): array
+    {
+        Auth::requireAdmin($r);
+        $cfg = OccasionPush::saveConfig($r->body());
+        self::audit($r, 'occasion_push.save', '', $cfg);
+        return ['config' => $cfg, 'upcoming' => OccasionPush::upcoming(6), 'reach' => count(OccasionPush::deviceIds()), 'local_since' => OccasionPush::LOCAL_SINCE];
     }
 
     /** GET /admin/broadcasts/reach — how many phones a notification would reach now. */
