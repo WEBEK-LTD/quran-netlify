@@ -13,6 +13,7 @@ import { useStore } from '../store';
 import { useLang, getLang } from '../i18n';
 import { useTr, num, surahName, revelationLabel, intlLocale, isRtl } from '../l10n';
 import { formatHijri } from '../hijri';
+import { NextOccasion } from '../components/OccasionBar';
 import { coreTr } from '../locales/core';
 import { SURAHS_META } from '../data';
 import { normalizeArabic } from '../arabic';
@@ -73,6 +74,7 @@ export default function WelcomePage() {
             <h1 id="home-ayah" className={styles.qh} lang="ar" dir="rtl">﴿قَدْ جَاءَكُم مِّنَ ٱللَّهِ نُورٌ وَكِتَٰبٌ مُّبِينٌ﴾</h1>
             <p className={styles.qref}><bdi lang="ar">سورة المائدة · ١٥</bdi>{lang !== 'ar' && <> · {tr('{name} {s}:{a}', { name: surahName(5), s: num(5), a: num(15) })}</>}</p>
             <p className={`nq-lead ${styles.heroLead}`}>{tr('اقرأ المصحف بالرسم العثماني، واستمع لكبار القرّاء، واحفظ بخطة تناسبك. مواقيت الصلاة والقبلة والأذكار في مكان واحد.')}</p>
+            <NextOccasion className={styles.heroNext} />
             <div className={styles.ctas}>
               <Link className="nq-btn gold" to={hasProgress ? `/reader?surah=${s}&ayah=${a}` : '/reader?surah=1&ayah=1'}>
                 <Icon name="book" />{tr('ابدأ القراءة')}
@@ -197,6 +199,7 @@ function PrayerBar() {
         <div>
           <b className={styles.pbTitle}>{tr('مواقيت الصلاة في مدينتك')}</b>
           <small className={styles.pbSmall}>{hijriToday()} · {tr('حدّد مدينتك مرة واحدة، وتظهر المواقيت هنا كل يوم.')}</small>
+          <NextOccasion />
         </div>
         <Link to="/prayer-times" className="nq-btn gold sm"><Icon name="pin" />{tr('حدّد مدينتك')}</Link>
       </div>

@@ -144,3 +144,39 @@ test('method mapping covers every method the prayer page offers', () => {
   ['5', '4', '3', '9', '10', '16', '8', '13', '2', '12', '21', '18', '19', '23', '1'].forEach(id => assert.ok(localMethodKey(id)));
   assert.ok(PRAYERS.length === 5);
 });
+
+test('occasions: greeting at 09:00 and the fasting reminder at 21:00 the evening before (device clock), own slots', async () => {
+  const { greetingFor, fastReminderFor } = await import('../src/calendar.js');
+  const { OCCASIONS } = await import('../src/data/occasions.js');
+  const { hijriToDate } = await import('../src/hijri.js');
+  const occasionsFor = ({ y, mo, d }) => {
+    const day = new Date(y, mo - 1, d);
+    const g = greetingFor(day, OCCASIONS, 0);
+    const greet = g && g.first ? g.o : null;
+    const fastTomorrow = fastReminderFor(new Date(y, mo - 1, d + 1), OCCASIONS, undefined, 0);
+    return greet || fastTomorrow ? { greet, fastTomorrow } : null;
+  };
+  // 10 days around the eve of Arafah and Eid al-Adha 1448
+  const eve = hijriToDate(1448, 12, 5, 0);
+  const now = new Date(eve.getFullYear(), eve.getMonth(), eve.getDate(), 6).getTime();
+  const p = buildPlan({ now, settings: normalizeSettings({ enabled: false, dailyAyah: false, wird: false }), alarms: ALL_ON, city: null,
+    getTimes: () => null, deviceTz: '', limit: ANDROID_BUDGET, occasionsFor });
+  const greet = p.filter(x => x.kind === 'occasion');
+  const fast = p.filter(x => x.kind === 'fast');
+  assert.ok(greet.some(x => x.payload.id === 'eid-adha'));
+  assert.ok(greet.some(x => x.payload.id === 'arafah'));
+  greet.forEach(x => assert.equal(wall(x.at, 'America/New_York').slice(-5), '09:00'));
+  fast.forEach(x => assert.equal(wall(x.at, 'America/New_York').slice(-5), '21:00'));
+  const arafahEve = fast.find(x => x.payload.id === 'arafah');
+  assert.ok(arafahEve, 'the evening before Arafah');
+  assert.equal(arafahEve.date, dateKey(zonedDate('', hijriToDate(1448, 12, 8, 0).getTime() + 12 * 3600000)));
+  assert.ok(!fast.some(x => ['fast-monday', 'fast-thursday', 'fast-white'].includes(x.payload.id) && x.date >= arafahEve.date && x.date <= dateKey(zonedDate('', hijriToDate(1448, 12, 12, 0).getTime() + 12 * 3600000))), 'no fast reminder for the Eid days');
+  p.filter(x => x.kind === 'occasion').forEach(x => assert.equal(x.id % 20, 12));
+  p.filter(x => x.kind === 'fast').forEach(x => assert.equal(x.id % 20, 13));
+  assert.ok(p.every(x => isPlanId(x.id)));
+  // the member turns the greetings off
+  const off = buildPlan({ now, settings: normalizeSettings({ enabled: false, dailyAyah: false, wird: false, occasions: false }), alarms: ALL_ON, city: null,
+    getTimes: () => null, deviceTz: '', limit: ANDROID_BUDGET, occasionsFor });
+  assert.equal(off.filter(x => x.kind === 'occasion').length, 0);
+  assert.ok(off.some(x => x.kind === 'fast'));
+});

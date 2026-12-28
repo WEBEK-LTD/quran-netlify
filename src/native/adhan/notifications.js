@@ -28,6 +28,9 @@ import {
 } from './muezzins';
 import { showAdhanMoment } from './moment';
 import { fmtPrayerTime } from './format';
+import { greetingFor, fastReminderFor, occText } from '../../calendar';
+import { occasionsNow, refreshOccasions } from '../../content/occasions';
+import { hijriAdjustment } from '../../hijri';
 
 const PRAYER_AR = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
 const SMALL_ICON = 'ic_stat_nq';
@@ -36,6 +39,7 @@ const CH_NOTIFY = 'prayer_notify_v1';
 const CH_REMINDER = 'prayer_reminder_v1';
 const CH_AYAH = 'daily_ayah_v1';
 const CH_WIRD = 'daily_wird_v1';
+const CH_OCCASION = 'occasions_v1';
 
 export const prayerLabel = (p) => trNow(PRAYER_AR[p] || p);
 const cityLabel = (name) => (name === 'موقعك' ? trNow('موقعك') : name || '');
@@ -72,6 +76,7 @@ async function ensureChannels() {
     LocalNotifications.createChannel({ id: CH_REMINDER, name: trNow('التذكير قبل الصلاة'), description: trNow('تذكير قبل الأذان بالمدة التي تختارها'), importance: 3, visibility: 1 }),
     LocalNotifications.createChannel({ id: CH_AYAH, name: trNow('آية اليوم'), description: trNow('آية من كتاب الله كل صباح'), importance: 3, visibility: 1 }),
     LocalNotifications.createChannel({ id: CH_WIRD, name: trNow('تذكير الورد اليومي'), description: trNow('تذكير يومي بقراءة وردك من القرآن'), importance: 3, visibility: 1 }),
+    LocalNotifications.createChannel({ id: CH_OCCASION, name: trNow('المناسبات والصيام'), description: trNow('تهنئة المناسبات الإسلامية وتذكير بأيام الصيام'), importance: 3, visibility: 1 }),
   );
   await Promise.all(jobs.map(p => p.catch(() => {})));
 }
@@ -141,6 +146,23 @@ function wirdContent(ward) {
   return { title, body: trNow('ورد اليوم: من {from} · {n} آية', { from, n: num(ward.ayahCount || 0) }) };
 }
 
+// ── occasions and fasting days (src/calendar.js, texts editable from the dashboard) ──
+const ERA_H = { ar: 'هـ', en: 'AH', tr: 'H', fr: 'AH', ur: 'ھ', id: 'H' };
+function makeOccasionsFor(settings) {
+  const list = occasionsNow();
+  const adjust = hijriAdjustment();
+  const prefs = { monThu: settings.fastMonThu, white: settings.fastWhite, special: settings.fastSpecial };
+  const anyFast = prefs.monThu || prefs.white || prefs.special;
+  if (!settings.occasions && !anyFast) return null;
+  return ({ y, mo, d }) => {
+    const day = new Date(y, mo - 1, d);
+    const g = settings.occasions ? greetingFor(day, list, adjust) : null;
+    const greet = g && g.first ? { ...g.o, _year: `${num(g.h.y)} ${ERA_H[getLang()] || ''}`.trim() } : null;
+    const fastTomorrow = anyFast ? fastReminderFor(new Date(y, mo - 1, d + 1), list, prefs, adjust) : null;
+    return greet || fastTomorrow ? { greet, fastTomorrow } : null;
+  };
+}
+
 // ── plan → notifications ─────────────────────────────────────────────────────
 function toNotification(e, ctx) {
   const { settings, city, exact } = ctx;
@@ -194,6 +216,22 @@ function toNotification(e, ctx) {
       sound: ios ? 'default' : undefined,
       threadIdentifier: 'wird', group: 'wird',
       extra: { nq: 'wird', surah: w ? w.surah : 0, ayah: w ? w.startAyah || 1 : 0 },
+    };
+  }
+  if (e.kind === 'occasion' || e.kind === 'fast') {
+    const lang = getLang();
+    const o = e.payload || {};
+    const vars = { year: o._year || '' };
+    const title = occText(e.kind === 'fast' ? o.eveTitle : o.title, lang, vars);
+    const body = occText(e.kind === 'fast' ? o.eveBody : o.body, lang, vars);
+    return {
+      ...base,
+      isExactNotification: false,
+      title, body, largeBody: body,
+      channelId: ios ? undefined : CH_OCCASION,
+      sound: ios ? 'default' : undefined,
+      threadIdentifier: 'occasion', group: 'occasion',
+      extra: { nq: 'occasion', id: o.id || '' },
     };
   }
   const a = e.payload;
@@ -257,12 +295,15 @@ async function doReschedule() {
   }
 
   const ward = readWard();
+  if (navigator.onLine !== false) await refreshOccasions().catch(() => {});
+  const occasionsFor = makeOccasionsFor(settings);
   const plan = buildPlan({
     now: Date.now(), settings, alarms, city,
     getTimes: day => timesFor(city, day),
     dailyAyahFor: ayahFor,
     limit: isIOS() ? IOS_BUDGET : ANDROID_BUDGET,
     ward,
+    occasionsFor,
   });
   const ctx = { settings, city, exact: exactStatus === 'granted', ward };
   const notifications = plan.map(e => toNotification(e, ctx));
@@ -358,6 +399,7 @@ export async function initAdhan() {
     }
     if (x.nq === 'snooze' && actionId === 'snooze') { await snooze(x); leaveIfLaunchedByAction(); return; }
     if (x.nq === 'ayah') { navigate('/daily-ayah'); return; }
+    if (x.nq === 'occasion') { navigate('/calendar'); return; }
     if (x.nq === 'wird') { navigate(x.surah ? `/reader?surah=${x.surah}&ayah=${x.ayah || 1}` : '/hifz'); return; }
     if (x.nq === 'test') return;
     if (x.nq === 'reminder' || x.nq === 'snooze') navigate('/prayer-times');

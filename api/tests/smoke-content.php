@@ -13,7 +13,7 @@ declare(strict_types=1);
 /** @var string $run */
 /** @var string|null $LOCAL */
 
-section('Editable content (stories / story_media / quiz)');
+section('Editable content (stories / story_media / quiz / hisn / occasions)');
 
 if ($LOCAL !== null && ($db0 = pdo()) !== null) {
     // an install from an older schema.sql gets the table on the next request
@@ -104,11 +104,23 @@ check('hisn: count 0 → 422', $h3['status'] === 422, desc($h3));
 $h4 = req('PUT', '/admin/content/hisn/2', ['data' => ['items' => [['ar' => 'ذكر', 'count' => 3]]]], $tadm);
 check('hisn: no title → 422', $h4['status'] === 422, desc($h4));
 
+// occasions: the calendar, greetings and fasting reminders — texts are [ar, en, tr, fr, ur, id]
+$occ = ['m' => 10, 'd' => 1, 'kind' => 'eid', 'fast' => 'forbidden', 'greet' => true, 'greetDays' => 3,
+    'name' => ['عيد الفطر', 'Eid al-Fitr'], 'title' => ['عيد فطر مبارك'], 'body' => ['تقبّل الله منا ومنكم.']];
+$o1 = req('PUT', '/admin/content/occasions/eid-fitr', ['data' => $occ, 'reviewed' => true], $tadm);
+check('occasions: an occasion is saved and reviewed', $o1['status'] === 200 && count(data(req('GET', '/content/occasions'))['items'] ?? []) >= 1, desc($o1));
+$o2 = req('PUT', '/admin/content/occasions/eid-fitr', ['data' => ['m' => 13, 'd' => 1]], $tadm);
+check('occasions: month 13 → 422', $o2['status'] === 422, desc($o2));
+$o3 = req('PUT', '/admin/content/occasions/eid-fitr', ['data' => ['m' => 10, 'd' => 1, 'title' => 'نص وليس قائمة']], $tadm);
+check('occasions: a text that is not a list → 422', $o3['status'] === 422, desc($o3));
+$o4 = req('PUT', '/admin/content/occasions/eid-fitr', ['data' => ['m' => 10, 'd' => 1, 'fast' => 'maybe']], $tadm);
+check('occasions: unknown fast value → 422', $o4['status'] === 422, desc($o4));
+
 $log = data(req('GET', '/admin/log?per_page=50', null, $tadm));
 $acts = array_column($log['items'] ?? [], 'action');
 check('audit log: content.save / review / delete / restore', count(array_intersect(['content.save', 'content.review', 'content.delete', 'content.restore'], $acts)) === 4, implode(',', $acts));
 
 // leave nothing behind for a second run against the same database
-foreach ([['stories', 'nuh'], ['stories', 'new-story-' . $run], ['story_media', 'nuh'], ['quiz_kids', 'q1-' . $run], ['hisn', '2']] as [$k, $i]) {
+foreach ([['stories', 'nuh'], ['stories', 'new-story-' . $run], ['story_media', 'nuh'], ['quiz_kids', 'q1-' . $run], ['hisn', '2'], ['occasions', 'eid-fitr']] as [$k, $i]) {
     req('POST', "/admin/content/{$k}/{$i}/restore", null, $tadm);
 }

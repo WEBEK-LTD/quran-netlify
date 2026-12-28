@@ -18,7 +18,8 @@ export const ANDROID_BUDGET = 160;     // AlarmManager allows ~500 per app; stay
 export const DEFAULT_DAYS = 10;
 
 // Notification ids (32-bit ints, stable per day/slot so a re-plan replaces them):
-//   1 000 000 + dayNumber × 20 + slot     slot 0–4 prayer, 5–9 reminder, 10 daily ayah, 11 daily ward
+//   1 000 000 + dayNumber × 20 + slot     slot 0–4 prayer, 5–9 reminder, 10 daily ayah, 11 daily ward,
+//                                         12 occasion greeting, 13 fasting reminder (for the next day)
 //   2 000 000 000                         snooze (one at a time)
 //   2 000 000 001                         «send a test notification» (settings)
 export const ID_BASE = 1_000_000;
@@ -96,6 +97,12 @@ export const DEFAULT_SETTINGS = {
   breakthrough: true,                   // iOS: time-sensitive, so the adhan is not held back by a notification summary; the user can turn it off here or in iOS settings
   wird: null,                           // daily-ward reminder: null = on when a daily ward is set (Hifz page), else the choice
   wirdTime: '20:00',                    // device wall clock
+  occasions: true,                      // greeting on the day of an occasion (Eid, Ramadan, Arafah…)
+  occasionTime: '09:00',                // device wall clock
+  fastMonThu: true,                     // «غدًا صيام الإثنين / الخميس» the evening before
+  fastWhite: true,                      // the white days (13–15 of each Hijri month)
+  fastSpecial: true,                    // Arafah, Ashura, Tasu'a, the six of Shawwal, the eve of Ramadan
+  fastTime: '21:00',                    // device wall clock, the evening before
   days: DEFAULT_DAYS,
 };
 
@@ -106,6 +113,9 @@ export function normalizeSettings(s) {
   if (!REMINDER_CHOICES.includes(+o.reminder)) o.reminder = 0; else o.reminder = +o.reminder;
   if (!/^\d{2}:\d{2}$/.test(o.dailyAyahTime)) o.dailyAyahTime = DEFAULT_SETTINGS.dailyAyahTime;
   if (!/^\d{2}:\d{2}$/.test(o.wirdTime)) o.wirdTime = DEFAULT_SETTINGS.wirdTime;
+  if (!/^\d{2}:\d{2}$/.test(o.occasionTime)) o.occasionTime = DEFAULT_SETTINGS.occasionTime;
+  if (!/^\d{2}:\d{2}$/.test(o.fastTime)) o.fastTime = DEFAULT_SETTINGS.fastTime;
+  ['occasions', 'fastMonThu', 'fastWhite', 'fastSpecial'].forEach(k => { o[k] = !!o[k]; });
   o.wird = o.wird === null || o.wird === undefined ? null : !!o.wird;
   o.days = Math.min(14, Math.max(1, Math.round(+o.days) || DEFAULT_DAYS));
   o.enabled = !!o.enabled; o.dailyAyah = !!o.dailyAyah; o.breakthrough = !!o.breakthrough;
@@ -139,9 +149,12 @@ export function effectiveMode(settings, alarms, prayer) {
  * @param {number}   o.limit          max entries (IOS_BUDGET / ANDROID_BUDGET)
  * @param {object}   [o.ward]         { set: bool, doneDate: 'YYYY-MM-DD' } — the daily ward (Hifz page);
  *                                    no reminder on a day the ward is already done
+ * @param {function} [o.occasionsFor] (dateParts) → { greet: any|null, fastTomorrow: any|null } — the occasion
+ *                                    greeting of that day and the fast of the next day (src/calendar.js); the
+ *                                    member's choices (settings.occasions / fast*) are applied by the caller
  * @returns {Array<{id, kind, at, prayer?, mode?, minutesBefore?, time?, date, payload?}>}
  */
-export function buildPlan({ now, settings, alarms, city, getTimes, dailyAyahFor, deviceTz = '', limit, ward = null }) {
+export function buildPlan({ now, settings, alarms, city, getTimes, dailyAyahFor, deviceTz = '', limit, ward = null, occasionsFor = null }) {
   const s = normalizeSettings(settings);
   const out = [];
   const minLead = 5000;   // never schedule something due in < 5 s
@@ -189,6 +202,24 @@ export function buildPlan({ now, settings, alarms, city, getTimes, dailyAyahFor,
       const at = zonedTimeToMs(day, s.wirdTime, deviceTz);
       if (!(at > now + minLead)) continue;
       out.push({ id: planId(day, 11), kind: 'wird', at, date: dateKey(day) });
+    }
+  }
+
+  if (occasionsFor) {
+    const start = zonedDate(deviceTz, now);
+    for (let i = 0; i < s.days; i++) {
+      const day = addDays(start, i);
+      let o = null;
+      try { o = occasionsFor(day); } catch { o = null; }
+      if (!o) continue;
+      if (o.greet && s.occasions) {
+        const at = zonedTimeToMs(day, s.occasionTime, deviceTz);
+        if (at > now + minLead) out.push({ id: planId(day, 12), kind: 'occasion', at, date: dateKey(day), payload: o.greet });
+      }
+      if (o.fastTomorrow) {
+        const at = zonedTimeToMs(day, s.fastTime, deviceTz);
+        if (at > now + minLead) out.push({ id: planId(day, 13), kind: 'fast', at, date: dateKey(day), payload: o.fastTomorrow });
+      }
     }
   }
 

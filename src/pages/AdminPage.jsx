@@ -18,6 +18,7 @@ import LogTab from './admin/LogTab';
 import ProphetsTab from './admin/ProphetsTab';
 import QuizTab from './admin/QuizTab';
 import AdhkarTab from './admin/AdhkarTab';
+import OccasionsTab from './admin/OccasionsTab';
 import VisitorsTab from './admin/VisitorsTab';
 
 const TABS = [
@@ -29,6 +30,7 @@ const TABS = [
   { id: 'broadcasts',   icon: 'bell',   label: 'الإشعارات' },
   { id: 'quiz',         icon: 'quiz',   label: 'المسابقات' },
   { id: 'adhkar',       icon: 'book',   label: 'الأذكار' },
+  { id: 'occasions',    icon: 'calendar', label: 'المناسبات' },
   { id: 'settings',     icon: 'gear',   label: 'الإعدادات' },
   { id: 'integrations', icon: 'key',    label: 'التكاملات' },
   { id: 'support',      icon: 'chat',   label: 'الدعم' },
@@ -167,6 +169,7 @@ export default function AdminPage({ defaultTab }) {
         {tab === 'broadcasts'   && <BroadcastsTab/>}
         {tab === 'quiz'         && <QuizTab/>}
         {tab === 'adhkar'       && <AdhkarTab/>}
+        {tab === 'occasions'    && <OccasionsTab/>}
         {tab === 'settings'     && <SettingsTab/>}
         {tab === 'integrations' && <IntegrationsTab/>}
         {tab === 'support'      && <SupportTab onRead={refreshUnread} unread={unread}/>}

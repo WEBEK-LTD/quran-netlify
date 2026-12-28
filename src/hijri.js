@@ -112,3 +112,29 @@ export function formatHijri(date = new Date(), lang = 'ar', { year = true, era =
 export function hijriYear(date = new Date(), lang = 'ar') {
   return num(hijriParts(date).y, lang);
 }
+
+// ── the other way: Hijri → civil date ────────────────────────────────────────
+const dateOfMjd = (mjd) => {
+  const u = new Date((mjd - 40588) * 86400000);
+  return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate());
+};
+const tabularMjd = (y, m, d) =>   // arithmetic calendar, inverse of tabular()
+  d + Math.ceil(29.5 * (m - 1)) + (y - 1) * 354 + Math.floor((3 + 11 * y) / 30) + 1948439 - 2400000;
+
+/** MJD of day 1 of a Hijri month, before the member's adjustment. */
+function monthStartMjd(y, m) {
+  const i = (y - FIRST_YEAR) * 12 + (m - 1);
+  if (i >= 0 && i < STARTS.length - 1) return STARTS[i];
+  return tabularMjd(y, m, 1);
+}
+
+/** Number of days (29 or 30) of a Hijri month. */
+export function hijriMonthLength(y, m) {
+  const ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1;
+  return monthStartMjd(ny, nm) - monthStartMjd(y, m);
+}
+
+/** Local civil Date (midnight) of a Hijri day, with the member's adjustment (the inverse of hijriParts). */
+export function hijriToDate(y, m, d, adjust = hijriAdjustment()) {
+  return dateOfMjd(monthStartMjd(y, m) + (d - 1) - adjust);
+}

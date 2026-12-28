@@ -15,6 +15,7 @@ import { useAuth, displayNameOf } from '../hooks/useAuth';
 import { useStore } from '../store';
 import { useTr, num, surahName, intlLocale, isRtl } from '../l10n';
 import { formatHijri, hijriAdjustment } from '../hijri';
+import { NextOccasion } from '../components/OccasionBar';
 import { coreTr } from '../locales/core';
 import { SURAHS_META } from '../data';
 import { onPrayChange } from '../prayerPrefs';
@@ -98,6 +99,7 @@ export default function AppHome() {
             {name ? tr('السلام عليكم، {name}', { name }) : tr('السلام عليكم')}
           </p>
           <p className={styles.hijri}>{dates.hijri}</p>
+          <NextOccasion />
           <p className={styles.greg}>{dates.greg}{dates.greg.trim() && ' · '}{hour < 12 ? tr('صباح الخير') : tr('مساء الخير')}</p>
         </div>
         <button type="button" className={styles.search} onClick={openPalette} aria-label={tr('ابحث عن سورة أو ميزة…')}>

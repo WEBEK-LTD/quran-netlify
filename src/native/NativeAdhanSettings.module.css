@@ -29,3 +29,6 @@
 .status { margin: 0; display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: .9rem; line-height: 1.7; }
 .link { background: none; border: 0; padding: 0; color: var(--gold); text-decoration: underline; font: inherit; cursor: pointer; }
 .small { display: block; color: var(--muted); font-size: .8rem; margin-top: 4px; line-height: 1.6; }
+
+/* a choice under the row above it (the kinds of fasting reminder) */
+.sub { padding-inline-start: 18px; font-size: .92rem; color: var(--muted); }

@@ -38,7 +38,9 @@ import PrivacyPage     from './pages/PrivacyPage';
 import TermsPage       from './pages/TermsPage';
 import DeleteDataPage  from './pages/DeleteDataPage';
 const ChildSafetyPage = lazy(() => import('./pages/ChildSafetyPage'));
+import { OccasionGreeting } from './components/OccasionBar';
 const AppPage = lazy(() => import('./pages/AppPage'));
+const CalendarPage = lazy(() => import('./pages/CalendarPage'));
 import NotFoundPage    from './pages/NotFoundPage';
 const RadioPage = lazy(() => import('./pages/RadioPage'));
 const ProphetsPage = lazy(() => import('./pages/ProphetsPage'));
@@ -114,7 +116,7 @@ function FullLayout({ children, footer = true }) {
     <>
       <SiteHeader />
       {/* app: keyed by route so each screen enters with a short transition; no website footer */}
-      <main id="main" className={styles.fullPage} key={NATIVE ? pathname : undefined}>{children}</main>
+      <main id="main" className={styles.fullPage} key={NATIVE ? pathname : undefined}><OccasionGreeting />{children}</main>
       {footer && !NATIVE && <SiteFooter />}
     </>
   );
@@ -271,6 +273,7 @@ export default function App() {
         <Route path="/delete-data"  element={<FullLayout><DeleteDataPage /></FullLayout>} />
         <Route path="/child-safety" element={<FullLayout><ChildSafetyPage /></FullLayout>} />
         <Route path="/app"          element={<FullLayout><AppPage /></FullLayout>} />
+        <Route path="/calendar"     element={<FullLayout><CalendarPage /></FullLayout>} />
         <Route path="/prayer-times" element={<FullLayout><PrayerTimesPage /></FullLayout>} />
         <Route path="/qibla"        element={<FullLayout><QiblaPage /></FullLayout>} />
         <Route path="/adhkar"       element={<FullLayout><AdhkarPage /></FullLayout>} />

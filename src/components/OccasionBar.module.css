@@ -1,0 +1,16 @@
+.bar { position: relative; display: flex; align-items: center; gap: 14px; margin: 12px auto 0; width: min(1180px, calc(100% - 32px)); padding: 12px 52px 12px 14px; border-radius: 18px; border: var(--bw) solid var(--line2); background: linear-gradient(135deg, var(--hl), var(--surface)); box-shadow: 0 8px 24px var(--glow); }
+:global([dir="rtl"]) .bar { padding: 12px 14px 12px 52px; }
+.bar :global(.nq-badge8) { flex: none; }
+.eid { border-color: var(--gold); }
+.text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.text b { font-family: var(--f-title); font-size: 1.2rem; color: var(--gold); line-height: 1.35; }
+.text span { color: var(--muted); font-size: .92rem; line-height: 1.7; }
+.more { flex: none; color: var(--gold); font-weight: 600; font-size: .88rem; text-decoration: underline; text-underline-offset: 3px; }
+.close { position: absolute; top: 8px; inset-inline-end: 8px; width: 36px; height: 36px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); display: grid; place-items: center; }
+.close:hover { color: var(--gold); background: var(--raise); }
+.next { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); font-size: .86rem; font-weight: 600; }
+.next :global(svg) { width: 1em; height: 1em; }
+@media (max-width: 640px) {
+  .bar { width: calc(100% - 24px); align-items: flex-start; }
+  .more { display: none; }
+}

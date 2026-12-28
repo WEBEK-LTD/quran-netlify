@@ -134,3 +134,5 @@ a.tadh:hover .tadhHint { text-decoration:underline; text-underline-offset:5px; }
 .appBadges { position:relative; }
 .appMore { justify-self:start; color:var(--gold); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 @media (max-width:640px) { .appCard { padding:22px 18px; gap:16px; } }
+
+.heroNext { margin-top: 10px; justify-content: center; }

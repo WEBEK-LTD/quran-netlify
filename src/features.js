@@ -25,6 +25,7 @@ export const FEATURE_GROUPS = [
     { key: 'qibla', path: '/qibla', icon: 'compass', title: 'القبلة', desc: 'اتجاه الكعبة المشرّفة من موقعك' },
     { key: 'adhkar', path: '/adhkar', icon: 'moon', title: 'الأذكار والأدعية', desc: 'الصباح والمساء والنوم وبعد الصلاة' },
     { key: 'tasbih', path: '/tasbih', icon: 'beads', title: 'السبحة', desc: 'عدّاد تسبيح بأهداف يومية' },
+    { key: 'calendar', path: '/calendar', icon: 'calendar', title: 'التقويم الهجري', desc: 'السنة الهجرية والميلادية، والمناسبات وأيام الصيام' },
     { key: 'hadith', path: '/hadith', icon: 'scroll', title: 'الأحاديث', desc: 'الصحيحان والسنن والأربعون النووية، بدرجة كل حديث' },
   ]},
   { id: 'hifz', title: 'الحفظ والختمات', items: [

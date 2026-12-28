@@ -1,0 +1,91 @@
+/* ─── التقويم الهجري والميلادي (/calendar) ──────────────────────────────────── */
+.page { padding-bottom: 24px; }
+.wrap { padding-top: 28px; display: grid; gap: 28px; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: calc(var(--header-h, 64px) + 6px); z-index: 5; padding: 10px; margin: -10px; border-radius: 18px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); }
+.year { display: flex; align-items: center; gap: 10px; }
+.year b { font-family: var(--f-title); font-size: 1.35rem; min-width: 110px; text-align: center; }
+/* the chevron icon points down */
+.prev { transform: rotate(-90deg); }
+.next { transform: rotate(90deg); }
+:global([dir="ltr"]) .prev { transform: rotate(90deg); }
+:global([dir="ltr"]) .next { transform: rotate(-90deg); }
+
+.sec { display: grid; gap: 14px; }
+.title { font-family: var(--f-title); font-weight: 700; font-size: clamp(1.35rem, 2.4vw, 1.7rem); margin: 0; }
+.link { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+
+/* occasions of the year */
+.occList { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.occ { width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 18px; text-align: start; color: inherit; font: inherit; cursor: pointer; }
+.occ:hover { border-color: var(--line2); }
+.occDate { flex: none; width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; align-content: center; background: var(--hl); color: var(--gold); border: var(--bw) solid var(--line2); }
+.occDate b { font-size: 1.35rem; line-height: 1; }
+.occDate small { font-size: .66rem; margin-top: 3px; text-align: center; line-height: 1.2; }
+.occText { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.occText b { font-family: var(--f-title); font-size: 1.1rem; line-height: 1.35; }
+.occText small { color: var(--muted); font-size: .84rem; }
+.occWhen { flex: none; display: grid; justify-items: end; gap: 4px; color: var(--muted); font-size: .8rem; text-align: end; }
+.k_eid .occDate { background: var(--gold); color: var(--bg); }
+.occNow { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+.occNow .occWhen { color: var(--gold); font-weight: 700; }
+.occPast { opacity: .55; }
+.tagFast, .tagNo, .tagRam { font-style: normal; font-size: .72rem; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.tagFast { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.tagNo { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.tagRam { color: var(--gold); background: var(--hl); }
+
+/* legend */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: .84rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 14px; border-radius: 5px; display: inline-block; }
+.lgOcc { background: var(--hl); border: 2px solid var(--gold); }
+.lgFast { background: color-mix(in srgb, var(--ok) 22%, transparent); }
+.lgNo { background: color-mix(in srgb, var(--danger) 18%, transparent); }
+.lgRam { background: color-mix(in srgb, var(--gold) 18%, transparent); }
+.lgToday { background: var(--gold); }
+
+/* months */
+.months { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.month { padding: 14px; border-radius: 20px; display: grid; gap: 10px; align-content: start; }
+.month header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.month h3 { margin: 0; font-family: var(--f-title); font-size: 1.25rem; color: var(--gold); }
+.month header small { color: var(--muted); font-size: .8rem; }
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.wd { text-align: center; color: var(--faint); font-size: .7rem; padding-bottom: 4px; }
+.day { aspect-ratio: 1 / 1.05; min-width: 0; border: var(--bw) solid transparent; border-radius: 10px; background: transparent; color: inherit; display: grid; place-items: center; align-content: center; gap: 0; padding: 0; font: inherit; cursor: pointer; line-height: 1.1; }
+.day:hover { border-color: var(--line2); }
+.day b { font-size: .98rem; font-weight: 600; }
+.day small { font-size: .6rem; color: var(--faint); white-space: nowrap; overflow: hidden; max-width: 100%; }
+.dRam { background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.dFast { background: color-mix(in srgb, var(--ok) 16%, transparent); }
+.dNo { background: color-mix(in srgb, var(--danger) 13%, transparent); }
+.dOcc { border-color: var(--gold); }
+.dOcc b { color: var(--gold); }
+.dToday { background: var(--gold); border-color: var(--gold); }
+.dToday b, .dToday small { color: var(--bg); }
+
+.note { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); font-size: .9rem; margin: 0; }
+.note > :global(svg) { flex: none; color: var(--gold); margin-top: 3px; }
+
+/* day details */
+.scrim { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .45); display: grid; place-items: center; padding: 20px; }
+.sheet { position: relative; width: min(460px, 100%); max-height: 85vh; overflow: auto; padding: 24px 22px 22px; border-radius: 22px; display: grid; gap: 12px; }
+.sheet h2 { margin: 0; font-family: var(--f-title); font-size: 1.5rem; padding-inline-end: 48px; }
+.close { position: absolute; top: 14px; inset-inline-end: 14px; }
+.sheetSub { margin: 0; color: var(--muted); }
+.sheetOcc { padding: 12px 14px; border-radius: 14px; background: var(--hl); display: grid; gap: 4px; }
+.sheetOcc b { color: var(--gold); font-family: var(--f-title); font-size: 1.15rem; }
+.sheetOcc p { margin: 0; line-height: 1.8; font-size: .92rem; }
+.sheetFast { display: grid; gap: 4px; }
+.sheetFast b { color: var(--ok); }
+.sheetFast ul { margin: 0; padding-inline-start: 20px; color: var(--muted); }
+.sheet .tagNo, .sheet .tagRam { justify-self: start; font-size: .88rem; padding: 6px 12px; margin: 0; }
+
+@media (max-width: 640px) {
+  .bar { position: static; margin: 0; padding: 0; background: none; backdrop-filter: none; }
+  .months { grid-template-columns: 1fr; }
+  .occList { grid-template-columns: 1fr; }
+  .scrim { align-items: end; padding: 0; }
+  .sheet { width: 100%; border-radius: 22px 22px 0 0; padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+}

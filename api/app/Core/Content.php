@@ -22,6 +22,7 @@ final class Content
         'quiz_kids' => [],
         'quiz_adults' => [],
         'hisn' => ['title'],
+        'occasions' => [],
     ];
 
     /** Largest `data` (JSON, bytes). The request body itself is capped at Request::MAX_BODY. */
@@ -66,6 +67,9 @@ final class Content
         if ($kind === 'hisn') {
             self::validateHisn($data);
         }
+        if ($kind === 'occasions') {
+            self::validateOccasion($data);
+        }
         if ($kind === 'stories') {
             foreach (['sections', 'refs'] as $list) {
                 if (isset($data[$list]) && (!is_array($data[$list]) || ($data[$list] !== [] && !array_is_list($data[$list])))) {
@@ -101,6 +105,46 @@ final class Content
             }
             if (isset($x['source']) && (!is_string($x['source']) || mb_strlen($x['source']) > 500)) {
                 throw ApiError::validation(["data.items.$i.source" => "مصدر الذكر رقم $n غير صالح."]);
+            }
+        }
+    }
+
+    /**
+     * occasions (التقويم والتهاني وتذكير الصيام): m 1–12, d 1–30, len 1–30 or 'month', greetDays 1–10,
+     * kind, fast, greet; texts name/title/body/note/eveTitle/eveBody = [ar, en, tr, fr, ur, id].
+     */
+    private static function validateOccasion(array $d): void
+    {
+        foreach (['m' => '١٢', 'd' => '٣٠', 'greetDays' => '١٠'] as $f => $label) {
+            $max = (int) strtr($label, ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3']);
+            if (isset($d[$f]) && (!is_int($d[$f]) || $d[$f] < 1 || $d[$f] > $max)) {
+                throw ApiError::validation(["data.$f" => "قيمة غير صالحة (من ١ إلى $label)."]);
+            }
+        }
+        if (isset($d['len']) && $d['len'] !== 'month' && (!is_int($d['len']) || $d['len'] < 1 || $d['len'] > 30)) {
+            throw ApiError::validation(['data.len' => 'المدة من ١ إلى ٣٠ يوماً.']);
+        }
+        if (isset($d['kind']) && !in_array($d['kind'], ['eid', 'season', 'fast', 'memory', 'reminder', 'recurring'], true)) {
+            throw ApiError::validation(['data.kind' => 'نوع غير معروف.']);
+        }
+        if (isset($d['fast']) && $d['fast'] !== null && !in_array($d['fast'], ['sunnah', 'forbidden'], true)) {
+            throw ApiError::validation(['data.fast' => 'قيمة الصيام غير صالحة.']);
+        }
+        if (isset($d['greet']) && !is_bool($d['greet'])) {
+            throw ApiError::validation(['data.greet' => 'قيمة غير صالحة.']);
+        }
+        foreach (['name', 'title', 'body', 'note', 'eveTitle', 'eveBody'] as $f) {
+            if (!isset($d[$f])) {
+                continue;
+            }
+            $v = $d[$f];
+            if (!is_array($v) || !array_is_list($v) || count($v) > 6) {
+                throw ApiError::validation(["data.$f" => 'يجب أن يكون قائمة نصوص باللغات الست.']);
+            }
+            foreach ($v as $t) {
+                if (!is_string($t) || mb_strlen($t) > 800) {
+                    throw ApiError::validation(["data.$f" => 'نص غير صالح أو أطول من ٨٠٠ حرف.']);
+                }
             }
         }
     }

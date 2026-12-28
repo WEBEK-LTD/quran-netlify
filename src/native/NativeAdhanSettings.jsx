@@ -207,6 +207,32 @@ export default function NativeAdhanSettings(props) {
             onChange={e => e.target.value && writeSettings({ wirdTime: e.target.value })} />
         </span>
       </div>
+      {/* occasions and fasting days (src/calendar.js) */}
+      <div className={styles.field}>
+        <span>{tr('تهنئة المناسبات')}
+          <small className={styles.small}>{tr('رمضان والعيدان ويوم عرفة ورأس السنة الهجرية، صباح يوم المناسبة.')}</small>
+        </span>
+        <span className={styles.inline}>
+          <button type="button" role="switch" className={styles.tog} aria-checked={s.occasions}
+            aria-label={tr('تهنئة المناسبات')} onClick={() => writeSettings({ occasions: !s.occasions })} />
+          <input type="time" value={s.occasionTime} disabled={!s.occasions} aria-label={tr('وقت تهنئة المناسبات')}
+            onChange={e => e.target.value && writeSettings({ occasionTime: e.target.value })} />
+        </span>
+      </div>
+      <div className={styles.field}>
+        <span>{tr('تذكير بالصيام')}
+          <small className={styles.small}>{tr('يصلك مساء اليوم السابق للصيام.')}</small>
+        </span>
+        <input type="time" value={s.fastTime} disabled={!(s.fastMonThu || s.fastWhite || s.fastSpecial)} aria-label={tr('وقت تذكير الصيام')}
+          onChange={e => e.target.value && writeSettings({ fastTime: e.target.value })} />
+      </div>
+      {[['fastMonThu', 'صيام الإثنين والخميس'], ['fastWhite', 'الأيام البيض (١٣ و١٤ و١٥ من كل شهر هجري)'], ['fastSpecial', 'يوم عرفة وعاشوراء وتاسوعاء والستّ من شوال وأول رمضان']].map(([k, label]) => (
+        <div key={k} className={`${styles.field} ${styles.sub}`}>
+          <span>{tr(label)}</span>
+          <button type="button" role="switch" className={styles.tog} aria-checked={s[k]}
+            aria-label={tr(label)} onClick={() => writeSettings({ [k]: !s[k] })} />
+        </div>
+      ))}
     </>
   );
 
