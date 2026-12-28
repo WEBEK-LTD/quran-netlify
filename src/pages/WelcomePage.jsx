@@ -143,6 +143,7 @@ export default function WelcomePage() {
             <div className={styles.appText}>
               <h2 id="home-app">{tr('نور القرآن على جوالك')}</h2>
               <p>{tr('المصحف والتلاوات ومواقيت الصلاة مع الأذان والقبلة والأذكار والغرف الصوتية، في تطبيق مجاني على iPhone وAndroid بلا إعلانات.')}</p>
+              <Link to="/app" className={styles.appMore}>{tr('كل ما يقدّمه التطبيق')}</Link>
             </div>
             <StoreBadges className={styles.appBadges} />
           </div>

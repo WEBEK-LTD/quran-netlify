@@ -1,0 +1,65 @@
+/* ─── «حمّل التطبيق» (/app) ─────────────────────────────────────────────────── */
+.page { padding-bottom: 24px; }
+.wrap { padding-top: 36px; display: grid; gap: 48px; }
+.heroBadges { justify-content: center; }
+
+.sec { display: grid; gap: 16px; }
+.title { font-family: var(--f-title); font-weight: 700; font-size: clamp(1.5rem, 2.6vw, 1.9rem); line-height: 1.3; display: flex; align-items: center; gap: 14px; margin: 0; }
+.title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line2), transparent); }
+:global([dir="rtl"]) .title::after { background: linear-gradient(270deg, var(--line2), transparent); }
+.lead { color: var(--muted); margin: -6px 0 0; }
+.link { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+
+/* QR: for visitors on a computer */
+.qr { position: relative; overflow: hidden; display: flex; align-items: center; gap: 26px; padding: 26px 30px; }
+.qr > :global(.nq-pattern) { position: absolute; }
+.qr > :not(:global(.nq-pattern)) { position: relative; }
+.qrImg { flex: none; width: 148px; height: 148px; border-radius: 16px; background: #fff; padding: 10px; box-shadow: 0 8px 24px var(--glow); }
+.qrText { display: grid; gap: 6px; }
+.qrText h2 { font-family: var(--f-title); font-size: clamp(1.2rem, 2.4vw, 1.5rem); margin: 0; }
+.qrText p { margin: 0; color: var(--muted); max-width: 60ch; }
+
+/* screenshots: a row that scrolls sideways */
+.shots { list-style: none; margin: 0 -20px; padding: 4px 20px 12px; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.shots li { flex: none; scroll-snap-align: start; }
+.shots figure { margin: 0; display: grid; gap: 8px; justify-items: center; }
+.shots img { width: 200px; height: auto; aspect-ratio: 480 / 1044; border-radius: 22px; border: var(--bw) solid var(--line2); background: var(--surface); box-shadow: 0 10px 26px var(--glow); }
+.shots figcaption { color: var(--muted); font-size: .9rem; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card { display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: 20px; }
+.card :global(.nq-badge8) { flex: none; filter: drop-shadow(0 6px 14px var(--glow)); }
+.cText { display: grid; gap: 4px; min-width: 0; }
+.cText b { font-family: var(--f-title); font-size: 1.2rem; line-height: 1.35; }
+.cText small { color: var(--muted); font-size: .9rem; line-height: 1.7; }
+
+.req { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.req > div { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 18px; }
+.req > div > :global(svg) { color: var(--gold); width: 26px; height: 26px; flex: none; }
+.req span { display: grid; gap: 2px; }
+.req b { font-size: 1.05rem; }
+.req small { color: var(--muted); }
+
+.faq { display: grid; gap: 10px; }
+.faq details { border-radius: 18px; padding: 0 18px; }
+.faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; font-weight: 700; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary :global(svg) { flex: none; color: var(--faint); transition: transform .2s; }
+.faq details[open] summary :global(svg) { transform: rotate(45deg); color: var(--gold); }
+.faq p { margin: 0 0 16px; color: var(--muted); line-height: 1.8; }
+
+.end { position: relative; overflow: hidden; display: grid; justify-items: center; gap: 14px; padding: 32px 20px; text-align: center; }
+.end > :global(.nq-pattern) { position: absolute; }
+.end > :not(:global(.nq-pattern)) { position: relative; }
+.end h2 { font-family: var(--f-title); font-size: 1.6rem; margin: 0; }
+.end :global(.nq-badge8) { filter: drop-shadow(0 8px 18px var(--glow)); }
+
+/* a phone opens the store itself: no QR there */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .qr { display: none; }
+}
+@media (max-width: 640px) {
+  .wrap { gap: 40px; }
+  .shots img { width: 168px; }
+  .title::after { display: none; }
+}

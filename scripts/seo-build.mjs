@@ -301,11 +301,11 @@ function topBar(t, langHref) {
 }
 
 function footer(t, mdHref) {
-  const links = ['/', '/help', '/privacy', '/terms', '/child-safety'].map(h => `<a href="${h}" data-app>${esc(t.sections[h])}</a>`).join('');
+  const links = ['/', '/app', '/help', '/privacy', '/terms', '/child-safety'].map(h => `<a href="${h}" data-app>${esc(t.sections[h])}</a>`).join('');
   return `<footer class="foot"><div class="wrap">
 <p>${esc(t.footer.text)}${mdHref ? ` · <a href="${esc(mdHref)}" type="text/markdown">${esc(t.md)}</a>` : ''}</p>
 <p>${esc(t.footer.free)}</p>
-<nav aria-label="${esc(t.brand)}">${links}<a href="/llms.txt">llms.txt</a></nav>
+<nav aria-label="${esc(t.brand)}">${links}</nav>
 <nav aria-label="App"><a href="https://apps.apple.com/app/id6838880172" rel="noopener">App Store</a><a href="https://play.google.com/store/apps/details?id=net.nuralquran.app" rel="noopener">Google Play</a></nav>
 </div></footer>`;
 }
@@ -545,7 +545,7 @@ async function appRouteCopies() {
 }
 
 // ── sitemaps, llms.txt, _headers ───────────────────────────────────────────
-const SITEMAP_PAGES = ['/', '/reader', '/listen', '/tafsir', '/prayer-times', '/qibla', '/adhkar', '/tasbih', '/radio', '/daily-ayah', '/hifz', '/khatma-group', '/search', '/ijaza', '/docs', '/help', '/privacy', '/terms', '/child-safety'];
+const SITEMAP_PAGES = ['/', '/reader', '/listen', '/tafsir', '/prayer-times', '/qibla', '/adhkar', '/tasbih', '/radio', '/daily-ayah', '/hifz', '/khatma-group', '/search', '/ijaza', '/docs', '/help', '/app', '/privacy', '/terms', '/child-safety'];
 const PRIORITY = { '/': '1.0', '/reader': '0.9', '/listen': '0.8', '/tafsir': '0.8', '/prayer-times': '0.8', '/adhkar': '0.8', '/daily-ayah': '0.7', '/privacy': '0.3', '/terms': '0.3', '/child-safety': '0.3' };
 
 function xmlAlternates(pairs) {
@@ -622,6 +622,7 @@ ${app}
 - [Sitemap](${SITE}/sitemap.xml)
 - [Privacy policy](${SITE}/privacy)
 - [Terms of use](${SITE}/terms)
+- [Get the app (iPhone, iPad, Android)](${SITE}/app)
 - [Child safety standards](${SITE}/child-safety)
 `;
 

@@ -38,6 +38,7 @@ import PrivacyPage     from './pages/PrivacyPage';
 import TermsPage       from './pages/TermsPage';
 import DeleteDataPage  from './pages/DeleteDataPage';
 const ChildSafetyPage = lazy(() => import('./pages/ChildSafetyPage'));
+const AppPage = lazy(() => import('./pages/AppPage'));
 import NotFoundPage    from './pages/NotFoundPage';
 const RadioPage = lazy(() => import('./pages/RadioPage'));
 const ProphetsPage = lazy(() => import('./pages/ProphetsPage'));
@@ -269,6 +270,7 @@ export default function App() {
         <Route path="/terms"        element={<FullLayout><TermsPage /></FullLayout>} />
         <Route path="/delete-data"  element={<FullLayout><DeleteDataPage /></FullLayout>} />
         <Route path="/child-safety" element={<FullLayout><ChildSafetyPage /></FullLayout>} />
+        <Route path="/app"          element={<FullLayout><AppPage /></FullLayout>} />
         <Route path="/prayer-times" element={<FullLayout><PrayerTimesPage /></FullLayout>} />
         <Route path="/qibla"        element={<FullLayout><QiblaPage /></FullLayout>} />
         <Route path="/adhkar"       element={<FullLayout><AdhkarPage /></FullLayout>} />

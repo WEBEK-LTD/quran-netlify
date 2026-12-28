@@ -25,3 +25,6 @@ console.log(`app web assets: ${n} adhan recording(s) copied into dist/`);
 // nuralquran.net the first time it is opened and keeps it (src/mushaf/madani.js).
 rmSync(resolve(dist, 'mushaf'), { recursive: true, force: true });
 console.log('app web assets: dist/mushaf left out (served from the website)');
+// The «حمّل التطبيق» page (/app) is website-only: its screenshots and QR code stay out of the app.
+rmSync(resolve(dist, 'app-shots'), { recursive: true, force: true });
+rmSync(resolve(dist, 'brand', 'app-qr.svg'), { force: true });

@@ -381,7 +381,7 @@ export function SiteFooter() {
           <p style={{ color: 'var(--muted)', fontSize: '.92rem', maxWidth: '40ch' }}>{tr('مجاني لوجه الله، بلا إعلانات. نسأل الله القبول.')}</p>
           <div><LangSwitcher /></div>
           {!isNative() && <div style={{ display: 'grid', gap: 8, marginTop: 6 }}>
-            <h4 style={{ margin: 0 }}>{tr('حمّل التطبيق')}</h4>
+            <h4 style={{ margin: 0 }}><Link to="/app">{tr('حمّل التطبيق')}</Link></h4>
             <StoreBadges size="sm" />
           </div>}
         </div>
