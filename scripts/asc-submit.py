@@ -21,12 +21,12 @@ VERSION, BUILD = os.environ['APP_VERSION'], os.environ['BUILD_NUMBER']
 REPLACE = os.environ.get('REPLACE') == '1'   # swap the build of a version that is waiting for review
 
 WHATS_NEW = {
-    "ar": "• المصحف: عرض «صفحة كاملة» كما في المطبوع، مع ملء الشاشة والتكبير، ومصاحف جديدة: التركي، والهندي الباكستاني (١٣ سطرًا)، وورش، وقالون.\n• الأذكار: حصن المسلم كاملًا مع فهرس وبحث.\n• المسابقات: أكثر من ٥٠٠ سؤال للكبار وأكثر من ٥٠٠ للأطفال، دون تكرار.\n• زر لإغلاق مشغّل التلاوة على الهاتف.\n• تحسينات وإصلاحات.",
-    "en": "• Mushaf: a «Full page» view as in print, with full screen and zoom, and new mushafs: Turkish, Indo-Pak (13 lines), Warsh and Qalun.\n• Adhkar: the whole of Hisn al-Muslim, with an index and search.\n• Quiz: more than 500 questions for adults and more than 500 for children, without repeats.\n• A button to close the recitation player on phones.\n• Improvements and fixes.",
-    "tr": "• Mushaf: basılı gibi «Tam sayfa» görünümü, tam ekran ve yakınlaştırma; yeni mushaflar: Türkiye, Hint-Pakistan (13 satır), Verş ve Kālûn.\n• Zikirler: dizin ve arama ile Hisnü'l-Müslim'in tamamı.\n• Bilgi yarışması: yetişkinler için 500'den fazla, çocuklar için 500'den fazla soru, tekrarsız.\n• Telefonda tilavet oynatıcısını kapatma düğmesi.\n• İyileştirmeler ve düzeltmeler.",
-    "fr": "• Mushaf : une vue « Page entière » comme à l'imprimé, avec plein écran et zoom, et de nouveaux mushafs : turc, indo-pakistanais (13 lignes), Warsh et Qalun.\n• Adhkar : tout Hisn al-Muslim, avec index et recherche.\n• Quiz : plus de 500 questions pour les adultes et plus de 500 pour les enfants, sans répétition.\n• Un bouton pour fermer le lecteur de récitation sur téléphone.\n• Améliorations et corrections.",
-    "ur": "• مصحف: چھپے ہوئے نسخے جیسا «پورا صفحہ» منظر، پوری اسکرین اور زوم کے ساتھ، اور نئے مصاحف: ترکی، انڈو پاک (13 سطری)، ورش اور قالون۔\n• اذکار: پوری حصن المسلم، فہرست اور تلاش کے ساتھ۔\n• کوئز: بڑوں کے لیے 500 سے زیادہ اور بچوں کے لیے 500 سے زیادہ سوالات، بغیر تکرار کے۔\n• فون پر تلاوت پلیئر بند کرنے کا بٹن۔\n• بہتریاں اور اصلاحات۔",
-    "id": "• Mushaf: tampilan «Halaman penuh» seperti cetakan, dengan layar penuh dan zoom, serta mushaf baru: Turki, India-Pakistan (13 baris), Warsy, dan Qalun.\n• Dzikir: Hisnul Muslim lengkap dengan indeks dan pencarian.\n• Kuis: lebih dari 500 soal untuk dewasa dan lebih dari 500 untuk anak-anak, tanpa pengulangan.\n• Tombol untuk menutup pemutar tilawah di ponsel.\n• Peningkatan dan perbaikan.",
+    "ar": "• التقويم الهجري والميلادي للسنة كاملة بكل المناسبات الإسلامية، مع محوّل للتاريخ.\n• تهنئة يوم العيد والمناسبة، تشاركها صورةً باسمك.\n• إمساكية رمضان لمدينتك.\n• تذكيرات تختارها: صيام الإثنين والخميس والأيام البيض وعرفة وعاشوراء، والسحور والإفطار في رمضان، وسورة الكهف يوم الجمعة، وليالي الوتر.\n• ودجت التقويم الهجري يعرض المناسبة القادمة.\n• تحسينات وإصلاحات.",
+    "en": "• A full-year Hijri and Gregorian calendar with every Islamic occasion, and a date converter.\n• Greetings on Eid and other occasions, to share as an image with your name.\n• The Ramadan imsakiya for your city.\n• Reminders you choose: Monday and Thursday, the White Days, Arafah and Ashura fasts, suhoor and iftar in Ramadan, Surat Al-Kahf on Friday, and the odd nights.\n• The Hijri calendar widget shows the next occasion.\n• Improvements and fixes.",
+    "tr": "• Tüm İslami özel günleriyle bir yıllık Hicri ve miladi takvim, tarih çevirici.\n• Bayram ve özel günlerde, adınızla resim olarak paylaşabileceğiniz tebrikler.\n• Şehriniz için Ramazan imsakiyesi.\n• Seçtiğiniz hatırlatmalar: pazartesi-perşembe, Eyyâm-ı Bîz, Arefe ve Âşûrâ oruçları, Ramazan'da sahur ve iftar, cuma günü Kehf Suresi ve tek geceler.\n• Hicri takvim widget'ı sıradaki özel günü gösterir.\n• İyileştirmeler ve düzeltmeler.",
+    "fr": "• Un calendrier hégirien et grégorien de toute l'année avec toutes les fêtes islamiques, et un convertisseur de date.\n• Des vœux pour l'Aïd et les autres occasions, à partager en image avec votre nom.\n• L'imsakiya du Ramadan pour votre ville.\n• Des rappels au choix : jeûnes du lundi et du jeudi, Jours blancs, ‘Arafa et Achoura, shour et iftar, sourate Al-Kahf le vendredi, nuits impaires.\n• Le widget du calendrier hégirien affiche la prochaine occasion.\n• Améliorations et corrections.",
+    "ur": "• پورے سال کا ہجری اور عیسوی کیلنڈر تمام اسلامی مواقع کے ساتھ، اور تاریخ بدلنے کا آلہ۔\n• عید اور دیگر مواقع کی مبارکباد، جو آپ اپنے نام کے ساتھ تصویر کی صورت میں بھیج سکتے ہیں۔\n• آپ کے شہر کی رمضان امساکیہ۔\n• اپنی پسند کی یاددہانیاں: پیر اور جمعرات، ایامِ بیض، عرفہ اور عاشورا کے روزے، رمضان میں سحری اور افطار، جمعہ کو سورۃ الکہف، اور طاق راتیں۔\n• ہجری کیلنڈر ویجیٹ اگلا موقع دکھاتا ہے۔\n• بہتریاں اور اصلاحات۔",
+    "id": "• Kalender Hijriah dan Masehi setahun penuh dengan semua hari besar Islam, serta konversi tanggal.\n• Ucapan Idul Fitri dan hari besar lainnya, bisa dibagikan sebagai gambar dengan nama Anda.\n• Imsakiyah Ramadan untuk kota Anda.\n• Pengingat pilihan: puasa Senin-Kamis, Ayyamul Bidh, Arafah dan Asyura, sahur dan berbuka, Surah Al-Kahfi hari Jumat, dan malam ganjil.\n• Widget kalender Hijriah menampilkan hari besar berikutnya.\n• Peningkatan dan perbaikan.",
 }
 
 
@@ -114,8 +114,28 @@ def main():
         print(f"version {VERSION} is already {ver['attributes']['appStoreState']} — nothing to submit")
         return
     if not ver:
+        # an older version still waiting for review (e.g. 1.0.5 when 1.0.6 is ready): Apple takes one version in
+        # review at a time, and the new one contains it — take it out of review and reuse it under the new number
+        older = next((v for v in vers if v['attributes']['appStoreState'] in ('WAITING_FOR_REVIEW', 'IN_REVIEW')), None)
+        if older:
+            active = call('GET', f'/v1/reviewSubmissions?filter[app]={app}&filter[platform]=IOS'
+                                 f'&filter[state]=WAITING_FOR_REVIEW,IN_REVIEW&limit=5')['data']
+            for sub in active:
+                call('PATCH', f"/v1/reviewSubmissions/{sub['id']}", {'data': {
+                    'type': 'reviewSubmissions', 'id': sub['id'], 'attributes': {'canceled': True}}})
+                print(f"review of {older['attributes']['versionString']} canceled: {VERSION} replaces it")
+            for _ in range(40):
+                time.sleep(15)
+                older = call('GET', f"/v1/appStoreVersions/{older['id']}")['data']
+                st = older['attributes']['appStoreState']
+                print(f"version {older['attributes']['versionString']}: {st}")
+                if st in ('DEVELOPER_REJECTED', 'PREPARE_FOR_SUBMISSION'):
+                    break
+            else:
+                sys.exit('::error::the older version did not leave review within 10 minutes')
         # an unsubmitted editable version with another number: rename it instead of a second one
-        ver = next((v for v in vers if v['attributes']['appStoreState'] == 'PREPARE_FOR_SUBMISSION'), None)
+        ver = next((v for v in [older] + vers if v and v['attributes']['appStoreState'] in
+                    ('PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED')), None)
         if ver:
             call('PATCH', f"/v1/appStoreVersions/{ver['id']}", {'data': {'type': 'appStoreVersions', 'id': ver['id'],
                                                                           'attributes': {'versionString': VERSION}}})
