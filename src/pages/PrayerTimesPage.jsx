@@ -10,7 +10,9 @@ import { PageHero, Icon, Badge8, Pattern, Corners, toAr } from '../components/or
 import QiblaRose, { calcQibla, calcDistance, fmtKm } from './qibla/QiblaRose';
 import { useTr, trNow, num, intlLocale, isRtl, surahName } from '../l10n';
 import { getLang } from '../i18n';
-import { formatHijri } from '../hijri';
+import { formatHijri, hijriParts } from '../hijri';
+import { canRender3D } from '../motion/support';
+import { useAppearance } from '../appearance';
 import { isNative } from '../native/platform';
 import { rememberCity } from '../native/widgetCities';
 import {
@@ -21,6 +23,9 @@ import {
 // Native app only: adhan notifications, muezzins, reminders (src/native/NativeAdhanSettings.jsx)
 const NativeAdhanSettings = lazy(() => import('../native/NativeAdhanSettings'));
 const NATIVE = isNative();
+// The moving sun and moon (three.js): a chunk of its own; the drawn arc is shown where it cannot run.
+const NextPrayerCard = lazy(() => import('../motion/NextPrayerCard').catch(() => ({ default: NoCard })));
+function NoCard({ onFail }) { useEffect(() => { onFail(); }, []); return null; } // eslint-disable-line react-hooks/exhaustive-deps
 
 const PRAYERS_INFO = [
   { key: 'Fajr',    name: 'الفجر',  icon: 'moon' },
@@ -60,6 +65,7 @@ function fmt12(t) {
     long: trNow(h < 12 ? 'صباحاً' : 'مساءً'),
   };
 }
+const fmtMins = m => fmt12s(`${Math.floor(m / 60) % 24}:${Math.round(m) % 60}`);
 const fmt12s = t => { const f = fmt12(t); return f.ap ? `${f.t} ${f.ap}` : f.t; };
 
 function toMins(t) {
@@ -312,6 +318,8 @@ export default function PrayerTimesPage() {
   const [weekLoad,setWeekLoad]= useState(false);
   const [error,   setError]   = useState('');
   const [now,     setNow]     = useState(new Date());
+  const [no3D, setNo3D] = useState(false);
+  const { mode } = useAppearance();
   const [showDay, setShowDay] = useState('today'); // today | tomorrow (نوافذ الصلوات)
   const runRef   = useRef(0);          // معرّف آخر عملية تحميل — لتجاهل نتائج العمليات القديمة
   const firedRef = useRef(new Set());  // منبّهات أُطلقت بالفعل
@@ -558,6 +566,9 @@ export default function PrayerTimesPage() {
   const shown = viewTomorrow ? tomorrowTimes : times;
   const dateLine = fmtDateLine(cn, tr.lang);
   const nowClock = fmt12s(`${cn.h}:${cn.mi}`);
+  // the 3D card needs an ordinary day (sunrise before maghrib: not so beyond the polar circle)
+  const skyDay = times ? PRAYERS_INFO.map(p => ({ key: p.key, name: p.name, m: toMins(times[p.key]), time: fmt12s(times[p.key]), five: p.key !== 'Sunrise' })) : null;
+  const moving = !no3D && mode !== 'contrast' && !!skyDay && toMins(times.Sunrise) < toMins(times.Maghrib) && canRender3D();
 
   const settings = (
     <section ref={settingsRef} id="pt-settings" className={styles.sec} aria-labelledby="pt-settings-h">
@@ -721,26 +732,33 @@ export default function PrayerTimesPage() {
 
         {times && next && nextInfo && (
           <section className={styles.pgrid} aria-label={tr('الصلاة القادمة والقبلة')}>
-            <div className={`nq-card ${styles.nextp}`}>
-              <Pattern />
-              <span className="nq-eyebrow">{next.tomorrow ? tr('الصلاة القادمة · غداً') : tr('الصلاة القادمة')}</span>
-              <div className={styles.nextRow}>
-                <div>
-                  <div className={styles.big}>{tr(nextInfo.name)}</div>
-                  <div className={styles.nextAt}>{tr('عند {t}', { t: fmt12s(next.time) })}</div>
+            {moving ? (
+              <Suspense fallback={<div className={styles.skyWait} aria-hidden="true" />}>
+                <NextPrayerCard prayers={skyDay} next={{ ...next, name: nextInfo.name }} nextAt={fmt12s(next.time)} nowMins={nowMins}
+                  hijri={hijri} hijriDay={hijriParts(new Date(cn.y, cn.mo - 1, cn.d)).d} fmtTime={fmtMins} fmtClock={fmtClock} fmtLeft={fmtLeft} onFail={() => setNo3D(true)} />
+              </Suspense>
+            ) : (
+              <div className={`nq-card ${styles.nextp}`}>
+                <Pattern />
+                <span className="nq-eyebrow">{next.tomorrow ? tr('الصلاة القادمة · غداً') : tr('الصلاة القادمة')}</span>
+                <div className={styles.nextRow}>
+                  <div>
+                    <div className={styles.big}>{tr(nextInfo.name)}</div>
+                    <div className={styles.nextAt}>{tr('عند {t}', { t: fmt12s(next.time) })}</div>
+                  </div>
+                  <div className={styles.cdBox}>
+                    <small>{tr('بعد')}</small>
+                    <div className={`${styles.cd} nq-num`} role="timer" aria-live="off" aria-label={tr('بعد {left}', { left: fmtLeft(next.secsLeft) || '' })}>{fmtClock(next.secsLeft)}</div>
+                  </div>
                 </div>
-                <div className={styles.cdBox}>
-                  <small>{tr('بعد')}</small>
-                  <div className={`${styles.cd} nq-num`} role="timer" aria-live="off" aria-label={tr('بعد {left}', { left: fmtLeft(next.secsLeft) || '' })}>{fmtClock(next.secsLeft)}</div>
+                <SunArc times={times} nowMins={nowMins} />
+                <div className={styles.nextFoot}>
+                  <span className="nq-pill"><Icon name="timer" />{tr('الآن')} {nowClock}</span>
+                  <span className="nq-pill"><Icon name="sun" />{tr('الشروق')} {fmt12s(times.Sunrise)}</span>
+                  {hijri && <span className="nq-pill on"><Icon name="moon" />{hijri}</span>}
                 </div>
               </div>
-              <SunArc times={times} nowMins={nowMins} />
-              <div className={styles.nextFoot}>
-                <span className="nq-pill"><Icon name="timer" />{tr('الآن')} {nowClock}</span>
-                <span className="nq-pill"><Icon name="sun" />{tr('الشروق')} {fmt12s(times.Sunrise)}</span>
-                {hijri && <span className="nq-pill on"><Icon name="moon" />{hijri}</span>}
-              </div>
-            </div>
+            )}
 
             <Link to="/qibla" className={`nq-card ${styles.qibla}`} aria-label={qibla != null ? tr('اتجاه القبلة {deg} درجة من الشمال — افتح البوصلة', { deg: toAr(Math.round(qibla)) }) : tr('اتجاه القبلة — افتح البوصلة')}>
               <span className="nq-eyebrow">{tr('اتجاه القبلة')}</span>

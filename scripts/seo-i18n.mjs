@@ -22,7 +22,7 @@ export const arDigits = n => String(n).replace(/\d/g, d => AR_DIGITS[d]);
 const urDigits = n => String(n).replace(/\d/g, d => UR_DIGITS[d]);
 
 // Routes of the app that are worth linking from the static pages.
-const SECTIONS = ['/reader', '/listen', '/tafsir', '/prayer-times', '/qibla', '/adhkar', '/tasbih', '/calendar', '/imsakiya', '/radio', '/daily-ayah', '/hifz', '/khatma-group', '/search', '/ijaza', '/docs', '/help'];
+const SECTIONS = ['/reader', '/listen', '/tafsir', '/prayer-times', '/qibla', '/adhkar', '/tasbih', '/calendar', '/imsakiya', '/wisdom', '/radio', '/daily-ayah', '/hifz', '/khatma-group', '/search', '/ijaza', '/docs', '/help'];
 
 const base = {
   ar: {
@@ -57,7 +57,7 @@ const base = {
     skip: 'تخطَّ إلى المحتوى',
     sections: {
       '/': 'الرئيسية', '/reader': 'المصحف', '/listen': 'التلاوات', '/tafsir': 'التفسير', '/prayer-times': 'مواقيت الصلاة', '/qibla': 'اتجاه القبلة', '/adhkar': 'الأذكار',
-      '/tasbih': 'المسبحة', '/calendar': 'التقويم الهجري', '/imsakiya': 'إمساكية رمضان', '/radio': 'إذاعة القرآن', '/daily-ayah': 'آية اليوم', '/hifz': 'الحفظ', '/khatma-group': 'الختمة الجماعية',
+      '/tasbih': 'المسبحة', '/calendar': 'التقويم الهجري', '/imsakiya': 'إمساكية رمضان', '/wisdom': 'حِكم ومعلومات إسلامية', '/radio': 'إذاعة القرآن', '/daily-ayah': 'آية اليوم', '/hifz': 'الحفظ', '/khatma-group': 'الختمة الجماعية',
       '/search': 'البحث في القرآن', '/ijaza': 'الإجازة والقراءات', '/docs': 'دليل المميزات', '/help': 'شرح الاستخدام',
       '/privacy': 'سياسة الخصوصية', '/terms': 'شروط الاستخدام', '/child-safety': 'معايير سلامة الأطفال', '/app': 'حمّل التطبيق',
     },
@@ -110,7 +110,7 @@ const base = {
     skip: 'Skip to content',
     sections: {
       '/': 'Home', '/reader': 'Mushaf', '/listen': 'Recitations', '/tafsir': 'Tafsir', '/prayer-times': 'Prayer times', '/qibla': 'Qibla direction', '/adhkar': 'Adhkar',
-      '/tasbih': 'Tasbih counter', '/calendar': 'Hijri calendar', '/imsakiya': 'Ramadan imsakiya', '/radio': 'Quran radio', '/daily-ayah': 'Ayah of the day', '/hifz': 'Memorisation (hifz)', '/khatma-group': 'Group khatm',
+      '/tasbih': 'Tasbih counter', '/calendar': 'Hijri calendar', '/imsakiya': 'Ramadan imsakiya', '/wisdom': 'Islamic wisdom and facts', '/radio': 'Quran radio', '/daily-ayah': 'Ayah of the day', '/hifz': 'Memorisation (hifz)', '/khatma-group': 'Group khatm',
       '/search': 'Search the Quran', '/ijaza': 'Ijaza & qira’at', '/docs': 'Feature guide', '/help': 'How to use',
       '/privacy': 'Privacy policy', '/terms': 'Terms of use', '/child-safety': 'Child safety standards', '/app': 'Get the app',
     },
@@ -163,7 +163,7 @@ const base = {
     skip: 'İçeriğe geç',
     sections: {
       '/': 'Ana sayfa', '/reader': 'Mushaf', '/listen': 'Tilavetler', '/tafsir': 'Tefsir', '/prayer-times': 'Namaz vakitleri', '/qibla': 'Kıble yönü', '/adhkar': 'Zikirler',
-      '/tasbih': 'Tesbih sayacı', '/calendar': 'Hicri takvim', '/imsakiya': 'Ramazan imsakiyesi', '/radio': "Kur'an radyosu", '/daily-ayah': 'Günün ayeti', '/hifz': 'Hıfz', '/khatma-group': 'Toplu hatim',
+      '/tasbih': 'Tesbih sayacı', '/calendar': 'Hicri takvim', '/imsakiya': 'Ramazan imsakiyesi', '/wisdom': 'İslami hikmetler ve bilgiler', '/radio': "Kur'an radyosu", '/daily-ayah': 'Günün ayeti', '/hifz': 'Hıfz', '/khatma-group': 'Toplu hatim',
       '/search': "Kur'an'da ara", '/ijaza': 'İcazet ve kıraatler', '/docs': 'Özellik rehberi', '/help': 'Kullanım kılavuzu',
       '/privacy': 'Gizlilik politikası', '/terms': 'Kullanım koşulları', '/child-safety': 'Çocuk güvenliği standartları', '/app': 'Uygulamayı indir',
     },
@@ -216,7 +216,7 @@ const base = {
     skip: 'Aller au contenu',
     sections: {
       '/': 'Accueil', '/reader': 'Mushaf', '/listen': 'Récitations', '/tafsir': 'Tafsir', '/prayer-times': 'Heures de prière', '/qibla': 'Direction de la qibla', '/adhkar': 'Adhkar',
-      '/tasbih': 'Compteur de tasbih', '/calendar': 'Calendrier hégirien', '/imsakiya': 'Imsakiya du Ramadan', '/radio': 'Radio du Coran', '/daily-ayah': 'Verset du jour', '/hifz': 'Mémorisation', '/khatma-group': 'Khatm collectif',
+      '/tasbih': 'Compteur de tasbih', '/calendar': 'Calendrier hégirien', '/imsakiya': 'Imsakiya du Ramadan', '/wisdom': 'Sagesses et savoirs islamiques', '/radio': 'Radio du Coran', '/daily-ayah': 'Verset du jour', '/hifz': 'Mémorisation', '/khatma-group': 'Khatm collectif',
       '/search': 'Rechercher dans le Coran', '/ijaza': 'Ijaza et lectures', '/docs': 'Guide des fonctions', '/help': 'Mode d’emploi',
       '/privacy': 'Politique de confidentialité', '/terms': 'Conditions d’utilisation', '/child-safety': 'Normes de sécurité des enfants', '/app': 'Télécharger l’application',
     },
@@ -269,7 +269,7 @@ const base = {
     skip: 'مواد پر جائیں',
     sections: {
       '/': 'ہوم', '/reader': 'مصحف', '/listen': 'تلاوتیں', '/tafsir': 'تفسیر', '/prayer-times': 'نماز کے اوقات', '/qibla': 'قبلہ کی سمت', '/adhkar': 'اذکار',
-      '/tasbih': 'تسبیح کاؤنٹر', '/calendar': 'ہجری کیلنڈر', '/imsakiya': 'رمضان کی امساکیہ', '/radio': 'قرآن ریڈیو', '/daily-ayah': 'آج کی آیت', '/hifz': 'حفظ', '/khatma-group': 'اجتماعی ختم',
+      '/tasbih': 'تسبیح کاؤنٹر', '/calendar': 'ہجری کیلنڈر', '/imsakiya': 'رمضان کی امساکیہ', '/wisdom': 'اسلامی حکمتیں اور معلومات', '/radio': 'قرآن ریڈیو', '/daily-ayah': 'آج کی آیت', '/hifz': 'حفظ', '/khatma-group': 'اجتماعی ختم',
       '/search': 'قرآن میں تلاش', '/ijaza': 'اجازہ اور قراءات', '/docs': 'خصوصیات کی رہنمائی', '/help': 'استعمال کا طریقہ',
       '/privacy': 'رازداری کی پالیسی', '/terms': 'شرائطِ استعمال', '/child-safety': 'بچوں کے تحفظ کے معیارات', '/app': 'ایپ ڈاؤن لوڈ کریں',
     },
@@ -322,7 +322,7 @@ const base = {
     skip: 'Lewati ke konten',
     sections: {
       '/': 'Beranda', '/reader': 'Mushaf', '/listen': 'Murattal', '/tafsir': 'Tafsir', '/prayer-times': 'Jadwal salat', '/qibla': 'Arah kiblat', '/adhkar': 'Zikir',
-      '/tasbih': 'Penghitung tasbih', '/calendar': 'Kalender Hijriah', '/imsakiya': 'Imsakiyah Ramadan', '/radio': 'Radio Al-Quran', '/daily-ayah': 'Ayat hari ini', '/hifz': 'Hafalan', '/khatma-group': 'Khatam bersama',
+      '/tasbih': 'Penghitung tasbih', '/calendar': 'Kalender Hijriah', '/imsakiya': 'Imsakiyah Ramadan', '/wisdom': 'Hikmah dan pengetahuan Islam', '/radio': 'Radio Al-Quran', '/daily-ayah': 'Ayat hari ini', '/hifz': 'Hafalan', '/khatma-group': 'Khatam bersama',
       '/search': 'Cari di Al-Quran', '/ijaza': 'Ijazah dan qiraat', '/docs': 'Panduan fitur', '/help': 'Cara penggunaan',
       '/privacy': 'Kebijakan privasi', '/terms': 'Ketentuan penggunaan', '/child-safety': 'Standar keselamatan anak', '/app': 'Unduh aplikasi',
     },
@@ -411,6 +411,8 @@ export const APP_ROUTES = [
     'التقويم الهجري والميلادي للسنة كاملة: رمضان والعيدان ويوم عرفة وعاشوراء والأيام البيض وكل المناسبات الإسلامية بالتاريخين، مع أيام الصيام المستحب.'],
   ['/imsakiya', 'إمساكية رمضان لمدينتك — مواعيد الإمساك والإفطار | نور القرآن',
     'إمساكية رمضان لمدينتك: الإمساك والفجر والمغرب (الإفطار) وكل مواقيت الصلاة لكل يوم من رمضان، مع ساعات الصيام، قابلة للطباعة.'],
+  ['/wisdom', 'حِكم ومعلومات إسلامية — آيات وأحاديث وعِبر بمعناها ومصدرها | نور القرآن',
+    'آيات قصيرة مع معناها، وأحاديث من الأربعين النووية، وعِبر من قصص الأنبياء، ومعلومات عن القرآن الكريم، ومع كل بطاقة مصدرها.'],
   ['/radio', 'إذاعات القرآن الكريم بث مباشر | نور القرآن',
     'استمع إلى إذاعات القرآن الكريم بثاً مباشراً على مدار الساعة.'],
   ['/daily-ayah', 'آية اليوم من القرآن الكريم مع تفسيرها | نور القرآن',

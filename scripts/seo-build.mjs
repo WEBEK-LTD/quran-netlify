@@ -545,7 +545,7 @@ async function appRouteCopies() {
 }
 
 // ── sitemaps, llms.txt, _headers ───────────────────────────────────────────
-const SITEMAP_PAGES = ['/', '/reader', '/listen', '/tafsir', '/prayer-times', '/qibla', '/adhkar', '/tasbih', '/calendar', '/imsakiya', '/radio', '/daily-ayah', '/hifz', '/khatma-group', '/search', '/ijaza', '/docs', '/help', '/app', '/privacy', '/terms', '/child-safety'];
+const SITEMAP_PAGES = ['/', '/reader', '/listen', '/tafsir', '/prayer-times', '/qibla', '/adhkar', '/tasbih', '/calendar', '/imsakiya', '/wisdom', '/radio', '/daily-ayah', '/hifz', '/khatma-group', '/search', '/ijaza', '/docs', '/help', '/app', '/privacy', '/terms', '/child-safety'];
 const PRIORITY = { '/': '1.0', '/reader': '0.9', '/listen': '0.8', '/tafsir': '0.8', '/prayer-times': '0.8', '/adhkar': '0.8', '/daily-ayah': '0.7', '/privacy': '0.3', '/terms': '0.3', '/child-safety': '0.3' };
 
 function xmlAlternates(pairs) {
@@ -624,6 +624,7 @@ ${app}
 - [Terms of use](${SITE}/terms)
 - [Hijri and Gregorian calendar with Islamic occasions and fasting days](${SITE}/calendar)
 - [Ramadan imsakiya: suhoor and iftar times for your city](${SITE}/imsakiya)
+- [Islamic wisdom and facts: ayahs, hadith and lessons with their sources](${SITE}/wisdom)
 - [Get the app (iPhone, iPad, Android)](${SITE}/app)
 - [Child safety standards](${SITE}/child-safety)
 `;

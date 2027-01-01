@@ -13,7 +13,7 @@ declare(strict_types=1);
 /** @var string $run */
 /** @var string|null $LOCAL */
 
-section('Editable content (stories / story_media / quiz / hisn / occasions)');
+section('Editable content (stories / story_media / quiz / hisn / occasions / wisdom)');
 
 if ($LOCAL !== null && ($db0 = pdo()) !== null) {
     // an install from an older schema.sql gets the table on the next request
@@ -116,11 +116,20 @@ check('occasions: a text that is not a list → 422', $o3['status'] === 422, des
 $o4 = req('PUT', '/admin/content/occasions/eid-fitr', ['data' => ['m' => 10, 'd' => 1, 'fast' => 'maybe']], $tadm);
 check('occasions: unknown fast value → 422', $o4['status'] === 422, desc($o4));
 
+// wisdom: the cards of /wisdom
+$wis = ['kind' => 'fact', 'big' => 114, 'text' => ['سورة في القرآن الكريم', 'surahs in the Quran'], 'ref' => '27:30'];
+$w1 = req('PUT', '/admin/content/wisdom/f-surahs', ['data' => $wis, 'reviewed' => true], $tadm);
+check('wisdom: a card is saved and reviewed', $w1['status'] === 200 && count(data(req('GET', '/content/wisdom'))['items'] ?? []) >= 1, desc($w1));
+foreach (['unknown kind' => ['kind' => 'saying'], 'no Arabic text' => ['text' => ['', 'x']], 'a bad ayah reference' => ['ref' => '115:1'], 'seven languages' => ['text' => ['ا', 'b', 'c', 'd', 'e', 'f', 'g']], 'an ayah without its place' => ['kind' => 'ayah', 'ref' => '']] as $what => $bad) {
+    $w = req('PUT', '/admin/content/wisdom/f-surahs', ['data' => array_merge($wis, $bad)], $tadm);
+    check("wisdom: $what → 422", $w['status'] === 422, desc($w));
+}
+
 $log = data(req('GET', '/admin/log?per_page=50', null, $tadm));
 $acts = array_column($log['items'] ?? [], 'action');
 check('audit log: content.save / review / delete / restore', count(array_intersect(['content.save', 'content.review', 'content.delete', 'content.restore'], $acts)) === 4, implode(',', $acts));
 
 // leave nothing behind for a second run against the same database
-foreach ([['stories', 'nuh'], ['stories', 'new-story-' . $run], ['story_media', 'nuh'], ['quiz_kids', 'q1-' . $run], ['hisn', '2'], ['occasions', 'eid-fitr']] as [$k, $i]) {
+foreach ([['stories', 'nuh'], ['stories', 'new-story-' . $run], ['story_media', 'nuh'], ['quiz_kids', 'q1-' . $run], ['hisn', '2'], ['occasions', 'eid-fitr'], ['wisdom', 'f-surahs']] as [$k, $i]) {
     req('POST', "/admin/content/{$k}/{$i}/restore", null, $tadm);
 }

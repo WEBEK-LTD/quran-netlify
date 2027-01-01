@@ -41,6 +41,7 @@ import DeleteDataPage  from './pages/DeleteDataPage';
 const ChildSafetyPage = lazy(() => import('./pages/ChildSafetyPage'));
 import { OccasionGreeting } from './components/OccasionBar';
 const AppPage = lazy(() => import('./pages/AppPage'));
+const WisdomPage = lazy(() => import('./pages/WisdomPage'));
 const CalendarPage = lazy(() => import('./pages/CalendarPage'));
 const ImsakiyaPage = lazy(() => import('./pages/ImsakiyaPage'));
 import NotFoundPage    from './pages/NotFoundPage';
@@ -275,6 +276,7 @@ export default function App() {
         <Route path="/delete-data"  element={<FullLayout><DeleteDataPage /></FullLayout>} />
         <Route path="/child-safety" element={<FullLayout><ChildSafetyPage /></FullLayout>} />
         <Route path="/app"          element={<FullLayout><AppPage /></FullLayout>} />
+        <Route path="/wisdom"       element={<FullLayout><WisdomPage /></FullLayout>} />
         <Route path="/calendar"     element={<FullLayout><CalendarPage /></FullLayout>} />
         <Route path="/imsakiya"     element={<FullLayout><ImsakiyaPage /></FullLayout>} />
         <Route path="/prayer-times" element={<FullLayout><PrayerTimesPage /></FullLayout>} />

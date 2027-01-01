@@ -23,6 +23,7 @@ final class Content
         'quiz_adults' => [],
         'hisn' => ['title'],
         'occasions' => [],
+        'wisdom' => [],
     ];
 
     /** Largest `data` (JSON, bytes). The request body itself is capped at Request::MAX_BODY. */
@@ -69,6 +70,9 @@ final class Content
         }
         if ($kind === 'occasions') {
             self::validateOccasion($data);
+        }
+        if ($kind === 'wisdom') {
+            self::validateWisdom($data);
         }
         if ($kind === 'stories') {
             foreach (['sections', 'refs'] as $list) {
@@ -146,6 +150,49 @@ final class Content
                     throw ApiError::validation(["data.$f" => 'نص غير صالح أو أطول من ٨٠٠ حرف.']);
                 }
             }
+        }
+    }
+
+    /**
+     * wisdom (حِكم ومعلومات): kind ayah|hadith|lesson|fact, texts [ar, en, tr, fr, ur, id] with the Arabic first
+     * (a shorter list = Arabic only), ref 's:a' or 's:a-b', ayah = the Quran text of ref, big = a number shown large.
+     */
+    private static function validateWisdom(array $d): void
+    {
+        if (!in_array($d['kind'] ?? null, ['ayah', 'hadith', 'lesson', 'fact'], true)) {
+            throw ApiError::validation(['data.kind' => 'نوع البطاقة غير معروف.']);
+        }
+        foreach (['text' => 800, 'gloss' => 800, 'src' => 200, 'more' => 1200] as $f => $max) {
+            if (!isset($d[$f])) {
+                continue;
+            }
+            $v = $d[$f];
+            if (!is_array($v) || !array_is_list($v) || count($v) > 6) {
+                throw ApiError::validation(["data.$f" => 'يجب أن يكون قائمة نصوص باللغات الست.']);
+            }
+            foreach ($v as $t) {
+                if (!is_string($t) || mb_strlen($t) > $max) {
+                    throw ApiError::validation(["data.$f" => "نص غير صالح أو أطول من $max حرف."]);
+                }
+            }
+        }
+        if (!isset($d['text'][0]) || trim($d['text'][0]) === '') {
+            throw ApiError::validation(['data.text' => 'النص العربي مطلوب.']);
+        }
+        if (isset($d['ref']) && (!is_string($d['ref']) || ($d['ref'] !== '' && !preg_match('/^([1-9]\d?|10\d|11[0-4]):[1-9]\d{0,2}(-[1-9]\d{0,2})?$/', $d['ref'])))) {
+            throw ApiError::validation(['data.ref' => 'اكتب موضع الآية هكذا: 94:5 أو 94:5-6']);
+        }
+        if ($d['kind'] === 'ayah' && empty($d['ref'])) {
+            throw ApiError::validation(['data.ref' => 'موضع الآية مطلوب.']);
+        }
+        if (isset($d['ayah']) && (!is_string($d['ayah']) || mb_strlen($d['ayah']) > 1500)) {
+            throw ApiError::validation(['data.ayah' => 'نص الآية غير صالح.']);
+        }
+        if (isset($d['big']) && $d['big'] !== null && (!is_int($d['big']) || $d['big'] < 1 || $d['big'] > 9999999)) {
+            throw ApiError::validation(['data.big' => 'الرقم الكبير يجب أن يكون عدداً صحيحاً.']);
+        }
+        if (isset($d['story']) && (!is_string($d['story']) || !preg_match('/^[a-z0-9-]{1,40}$/', $d['story']))) {
+            throw ApiError::validation(['data.story' => 'معرّف القصة غير صالح.']);
         }
     }
 
