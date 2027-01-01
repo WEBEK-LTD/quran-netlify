@@ -1,13 +1,14 @@
-// ─── The next-prayer scene: one steel rail, the sun or the moon on it ────────
-// The day's half of the rail (sunrise → maghrib) carries the sun, the night's half the moon, lit as
-// on this Hijri day. The orb follows the city's clock; take it in your fingers and the day follows
+// ─── The next-prayer scene: one steel rail with all the day's times on it ────
+// The great rail goes from fajr to isha and always shows every time: the moon until sunrise, the sun
+// until maghrib, the moon again. After isha the moon goes back to fajr along a thin low rail under it,
+// lit as on this Hijri day. The orb follows the city's clock; take it in your fingers and the day follows
 // one to one, then it settles on the nearest prayer (or on now). Nothing is drawn while nothing moves.
 import * as THREE from 'three';
 import { Stage, Spring, project, clamp, lerp, smooth, brass, steel, glow, moon } from './engine';
 
-const C = h => new THREE.Color(h), R = 2, DAY = 1440;
+const C = h => new THREE.Color(h), R = 2, LOW = .52, DAY = 1440;
 
-// the sky through the day: place on the 0…2 day, top, middle, horizon, stars, light colour, light strength
+// the sky through the day: 0…1 sunrise → maghrib, 1…2 maghrib → sunrise; top, middle, horizon, stars, light colour, light strength
 const KEYS = [
   [0, '#0c2c2c', '#38564a', '#d08a4a', .12, '#ffb36a', 1.6], [.14, '#0d3234', '#265750', '#8f8a62', 0, '#ffe0ac', 2.2], [.5, '#0e3a3b', '#22605a', '#5f9483', 0, '#fff2d6', 2.6],
   [.82, '#0e3230', '#2d574b', '#9c8350', 0, '#ffd797', 2.3], [1, '#0d2428', '#4f4340', '#c8693a', .15, '#ff9a5c', 1.5], [1.09, '#081a1c', '#16302f', '#5a3c33', .7, '#a9c4cf', .8],
@@ -23,8 +24,8 @@ function skyAt(s) {
 }
 
 class Arc extends THREE.Curve {
-  constructor(r, dir) { super(); this.r = r; this.dir = dir; }
-  getPoint(t, o = new THREE.Vector3()) { return o.set(this.dir * this.r * Math.cos(Math.PI * t), this.r * Math.sin(Math.PI * t), 0); }
+  constructor(dir, h) { super(); this.dir = dir; this.h = h; }
+  getPoint(t, o = new THREE.Vector3()) { return o.set(this.dir * R * Math.cos(Math.PI * t), this.h * Math.sin(Math.PI * t), 0); }
 }
 
 /**
@@ -36,37 +37,42 @@ class Arc extends THREE.Curve {
  */
 export function createPrayerScene(host, orb, labels, o) {
   const dir = o.rtl ? 1 : -1;   // right to left the sun rises on the right; left to right, on the left
-  const P = o.prayers, SR = o.sunrise, MG = o.maghrib, NIGHT = DAY - MG + SR, now = o.now;
-  // 0…1 the sun's half of the day, 1…2 the moon's
-  const toS = m => (m >= SR && m < MG ? (m - SR) / (MG - SR) : 1 + ((m - MG + DAY) % DAY) / NIGHT);
-  const toM = s => { s = wrap(s); return s < 1 ? SR + s * (MG - SR) : (MG + (s - 1) * NIGHT) % DAY; };
-  const at = s => [dir * R * Math.cos(Math.PI * s), R * Math.sin(Math.PI * s)];
+  const P = o.prayers, SR = o.sunrise, MG = o.maghrib, now = o.now, mOf = k => P.find(p => p.key === k).m;
+  const FJ = mOf('Fajr'), LIT = (mOf('Isha') - FJ + DAY) % DAY, NIGHT = DAY - LIT;   // isha may fall after midnight
+  // 0…1 fajr → isha on the great rail, 1…2 isha → fajr on the low one
+  const toS = m => { const d = (m - FJ + DAY) % DAY; return d < LIT ? d / LIT : 1 + (d - LIT) / NIGHT; };
+  const toM = s => { s = wrap(s); return (FJ + (s < 1 ? s * LIT : LIT + (s - 1) * NIGHT)) % DAY; };
+  const sunS = m => (m >= SR && m < MG ? (m - SR) / (MG - SR) : 1 + ((m - MG + DAY) % DAY) / (DAY - MG + SR));
+  // half 0 or 1, u 0…1 along it (a little beyond while it is pulled past its end)
+  const at = (half, u) => [(half ? -dir : dir) * R * Math.cos(Math.PI * u), (half ? LOW : R) * Math.sin(Math.PI * u)];
 
   const st = new Stage(host, { dist: 10, eye: 1.25, look: .93, width: 5.1, minH: 2.95, floor: { base: 0x081510, veins: .16, strength: .95, blur: .0035 }, top: 6, onLost: o.onLost });
   const S = st.scene;
-  const rail = new THREE.Mesh(new THREE.TubeGeometry(new Arc(R, dir), 160, .034, 20), steel({ color: 0x8f9a94, roughness: .3 }));
-  const done = new THREE.Mesh(new THREE.TubeGeometry(new Arc(R, dir), 160, .042, 20), brass({ roughness: .2 }));
-  S.add(rail, done);
+  const rail = new THREE.Mesh(new THREE.TubeGeometry(new Arc(dir, R), 160, .034, 20), steel({ color: 0x8f9a94, roughness: .3 }));
+  const done = new THREE.Mesh(new THREE.TubeGeometry(new Arc(dir, R), 160, .042, 20), brass({ roughness: .2 }));
+  const low = new THREE.Mesh(new THREE.TubeGeometry(new Arc(dir, LOW), 120, .016, 12), steel({ color: 0x9fb0aa, roughness: .3, transparent: true }));
+  S.add(rail, done, low);
   [-R, R].forEach(x => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.1, .13, .07, 48), brass({ roughness: .22 })); m.position.set(x, .035, 0); S.add(m); });
   const studG = new THREE.SphereGeometry(.082, 32, 24), studM = brass({ roughness: .16 });
-  const studs = P.map(p => { const m = new THREE.Mesh(studG, studM); m.s = toS(p.m); S.add(m); return m; });
+  const studs = P.map(p => { const m = new THREE.Mesh(studG, studM); const s = toS(p.m), [x, y] = s >= 1 ? at(0, 1) : at(0, s); m.position.set(x, Math.max(y, .1), 0); S.add(m); return m; });
   const key = new THREE.DirectionalLight(0xfff1d8, .7); key.position.set(3, 5, 6); S.add(key);
 
   const r = .2;
   const sun = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), new THREE.MeshPhysicalMaterial({ color: 0xffc04a, metalness: 1, roughness: .2, emissive: 0xf08a00, emissiveIntensity: .62, clearcoat: 1 }));
   const mn = moon(r * .96, o.hijriDay), g1 = glow(0xff9d2a, r * 8), g2 = glow(0x9fc4cf, r * 7), L = new THREE.PointLight(0xffffff, 1, 0, 1.6);
   sun.add(g1); mn.add(g2); S.add(sun, mn, L);
-  function place(s, grow) {
-    const [x, y] = at(s), [u, v] = at(s - 1), day = y > 0;
-    sun.position.set(x, y, 0); mn.position.set(u, v, 0); sun.visible = y > -r; mn.visible = v > -r; sun.scale.setScalar(grow); mn.scale.setScalar(grow);
-    g1.visible = y > -.02; g2.visible = v > -.02; g1.material.opacity = .8 * smooth(-.05, .3, y); g2.material.opacity = .34 * smooth(-.05, .3, v);
-    const k = skyAt(s); st.paint(k); L.position.set(day ? x : u, Math.max(.15, day ? y : v), .55); L.color.copy(k.l); L.intensity = k.i * (day ? 5 : 2.2);
-    const f = st.floor.material.uniforms; f.gp.value.set(L.position.x, 0, .2); f.gc.value.copy(k.l).multiplyScalar(day ? .9 : .28);
-    S.environmentIntensity = lerp(.62, 1.05, smooth(0, .25, Math.max(0, y)));
-    return day ? [x, y] : [u, v];
+  function place(half, u, grow) {
+    const [x, y] = at(half, u), m = toM(half + clamp(u, 0, .99999)), day = m >= SR - 10 && m < MG + 10 ? Math.min(smooth(SR - 10, SR, m), 1 - smooth(MG, MG + 10, m)) : 0;
+    sun.position.set(x, y, 0); mn.position.set(x, y, 0); sun.visible = day > .01; mn.visible = day < .99;
+    sun.scale.setScalar(Math.max(.01, grow * day)); mn.scale.setScalar(Math.max(.01, grow * (1 - day)));
+    g1.material.opacity = .8 * day; g2.material.opacity = .34 * (1 - day);
+    const k = skyAt(sunS(m)); st.paint(k); L.position.set(x, Math.max(.15, y), .55); L.color.copy(k.l); L.intensity = k.i * lerp(2.2, 5, day);
+    const f = st.floor.material.uniforms; f.gp.value.set(x, 0, .2); f.gc.value.copy(k.l).multiplyScalar(lerp(.28, .9, day));
+    S.environmentIntensity = lerp(.62, 1.05, day);
+    return [x, y];
   }
 
-  // it arrives by travelling the way already covered since sunrise (or sunset)
+  // it arrives by travelling the way already covered since fajr (or isha)
   const s0 = toS(now()), pos = new Spring(Math.floor(s0) + Math.min(.02, s0 % 1), 1.15, 1), grip = new Spring(1, .25, 1);
   pos.to = s0;
   let free = null, drag = null, entering = true, seenView = '';   // free: null → follows the clock
@@ -81,7 +87,7 @@ export function createPrayerScene(host, orb, labels, o) {
     let ahead = null;
     if (free && free.near) {
       const b = toS(now()), half = free.base ?? Math.floor(wrap(pos.x)), a = free.base != null ? pos.x : wrap(pos.x);
-      ahead = half === Math.floor(b) ? Math.round((a - b) * (half ? NIGHT : MG - SR)) : null;
+      ahead = half === Math.floor(b) ? Math.round((a - b) * (half ? NIGHT : LIT)) : null;
     }
     const k = `${m}|${ahead}`;
     if (k !== seenView) { seenView = k; o.onView({ free: !!free, m, ahead }); }
@@ -91,33 +97,36 @@ export function createPrayerScene(host, orb, labels, o) {
     const mv = drag ? true : pos.step(dt), gr = grip.step(dt);
     if (entering && !mv) quick(1);
     tell();
-    const s = pos.x, xy = place(s, grip.x), half = wrap(s), night = half >= 1, u = half % 1;
-    done.geometry.setDrawRange(0, Math.floor(u * 160) * 120); done.visible = u > .008; done.material.color.set(night ? 0xc9d0cc : 0xdcae55);
-    studs.forEach((g, i) => {
-      const mine = g.s === 1 || g.s === 0 ? true : night === g.s > 1, [x, y0] = at(g.s > 1 ? g.s - 1 : g.s), y = Math.max(y0, .1);
-      g.visible = mine; g.position.set(x, y, 0);
-      const d = Math.hypot(x - xy[0], y - xy[1]), [a, b] = st.screen(v3.set(x, y, 0)), end = y0 < .1, lab = labels[i];
-      if (!lab) return;
-      lab.style.opacity = mine ? clamp((d - .18) / .25, 0, 1) : 0;
-      const side = end ? 0 : x / R, hw = wide(lab) / 2 + 8;
-      lab.style.transform = `translate(${clamp(a - side * (22 + hw * .55), hw, st.w - hw)}px,${b + (end ? 24 : y / R * 24)}px) translate(-50%,-50%)`;
-    });
+    const w = wrap(pos.x), held = free && free.base != null, half = held ? free.base : w < 1 ? 0 : 1, u = held ? clamp(pos.x - half, -.12, 1.12) : w - half;
+    const xy = place(half, u, grip.x), lowIn = half ? Math.min(smooth(0, .05, u), smooth(0, .05, 1 - u)) : 0;
+    done.geometry.setDrawRange(0, Math.floor(clamp(u, 0, 1) * 160) * 120); done.visible = !half && u > .008;
+    low.visible = lowIn > .01; low.material.opacity = lowIn * .8;
     const [ox, oy] = st.screen(v3.set(xy[0], xy[1], 0)); orb.style.transform = `translate(${ox - 36}px,${oy - 36}px)`;
+    studs.forEach((g, i) => {
+      const lab = labels[i]; if (!lab) return;
+      const { x, y } = g.position, [a, b] = st.screen(v3.set(x, y, 0)), end = y <= .1, hw = wide(lab) / 2 + 8;
+      // the name makes way for the orb instead of hiding under it
+      const room = 14 * (1 - clamp((Math.hypot(x - xy[0], y - xy[1]) - .25) / .3, 0, 1)), side = end ? 0 : x / R;
+      const lx = clamp(a - side * (22 + room + hw * .55), hw, st.w - hw), ly = b + (end ? 24 + room : lerp(-30, 24 + room, y / R));
+      const gap = Math.hypot(Math.max(0, Math.abs(ox - lx) - hw + 8), Math.max(0, Math.abs(oy - ly) - 9));
+      lab.style.opacity = clamp((gap - 10) / 6, 0, 1);
+      lab.style.transform = `translate(${lx}px,${ly}px) translate(-50%,-50%)`;
+    });
     return mv || gr ? 1 : 0;
   };
 
   // ── drag: one to one from the point you took hold of, the speed kept on release ──
-  const ang = e => { const [x, y] = st.plane(e.clientX, e.clientY); return Math.atan2(Math.max(y, .06), dir * x) / Math.PI; };
+  const ang = (e, half) => { const [x, y] = st.plane(e.clientX, e.clientY); if (half) return 1 - Math.acos(clamp(dir * x / R, -1, 1)) / Math.PI; return Math.atan2(Math.max(y, .06), dir * x) / Math.PI; };
   const down = e => {
     if (e.button > 0) return;
     try { orb.setPointerCapture(e.pointerId); } catch {}
     grip.to = .94; const s = wrap(pos.x); pos.x = s; pos.v = 0; pos.to = s; quick(1);
-    drag = { off: s % 1 - ang(e), base: s >= 1 ? 1 : 0, h: [[e.timeStamp, s]], x: e.clientX, y: e.clientY, on: false }; st.touch();
+    drag = { off: s % 1 - ang(e, s >= 1), base: s >= 1 ? 1 : 0, h: [[e.timeStamp, s]], x: e.clientX, y: e.clientY, on: false }; st.touch();
   };
   const move = e => {
     if (!drag) return;
     if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
-    drag.on = true; let u = ang(e) + drag.off;
+    drag.on = true; let u = ang(e, drag.base) + drag.off;
     if (u < 0) u = -.06 * (1 - 1 / (1 - u * 6)); if (u > 1) u = 1 + .06 * (1 - 1 / (1 + (u - 1) * 6));
     pos.x = pos.to = drag.base + u; free = { near: true, base: drag.base }; drag.h.push([e.timeStamp, pos.x]); if (drag.h.length > 6) drag.h.shift();
     st.touch();

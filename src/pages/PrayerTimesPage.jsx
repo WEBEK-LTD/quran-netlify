@@ -566,9 +566,9 @@ export default function PrayerTimesPage() {
   const shown = viewTomorrow ? tomorrowTimes : times;
   const dateLine = fmtDateLine(cn, tr.lang);
   const nowClock = fmt12s(`${cn.h}:${cn.mi}`);
-  // the 3D card needs an ordinary day (sunrise before maghrib: not so beyond the polar circle)
+  // the 3D card needs an ordinary day (fajr, sunrise, maghrib in order: not so beyond the polar circle)
   const skyDay = times ? PRAYERS_INFO.map(p => ({ key: p.key, name: p.name, m: toMins(times[p.key]), time: fmt12s(times[p.key]), five: p.key !== 'Sunrise' })) : null;
-  const moving = !no3D && mode !== 'contrast' && !!skyDay && toMins(times.Sunrise) < toMins(times.Maghrib) && canRender3D();
+  const moving = !no3D && mode !== 'contrast' && !!skyDay && toMins(times.Fajr) < toMins(times.Sunrise) && toMins(times.Sunrise) < toMins(times.Maghrib) && toMins(times.Isha) !== toMins(times.Maghrib) && canRender3D();
 
   const settings = (
     <section ref={settingsRef} id="pt-settings" className={styles.sec} aria-labelledby="pt-settings-h">
